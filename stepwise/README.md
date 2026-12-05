@@ -3,20 +3,18 @@
 Interactive procedure walkthroughs with simulated angiograms and a 3D C-arm
 room, published at `/stepwise/` on the guidewIRe site.
 
-## Where this came from
+## History
 
-Copied from the `ir-stepwise` repo (`hossam-zaki/ir-stepwise`, commit `1ec381a`
-plus the uncommitted work in that folder on 5 Dec 2026). The site repo is now
-the home for the published version; `build.py` wraps `index.html` in the
-guidewIRe header and serves `css/` and `js/` alongside it.
+IR Stepwise started in its own repo (`ir-stepwise`), which has been retired:
+this folder is now the only place it is developed. It was brought in on
+5 Dec 2026 from that repo's last state (commit `1ec381a` plus its uncommitted
+work), then changed here:
 
-Changes made here, compared with `ir-stepwise`:
-
-- **guidewIRe is the default style.** `css/app.css` now uses the guidewIRe
+- **guidewIRe is the default style.** `css/app.css` uses the guidewIRe
   palette (black, charcoal surfaces, white active states, muted teal) and SF
   type in its `:root` variables, and its end section adds the site header,
   the toolbar and rounded controls. The Google Fonts (IBM Plex Mono,
-  Newsreader) are no longer loaded.
+  Newsreader) were dropped.
 - **Selected-vessel highlight is white** instead of ivory in `js/render.js`
   and `js/room3d.js`.
 - **Deep links.** `?proc=<id>` (uae, pae, ivc, gi, y90, sae, pe) opens that
@@ -26,17 +24,27 @@ Changes made here, compared with `ir-stepwise`:
   head. The trunk now reaches T1 (shoulders at z ~610), the head and arms moved
   up to match, and the table and camera in `js/room3d.js` were lengthened and
   reframed. The bones themselves, and so the angiograms, are unchanged.
-- **Header.** The original "IR STEPWISE" badge is replaced with a title block
+- **Header.** The original "IR STEPWISE" badge became a title block
   (`.sw-title`) under the site's floating header.
 
-## Pulling in later ir-stepwise changes
+## Working on it
 
-Copy changed `js/` files over, except the ones edited here, which need
-merging rather than overwriting: `css/app.css`, `index.html`, `js/app.js`,
-`js/skeleton.js` (figure proportions), `js/room3d.js` (table, camera,
-highlight) and `js/render.js` (highlight colour).
+Edit the files here, then from the repo root:
+
+```bash
+python3 build.py --firestore --cred ~/keys/guidewire-firebase.json
+python3 -m http.server -d public 8080   # open http://localhost:8080/stepwise/
+```
+
+`build.py` wraps `index.html` (the part between `<!--PAGE-->` markers) in the
+guidewIRe header and copies `css/` and `js/` alongside it. Pushing to `main`
+deploys.
+
+`RENDERING.md` and `ORIENTATION_REFERENCE.md` record the angiogram rendering
+and the accepted C-arm orientation conventions; keep them current when
+changing anatomy or projection code.
 
 ## Tests
 
-`tests/` is kept from ir-stepwise. Run `node --test tests/model.test.js` (and
+Run `node --test tests/model.test.js` (and
 `orientation.test.js`, `viewscore.test.js`) from this folder.

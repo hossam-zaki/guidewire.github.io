@@ -44,7 +44,7 @@ shared as "Anyone with the link".
   from the iOS simulator, iPhone 16, 9:41 status bar)
 - `assets/`: procedure icons, logo and app icon, copied from the app repo
 - `stepwise/`: IR Stepwise, the interactive walkthroughs published at
-  `/stepwise/` (see `stepwise/README.md`). Articles with a matching walkthrough
+  `/stepwise/`. This repo is its only home (see `stepwise/README.md`). Articles with a matching walkthrough
   link to it via `STEPWISE_PROCS` in `build.py`.
 
 ## Email sign-ups
