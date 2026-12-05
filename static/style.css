@@ -374,3 +374,7 @@ select.calc-input { appearance: none; -webkit-appearance: none; padding-right: 3
 .calc-text { margin: 8px 0 0; color: #dcdcdc; font-size: 15px; line-height: 1.5; }
 .calc-need { margin: 0; color: var(--text-2); font-size: 14px; }
 .calc-src { margin: 12px 0 0; font-size: 12px; color: var(--text-2); }
+.video-item { margin: 0 0 24px; }
+.video-item .video { margin-bottom: 10px; }
+.video-item figcaption { font-size: 14px; color: var(--text-2); }
+.video-item figcaption strong { color: var(--text); font-weight: 600; }

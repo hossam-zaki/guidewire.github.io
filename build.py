@@ -526,7 +526,11 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
     for v in a.get("videos", []):
         vid = youtube_id(v.get("url", ""))
         if vid:
-            videos += f'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{vid}" title="Procedure video" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
+            label = v.get("title") or "Procedure video"
+            videos += (f'<figure class="video-item"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{vid}" '
+                       f'title="{e(label)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
+                       + (f'<figcaption><strong>{e(v["title"])}</strong>{(" · " + e(v["channel"])) if v.get("channel") else ""}</figcaption>' if v.get("title") else "")
+                       + '</figure>')
         elif v.get("url"):
             videos += f'<p><a href="{e(v["url"])}" rel="noopener" target="_blank">{e(v.get("title") or v["url"])}</a></p>'
 
