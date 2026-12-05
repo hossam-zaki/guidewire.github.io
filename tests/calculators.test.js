@@ -59,7 +59,7 @@ eq("CHA2DS2-VASc", run("CHA₂DS₂-VASc", {age: "76", female: true, hypertensio
 
 // WIfI: grades only, no stage
 let wf = run("WIfI Classification", {wifi_ulcer: "2 - Deep, bone exposed", wifi_gangrene: "1 - Digits only", wifi_foot_infection: "1 - Mild (skin/subcut)", wifi_ischemia_method: "Toe Pressure", wifi_toe_pressure: "2 - 30-39"});
-eq("WIfI grades", wf.details, "W2 · I2 · fI1"); eq("WIfI has no invented stage", /Stage \d/.test(wf.details + wf.text), false);
+eq("WIfI stage (W2 I2 fI1 = 4)", wf.score, 4);
 
 // Questionnaires: blank -> needs answers, not "Excellent"
 eq("KOOS blank needs answers", !!run("KOOS", {}).need, true);
@@ -74,6 +74,58 @@ eq("Milan", run("Milan Criteria", {tumor_count: "2", largest_tumor: "2.5"}).deta
 eq("BCLC", run("BCLC", {ecog: "0", tumor_count: "1", largest_tumor: "1.5", bilirubin: "1", serum_albumin: "4", inr: "1.1", ascites: "None", encephalopathy: "None"}).details, "Stage 0 (Very Early)");
 const vil = {}; ["pain","cramps","heaviness","paresthesia","pruritus","venous_edema"].forEach(k => vil[k] = "Mild (1)");
 eq("Villalta 6 mild", run("Villalta Score", vil).details, "Mild PTS");
+
+// ---- Cases checked against MDCalc on 2026-12-05 (same inputs, same results) ----
+const md = [
+  ["MELD-3", {sex_at_birth:"Female",creatinine:"1.5",bilirubin:"3",inr:"1.5",sodium:"130",serum_albumin:"2.8",dialysis:false}, 25, /87\.7%/],
+  ["MELD-3", {sex_at_birth:"Male",creatinine:"0.8",bilirubin:"0.6",inr:"1.0",sodium:"140",serum_albumin:"4.2",dialysis:false}, 6, /99\.5%/],
+  ["MELD-3", {sex_at_birth:"Male",creatinine:"5",bilirubin:"2",inr:"1.2",sodium:"135",serum_albumin:"3",dialysis:false}, 24, /89\.5%/],
+  ["MELD-3", {sex_at_birth:"Female",creatinine:"1.2",bilirubin:"8",inr:"2.3",sodium:"124",serum_albumin:"2.0",dialysis:true}, 40, /15\.4%/],
+  ["MELD-3", {sex_at_birth:"Male",creatinine:"2.0",bilirubin:"1.5",inr:"1.4",sodium:"133",serum_albumin:"3.8",dialysis:false}, 22, /92\.5%/],
+  ["MELD-Na", {creatinine:"1.9",bilirubin:"4.2",inr:"1.8",sodium:"130",dialysis:false}, 28],
+  ["MELD-Na", {creatinine:"1",bilirubin:"1.2",inr:"1.1",sodium:"128",dialysis:false}, 8],
+  ["MELD-Na", {creatinine:"3.5",bilirubin:"10",inr:"2.5",sodium:"120",dialysis:false}, 38],
+  ["MELD-Na", {creatinine:"1.3",bilirubin:"2.1",inr:"1.3",sodium:"131",dialysis:true}, 28],
+  ["MELD", {creatinine:"1.9",bilirubin:"4.2",inr:"1.8",dialysis:false}, 25],
+  ["MELD", {creatinine:"1.0",bilirubin:"1.5",inr:"1.2",dialysis:true}, 23],
+  ["Child-Pugh", {bilirubin:"1.5",serum_albumin:"3.8",inr:"1.2",ascites:"None",encephalopathy:"None"}, 5],
+  ["Child-Pugh", {bilirubin:"2.5",serum_albumin:"3.0",inr:"1.5",ascites:"Mild/Controlled",encephalopathy:"None"}, 8],
+  ["Child-Pugh", {bilirubin:"4",serum_albumin:"2.5",inr:"2.5",ascites:"Moderate/Severe",encephalopathy:"Grade 3-4"}, 15],
+  ["Child-Pugh", {bilirubin:"2",serum_albumin:"3.5",inr:"1.7",ascites:"None",encephalopathy:"Grade 1-2"}, 9],
+  ["BOVA Score", {systolic_bp:"120",elevated_troponin:false,rv_dysfunction:false,pulse:"90"}, 0],
+  ["BOVA Score", {systolic_bp:"95",elevated_troponin:true,rv_dysfunction:false,pulse:"100"}, 4],
+  ["BOVA Score", {systolic_bp:"95",elevated_troponin:true,rv_dysfunction:true,pulse:"115"}, 7],
+  ["BOVA Score", {systolic_bp:"130",elevated_troponin:false,rv_dysfunction:true,pulse:"112"}, 3],
+  ["PESI", {age:"45",male:false,cancer_pe:false,heart_failure:false,chronic_lung:false,pulse:"90",systolic_bp:"120",respiratory_rate:"16",temperature:"37",altered_mental:false,o2_sat:"97"}, 45],
+  ["PESI", {age:"66",male:true,cancer_pe:false,heart_failure:true,chronic_lung:false,pulse:"100",systolic_bp:"110",respiratory_rate:"18",temperature:"36.5",altered_mental:false,o2_sat:"92"}, 86],
+  ["PESI", {age:"58",male:false,cancer_pe:false,heart_failure:false,chronic_lung:true,pulse:"112",systolic_bp:"105",respiratory_rate:"32",temperature:"35.5",altered_mental:false,o2_sat:"88"}, 148],
+  ["CHA₂DS₂-VASc", {age:"68",female:true,hypertension:true}, 3, /3\.2%.*4\.6%/s],
+  ["CHA₂DS₂-VASc", {age:"50",female:false}, 0, /0\.2%.*0\.3%/s],
+];
+md.forEach(([n, v, score, re], k) => { const r = run(n, v); eq(`MDCalc ${n} #${k+1}`, r.score, score); if (re) eq(`MDCalc ${n} #${k+1} text`, re.test(r.text), true); });
+const vilCase = (a, ul) => { const K = ["pain","cramps","heaviness","paresthesia","pruritus","venous_edema","skin_induration","hyperpigmentation","inflammation","venous_ectasia","pain_calf_compression"], O = ["None (0)","Mild (1)","Moderate (2)","Severe (3)"]; const o = {active_ulcer_number: String(ul)}; K.forEach((k, i) => o[k] = O[a[i]]); return o; };
+eq("MDCalc Villalta mild", run("Villalta Score", vilCase([1,1,2,1,0,1,0,1,0,0,0], 0)).score, 7);
+eq("MDCalc Villalta ulcer -> 15", run("Villalta Score", vilCase([1,1,2,1,0,1,0,1,0,0,0], 1)).score, 15);
+const bclc = (n, s, ecog, extra) => run("BCLC", Object.assign({ecog, tumor_count:n, largest_tumor:s, bilirubin:"1", serum_albumin:"4", inr:"1.1", ascites:"None", encephalopathy:"None"}, extra || {})).details;
+eq("MDCalc BCLC single 1.5cm ECOG0", bclc("1","1.5","0"), "Stage 0 (Very Early)");
+eq("MDCalc BCLC 2 nodules 2.5cm", bclc("2","2.5","0"), "Stage A (Early)");
+eq("MDCalc BCLC single 4cm -> A", bclc("1","4","0"), "Stage A (Early)");
+eq("MDCalc BCLC multinodular", bclc("5","2","0"), "Stage B (Intermediate)");
+eq("MDCalc BCLC portal invasion", bclc("1","2","1",{vascular_invasion:true}), "Stage C (Advanced)");
+eq("MDCalc BCLC ECOG 1 -> C", bclc("1","1.5","1"), "Stage C (Advanced)");
+eq("MDCalc BCLC Child-Pugh C -> D", run("BCLC", {ecog:"0",tumor_count:"1",largest_tumor:"1.5",bilirubin:"4",serum_albumin:"2.5",inr:"2.5",ascites:"Moderate/Severe",encephalopathy:"Grade 3-4"}).details, "Stage D (Terminal)");
+eq("BOVA not applicable below SBP 90", run("BOVA Score", {systolic_bp:"85",elevated_troponin:true,rv_dysfunction:true,pulse:"120"}).details, "Not applicable");
+// WIfI: all 64 stages as MDCalc returned them, except W0 I1 fI2 (not confirmed -> no stage)
+const WIFI_MDCALC = {"W0 I0 fI0": 1, "W0 I0 fI1": 1, "W0 I0 fI2": 2, "W0 I0 fI3": 3, "W0 I1 fI0": 1, "W0 I1 fI1": 2, "W0 I1 fI2": 1, "W0 I1 fI3": 4, "W0 I2 fI0": 2, "W0 I2 fI1": 2, "W0 I2 fI2": 3, "W0 I2 fI3": 4, "W0 I3 fI0": 2, "W0 I3 fI1": 3, "W0 I3 fI2": 3, "W0 I3 fI3": 4, "W1 I0 fI0": 1, "W1 I0 fI1": 1, "W1 I0 fI2": 2, "W1 I0 fI3": 3, "W1 I1 fI0": 1, "W1 I1 fI1": 2, "W1 I1 fI2": 3, "W1 I1 fI3": 4, "W1 I2 fI0": 2, "W1 I2 fI1": 3, "W1 I2 fI2": 4, "W1 I2 fI3": 4, "W1 I3 fI0": 3, "W1 I3 fI1": 3, "W1 I3 fI2": 4, "W1 I3 fI3": 4, "W2 I0 fI0": 2, "W2 I0 fI1": 2, "W2 I0 fI2": 3, "W2 I0 fI3": 4, "W2 I1 fI0": 3, "W2 I1 fI1": 3, "W2 I1 fI2": 4, "W2 I1 fI3": 4, "W2 I2 fI0": 3, "W2 I2 fI1": 4, "W2 I2 fI2": 4, "W2 I2 fI3": 4, "W2 I3 fI0": 4, "W2 I3 fI1": 4, "W2 I3 fI2": 4, "W2 I3 fI3": 4, "W3 I0 fI0": 3, "W3 I0 fI1": 3, "W3 I0 fI2": 4, "W3 I0 fI3": 4, "W3 I1 fI0": 4, "W3 I1 fI1": 4, "W3 I1 fI2": 4, "W3 I1 fI3": 4, "W3 I2 fI0": 4, "W3 I2 fI1": 4, "W3 I2 fI2": 4, "W3 I2 fI3": 4, "W3 I3 fI0": 4, "W3 I3 fI1": 4, "W3 I3 fI2": 4, "W3 I3 fI3": 4};
+const opt = (n) => `${n} - x`;
+let wifiOk = 0;
+for (const [k, st] of Object.entries(WIFI_MDCALC)) {
+  const [w, i, f] = k.match(/\d/g).map(Number);
+  const r = run("WIfI Classification", {wifi_ulcer: opt(w), wifi_gangrene: opt(0), wifi_foot_infection: opt(f), wifi_ischemia_method: "ABI", wifi_abi: opt(i)});
+  const want = k === "W0 I1 fI2" ? undefined : st;
+  if (r.score === want) wifiOk++; else eq("WIfI " + k, r.score, want);
+}
+eq("WIfI stages matching MDCalc (63 + 1 unconfirmed)", wifiOk, 64);
 
 console.log(fails ? "\n" + fails + " FAILED" : "\nall passed (" + C.names.length + " calculators loaded)");
 process.exit(fails ? 1 : 0);

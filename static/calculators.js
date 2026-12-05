@@ -54,7 +54,8 @@
     return s < 10 ? "Low severity. 3-month mortality ~2%"
       : s < 20 ? "Moderate severity. 3-month mortality ~6%"
       : s < 30 ? "High severity. 3-month mortality ~20%"
-      : "Very high severity. 3-month mortality >50%";
+      : s < 40 ? "Very high severity. 3-month mortality ~53%"
+      : "Very high severity. 3-month mortality ~71%";
   }
 
   // ---------- calculators ----------
@@ -120,19 +121,19 @@
       }
     },
     "BCLC": {
-      src: "Barcelona Clinic Liver Cancer staging (Reig et al., J Hepatol 2022), simplified.",
+      src: "BCLC 2022 (Reig et al., J Hepatol 2022): a single tumor of any size is at least Stage A; ECOG 1-2 is Stage C.",
       run: function () {
         var cp = childPugh();
         var miss = need(["ecog", "tumor_count", "largest_tumor"]);
         if (miss || cp.need) return { need: (miss ? miss.need : []).concat(cp.need || []) };
         var ecog = parseInt(dd("ecog"), 10) || 0, n = num("tumor_count"), size = num("largest_tumor"), stage, tx;
-        if (bool("metastasis") === true || bool("vascular_invasion") === true) {
-          if (ecog <= 2) { stage = "Stage C (Advanced)"; tx = "Systemic therapy (Sorafenib/Lenvatinib)"; }
-          else { stage = "Stage D (Terminal)"; tx = "Best supportive care"; }
-        } else if (ecog > 2 || cp.details === "Class C") { stage = "Stage D (Terminal)"; tx = "Best supportive care"; }
-        else if (cp.details === "Class B" || n > 3 || size > 3) { stage = "Stage B (Intermediate)"; tx = "TACE (Transarterial chemoembolization)"; }
-        else if (n === 1 && size <= 2) { stage = "Stage 0 (Very Early)"; tx = "Resection, Ablation, or Transplant"; }
-        else { stage = "Stage A (Early)"; tx = "Resection, Ablation, or Transplant"; }
+        var spread = bool("metastasis") === true || bool("vascular_invasion") === true;
+        if (ecog > 2 || cp.details === "Class C") { stage = "Stage D (Terminal)"; tx = "Best supportive care"; }
+        else if (spread || ecog >= 1) { stage = "Stage C (Advanced)"; tx = "Systemic therapy (e.g., atezolizumab-bevacizumab, durvalumab-tremelimumab, sorafenib, lenvatinib)"; }
+        else if (n === 1 && size <= 2) { stage = "Stage 0 (Very Early)"; tx = "Ablation or resection; transplant if not a candidate for either"; }
+        else if (n === 1 || (n <= 3 && size <= 3)) { stage = "Stage A (Early)"; tx = "Resection, ablation, or transplant"; }
+        else { stage = "Stage B (Intermediate)"; tx = "TACE (transarterial chemoembolization), or transplant within extended criteria"; }
+        if (cp.details === "Class B" && stage !== "Stage D (Terminal)") tx += ". Child-Pugh B: liver function is borderline; individualize.";
         return { details: stage, text: tx };
       }
     },
@@ -173,7 +174,7 @@
         keys.forEach(function (k) { var v = paren(k); if (v !== null) { s += v; valid++; } });
         if (valid < 6) return { need: keys.filter(function (k) { return paren(k) === null; }), min: "at least 6 of 11 items" };
         var ulcer = (num("active_ulcer_number") || 0) > 0, sev, t;
-        if (ulcer) { sev = "Severe PTS"; t = "Venous ulcer present - severe post-thrombotic syndrome"; }
+        if (ulcer) { s = Math.max(s, 15); sev = "Severe PTS"; t = "Venous ulcer present - severe post-thrombotic syndrome (scored as at least 15)"; }
         else if (s <= 4) { sev = "No PTS"; t = "No post-thrombotic syndrome"; }
         else if (s <= 9) { sev = "Mild PTS"; t = "Mild post-thrombotic syndrome"; }
         else if (s <= 14) { sev = "Moderate PTS"; t = "Moderate post-thrombotic syndrome"; }
@@ -204,6 +205,7 @@
       src: "Bova et al., Eur Respir J 2014: 30-day PE-related complications and PE-related mortality by stage.",
       run: function () {
         var s = 0, answered = 0, sbp = num("systolic_bp"), hr = num("pulse");
+        if (sbp !== null && sbp < 90) return { details: "Not applicable", text: "BOVA is for normotensive patients with confirmed PE (systolic BP ≥90). A systolic BP <90 is high-risk (massive) PE." };
         if (sbp !== null) { answered++; if (sbp >= 90 && sbp <= 100) s += 2; }
         [["elevated_troponin", 2], ["rv_dysfunction", 2]].forEach(function (p) {
           var v = bool(p[0]); if (v !== null) { answered++; if (v) s += p[1]; }
@@ -258,15 +260,18 @@
       }
     },
     "WIfI Classification": {
-      src: "SVS WIfI classification (Mills et al., J Vasc Surg 2014). Wound grade is the higher of the ulcer and gangrene grades; ischemia grades by ABI, ankle or toe pressure.",
+      src: "SVS WIfI classification (Mills et al., J Vasc Surg 2014); clinical stages as tabulated in the 2019 Global Vascular Guidelines, cross-checked against MDCalc. Wound grade is the higher of the ulcer and gangrene grades.",
       run: function () {
         var miss = need(["wifi_ulcer", "wifi_gangrene", "wifi_foot_infection", "wifi_ischemia_method"]); if (miss) return miss;
         var methodKey = { "ABI": "wifi_abi", "Ankle Systolic Pressure": "wifi_ankle_pressure", "Toe Pressure": "wifi_toe_pressure" }[dd("wifi_ischemia_method")];
         miss = need([methodKey]); if (miss) return miss;
         var u = lead("wifi_ulcer"), g = lead("wifi_gangrene"), w = Math.max(u, g), i = lead(methodKey), fi = lead("wifi_foot_infection");
-        return { details: "W" + w + " · I" + i + " · fI" + fi,
-                 text: "Wound " + w + " (ulcer " + u + ", gangrene " + g + "), Ischemia " + i + " by " + dd("wifi_ischemia_method") +
-                       ", foot Infection " + fi + ".\nLook up the clinical stage (1–4) for this W-I-fI combination in the SVS WIfI staging table." };
+        var stage = WIFI_STAGE[w][i][fi];
+        var risk = { 1: "very low", 2: "low", 3: "moderate", 4: "high" };
+        var where = "Wound " + w + " (ulcer " + u + ", gangrene " + g + "), Ischemia " + i + " by " + dd("wifi_ischemia_method") + ", foot Infection " + fi + ".";
+        if (stage === null) return { details: "W" + w + " · I" + i + " · fI" + fi, text: where + "\nClinical stage not confirmed for this combination; check the SVS WIfI table." };
+        return { score: stage, details: "Clinical stage " + stage + " · W" + w + " I" + i + " fI" + fi,
+                 text: where + "\nEstimated 1-year amputation risk: " + risk[stage] + ". Stage 5 (unsalvageable foot) is a clinical judgment, not scored here." };
       }
     },
     "CHA₂DS₂-VASc": {
@@ -281,7 +286,7 @@
         if (bool("stroke_tia")) { s += 2; parts.push("Stroke/TIA (+2)"); }
         if (bool("vascular_disease")) { s += 1; parts.push("Vascular disease (+1)"); }
         if (bool("female")) { s += 1; parts.push("Female (+1)"); }
-        var rates = [[0.2, 0.2], [0.6, 0.9], [2.2, 2.9], [3.2, 4.6], [4.8, 6.7], [7.2, 10.0], [9.7, 13.6], [11.2, 15.7], [10.8, 15.2], [12.2, 17.4]][s];
+        var rates = [[0.2, 0.3], [0.6, 0.9], [2.2, 2.9], [3.2, 4.6], [4.8, 6.7], [7.2, 10.0], [9.7, 13.6], [11.2, 15.7], [10.8, 15.2], [12.2, 17.4]][s];
         var head = s === 0 ? "Low risk for ischemic stroke and thromboembolism."
           : s === 1 ? "Intermediate risk for ischemic stroke and thromboembolism."
           : "High risk of ischemic stroke and thromboembolism.";
@@ -345,6 +350,10 @@
       }
     }
   };
+
+  // SVS WIfI clinical stage by [W][I][fI]. null = not confirmed (W0 I1 fI2 is
+  // absent from the guideline table, and MDCalc's value is out of line with its neighbours).
+  var WIFI_STAGE = [[[1, 1, 2, 3], [1, 2, null, 4], [2, 2, 3, 4], [2, 3, 3, 4]], [[1, 1, 2, 3], [1, 2, 3, 4], [2, 3, 4, 4], [3, 3, 4, 4]], [[2, 2, 3, 4], [3, 3, 4, 4], [3, 4, 4, 4], [4, 4, 4, 4]], [[3, 3, 4, 4], [4, 4, 4, 4], [4, 4, 4, 4], [4, 4, 4, 4]]];
 
   function childPugh() {
     var miss = need(["bilirubin", "serum_albumin", "inr", "ascites", "encephalopathy"]); if (miss) return miss;

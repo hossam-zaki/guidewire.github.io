@@ -644,10 +644,10 @@
     "label": "Ulcer",
     "type": "dropdown",
     "options": [
-     "0 - None",
-     "1 - Small/shallow, no bone",
-     "2 - Deep, bone exposed",
-     "3 - Extensive, heel involved"
+     "0 - No ulcer",
+     "1 - Small, shallow ulcer; no exposed bone (unless limited to distal phalanx)",
+     "2 - Deeper ulcer with exposed bone, joint or tendon; or shallow heel ulcer",
+     "3 - Extensive, deep ulcer of forefoot/midfoot; or deep full-thickness heel ulcer"
     ]
    },
    {
@@ -655,10 +655,9 @@
     "label": "Gangrene",
     "type": "dropdown",
     "options": [
-     "0 - None",
-     "1 - Digits only",
-     "2 - Forefoot",
-     "3 - Midfoot/hindfoot"
+     "0 - No gangrene",
+     "2 - Gangrenous changes limited to digits",
+     "3 - Extensive gangrene of forefoot/midfoot; or full-thickness heel necrosis"
     ]
    },
    {
