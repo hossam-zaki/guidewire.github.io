@@ -21,6 +21,11 @@ Changes made here, compared with `ir-stepwise`:
   and `js/room3d.js`.
 - **Deep links.** `?proc=<id>` (uae, pae, ivc, gi, y90, sae, pe) opens that
   procedure, and switching procedure updates the address. Articles link here.
+- **Room view proportions.** The patient figure in `js/skeleton.js` `body()`
+  was too short for the true-scale spine, so the upper ribs sat around the
+  head. The trunk now reaches T1 (shoulders at z ~610), the head and arms moved
+  up to match, and the table and camera in `js/room3d.js` were lengthened and
+  reframed. The bones themselves, and so the angiograms, are unchanged.
 - **Header.** The original "IR STEPWISE" badge is replaced with a title block
   (`.sw-title`) under the site's floating header.
 

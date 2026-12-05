@@ -181,8 +181,9 @@
       color: 0x223640, roughness: 0.8, metalness: 0.15,
       transparent: true, opacity: 0.92
     });
-    var table = new T.Mesh(new T.BoxGeometry(430, 26, 1850), tableMat);
-    table.position.set(0, TABLE_Y - 13, -120);
+    /* runs from past the feet (z -928) to past the head (z ~904) */
+    var table = new T.Mesh(new T.BoxGeometry(430, 26, 2000), tableMat);
+    table.position.set(0, TABLE_Y - 13, -40);
     scene.add(table);
 
     /* ---- the room: a floor to stand the gantry on ---- */
@@ -404,8 +405,8 @@
      the pelvis -- so this returns the isocentre rather than its own target. */
   Room.prototype._place = function (aspect) {
     var az = 54 * Math.PI / 180, el = 22 * Math.PI / 180;
-    var d = 3150;
-    var look = new T.Vector3(0, -170, -175);
+    var d = 3350;
+    var look = new T.Vector3(0, -170, -40);   /* mid-figure: feet z -928, head z ~904 */
     this.camera.position.set(
       look.x + Math.sin(az) * Math.cos(el) * d,
       look.y + Math.sin(el) * d,

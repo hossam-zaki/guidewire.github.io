@@ -347,12 +347,18 @@
 
      Each torso slice is an ellipse whose back sits on the table at y = 122,
      so depth varies about the back rather than about the midline. */
+  /* The trunk runs from the hips up to the shoulders at T1. The spine
+     and ribs in common() are at true scale (lumbar ~40, thoracic 38 apart,
+     T1 at z 612), so the chest rows are long and deep enough to hold the
+     rib cage; a shorter trunk left the upper ribs around the head. */
   var TORSO = [
     /* z,    half-width, half-depth */
-    [320, 150, 86],
-    [250, 150, 95],
-    [160, 132, 95],
-    [60, 120, 92],
+    [636, 148, 88],     /* shoulders, T1 */
+    [560, 158, 112],    /* upper chest */
+    [450, 162, 116],    /* mid chest, pulmonary arteries */
+    [330, 156, 114],    /* lower chest */
+    [220, 140, 106],    /* costal margin, T12 */
+    [110, 124, 96],     /* waist */
     [-40, 142, 100],
     [-120, 166, 105],
     [-188, 158, 102]
@@ -414,15 +420,15 @@
     function add(g) { parts.push(g); }
 
     /* shoulders, neck and head */
-    [-1, 1].forEach(function (sx) { add(ball(T, [sx * 142, 40, 296], 72, 66, 66)); });
-    add(seg(T, [0, 42, 318], [0, 28, 392], 50, 46));
-    add(ball(T, [0, 22, 468], 80, 98, 112));
+    [-1, 1].forEach(function (sx) { add(ball(T, [sx * 148, 40, 610], 72, 66, 66)); });
+    add(seg(T, [0, 42, 640], [0, 28, 716], 50, 46));
+    add(ball(T, [0, 22, 792], 80, 98, 112));
 
     [-1, 1].forEach(function (sx) {
       /* arms resting alongside, as they are for a pelvic case */
-      limb(T, [sx * 166, 46, 286], [sx * 186, 52, 58], 52, 44).forEach(add);
-      limb(T, [sx * 186, 52, 58], [sx * 180, 58, -132], 44, 34).forEach(add);
-      add(ball(T, [sx * 178, 58, -178], 38, 30, 46));
+      limb(T, [sx * 172, 46, 600], [sx * 192, 52, 330], 52, 44).forEach(add);
+      limb(T, [sx * 192, 52, 330], [sx * 184, 58, 60], 44, 34).forEach(add);
+      add(ball(T, [sx * 182, 58, 14], 38, 30, 46));
 
       /* thigh, shin and foot */
       limb(T, [sx * 80, 30, -186], [sx * 88, 36, -520], 78, 52).forEach(add);
