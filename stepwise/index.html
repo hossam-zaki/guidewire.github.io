@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>IR Stepwise</title>
+<link rel="stylesheet" href="css/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js"></script>
+</head>
+<body>
+<!--PAGE-->
+<header class="topbar">
+  <div class="sw-title">
+    <span class="eyebrow">IR Stepwise &middot; Interactive walkthrough</span>
+    <h1 id="procTitle">Uterine Artery Embolization</h1>
+  </div>
+  <nav class="procs" id="procs" aria-label="Procedure">
+    <button class="chip on" data-proc="uae" aria-pressed="true">UAE</button>
+    <button class="chip" data-proc="pae" aria-pressed="false">PAE</button>
+    <button class="chip" data-proc="ivc" aria-pressed="false">IVC</button>
+    <button class="chip" data-proc="gi" aria-pressed="false">GI</button>
+    <button class="chip" data-proc="y90" aria-pressed="false">Y90</button>
+    <button class="chip" data-proc="sae" aria-pressed="false">SAE</button>
+    <button class="chip" data-proc="pe" aria-pressed="false">PE</button>
+  </nav>
+  <nav class="modes" aria-label="Section">
+    <button class="chip on" data-mode="procedure" aria-pressed="true">Procedure</button>
+    <button class="chip" data-mode="anatomy" aria-pressed="false">Angiographic anatomy</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ======================= PROCEDURE ======================= -->
+  <section class="mode proc" id="mode-procedure">
+    <aside class="rail" id="rail" aria-label="Procedure steps"></aside>
+    <article class="step" id="step" aria-live="polite"></article>
+    <aside class="scope" id="scope">
+      <div class="scopebox">
+        <div class="imagewrap">
+          <canvas id="scopeGL" aria-hidden="true"></canvas>
+          <canvas id="scopeCanvas" aria-label="Angiogram for the current step"></canvas>
+        </div>
+        <p class="scopecap" id="scopeCap"></p>
+      </div>
+      <div class="scopebox">
+        <div class="roomwrap">
+          <canvas id="scopeRoom" aria-label="C-arm position for the current step"></canvas>
+        </div>
+      </div>
+      <button class="viewlink" id="scopeOpen"><span class="arrow">&rarr;</span> Open in the viewer</button>
+    </aside>
+  </section>
+
+  <!-- ======================= ANATOMY ======================= -->
+  <section class="mode anat" id="mode-anatomy" hidden>
+    <div class="viewer">
+      <div class="runbar" id="runbar">
+        <span class="eyebrow">Injection</span>
+      </div>
+
+      <div class="imagewrap">
+        <canvas id="fluoroGL" aria-hidden="true"></canvas>
+        <canvas id="fluoro" aria-label="Simulated digital subtraction angiogram of the pelvic arterial anatomy"></canvas>
+        <div class="vtip" id="vtip" hidden></div>
+        <div class="hint" id="hint">Drag the image to swing the C-arm &middot; click a vessel to identify it</div>
+      </div>
+
+      <div class="playbar" id="playbar" role="group" aria-label="Contrast run playback">
+        <button class="chip pb" id="pbReplay" title="Replay injection" aria-label="Replay injection">&#8635;</button>
+        <button class="chip pb" id="pbBack" title="Back one frame" aria-label="Back one frame">&#9664;</button>
+        <button class="chip pb" id="pbPlay" title="Play" aria-label="Play">&#9654;</button>
+        <button class="chip pb" id="pbFwd" title="Forward one frame" aria-label="Forward one frame">&#9654;&#10073;</button>
+        <input type="range" id="pbScrub" autocomplete="off" min="0" max="1000" step="1" value="1000" aria-label="Contrast run time">
+        <span class="pbread" id="pbRead">Filled</span>
+        <button class="chip pb on" id="pbFilled" title="Show every vessel fully opacified" aria-pressed="true">Filled</button>
+        <span class="pbmode" role="group" aria-label="Image processing">
+          <button class="chip pb on" data-imaging="dsa" aria-pressed="true" title="Digital subtraction: bone and soft tissue removed">DSA</button>
+          <button class="chip pb" data-imaging="unsub" aria-pressed="false" title="Unsubtracted: the native image with bone and bowel gas left in">Native</button>
+          <button class="chip pb" data-imaging="roadmap" aria-pressed="false" title="Roadmap: the opacified vessels as a white mask over live fluoroscopy">Roadmap</button>
+        </span>
+      </div>
+
+      <p class="caption" id="caption"></p>
+    </div>
+
+    <aside class="panel">
+
+      <section class="block">
+        <header>
+          <span class="eyebrow">C-arm</span>
+          <span class="readout" id="readout">AP</span>
+        </header>
+        <div class="inner">
+          <div class="pad" id="pad" role="application" aria-label="Angle pad: drag to set rotation and angulation">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+                <pattern id="pg" width="12.5" height="12.5" patternUnits="userSpaceOnUse">
+                  <path d="M12.5 0V12.5H0" fill="none" stroke="#17242b" stroke-width="0.6"/>
+                </pattern>
+              </defs>
+              <rect width="100" height="100" fill="url(#pg)"/>
+              <line x1="50" y1="0" x2="50" y2="100" stroke="#2c4049" stroke-width="0.7"/>
+              <line x1="0" y1="50" x2="100" y2="50" stroke="#2c4049" stroke-width="0.7"/>
+            </svg>
+            <span class="padlabel" style="left:6px;top:50%;transform:translateY(-50%)">RAO</span>
+            <span class="padlabel" style="right:6px;top:50%;transform:translateY(-50%)">LAO</span>
+            <span class="padlabel" style="top:5px;left:50%;transform:translateX(-50%)">CRA</span>
+            <span class="padlabel" style="bottom:5px;left:50%;transform:translateX(-50%)">CAU</span>
+            <span class="puck" id="puck" style="left:50%;top:50%"></span>
+          </div>
+
+          <div class="slider">
+            <div class="slider-head"><span>Rotation RAO / LAO</span><b id="laoOut">0</b></div>
+            <input type="range" id="laoRange" autocomplete="off" min="-90" max="90" step="1" value="0" aria-label="Rotation, RAO to LAO">
+          </div>
+          <div class="slider">
+            <div class="slider-head"><span>Angulation CRA / CAU</span><b id="craOut">0</b></div>
+            <input type="range" id="craRange" autocomplete="off" min="-40" max="40" step="1" value="0" aria-label="Angulation, caudal to cranial">
+          </div>
+
+          <div class="fshort" id="vq">
+            <div class="slider-head">
+              <span id="fsLabel">View quality</span><b id="fsOut">&mdash;</b>
+            </div>
+            <div class="fbar"><i id="fsBar" style="width:0%"></i></div>
+            <p class="vqnote" id="vqNote"></p>
+            <div class="vqbtns" id="vqBtns">
+              <button class="chip" id="bestBtn" type="button">Find best view</button>
+              <button class="chip" id="drillBtn" type="button">Angle drill</button>
+            </div>
+            <div class="drill" id="drill" hidden aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="originBlock" hidden>
+        <header>
+          <span class="eyebrow" id="originTitle">Prostatic origin</span>
+          <span class="readout" id="originOut">IV</span>
+        </header>
+        <div class="inner">
+          <div class="grid5" id="origins"></div>
+          <p class="originnote" id="originNote"></p>
+        </div>
+      </section>
+
+      <section class="block" id="filterBlock" hidden>
+        <header>
+          <span class="eyebrow">Filter</span>
+          <span class="readout" id="filterOut">Not deployed</span>
+        </header>
+        <div class="inner">
+          <div class="slider">
+            <div class="slider-head"><span>Deployment level</span><b id="filterLevel">&mdash;</b></div>
+            <input type="range" id="filterRange" autocomplete="off" min="30" max="132" step="1" value="90" aria-label="Filter deployment level">
+          </div>
+          <div class="togglewrap">
+            <button class="chip" id="deployBtn" aria-pressed="false">Deploy filter</button>
+          </div>
+          <p class="originnote" id="filterNote"></p>
+        </div>
+      </section>
+
+      <section class="block">
+        <header><span class="eyebrow">Room view</span></header>
+        <div class="inner">
+          <div class="roomwrap">
+            <canvas id="roomCanvas" aria-label="Three-dimensional view of the C-arm position"></canvas>
+          </div>
+          <p class="roomhint">Drag to swing the gantry.</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <header><span class="eyebrow">Working views</span></header>
+        <div class="inner"><div class="grid2" id="presets"></div></div>
+      </section>
+
+      <section class="block">
+        <header><span class="eyebrow">Display</span></header>
+        <div class="inner"><div class="togglewrap" id="toggles"></div></div>
+      </section>
+
+      <section class="block wide">
+        <header><span class="eyebrow">Selected</span></header>
+        <div class="inner vinfo" id="vinfo"></div>
+      </section>
+
+      <section class="block wide" id="legendBlock" hidden>
+        <header><span class="eyebrow" id="legendTitle">Territory</span></header>
+        <div class="inner">
+          <div class="legend" id="legend"></div>
+          <div class="depthlegend" id="depthLegend" hidden>
+            <div class="ramp"></div>
+            <div class="ramprow"><span>far from II</span><span>nearest II</span></div>
+            <p class="rampnote">Supine, II above: anterior vessels sit nearest it.</p>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+  </section>
+</main>
+
+<footer class="foot">
+  <div id="footLine">IR Stepwise &mdash; uterine artery embolization. Educational model only.</div>
+  <div>The angiogram is a schematic 3D reconstruction, not patient data. Vessel calibre, fibroid blush and collateral anatomy are simplified for teaching and must not be used for clinical decisions.</div>
+</footer>
+<!--/PAGE-->
+
+<script src="js/model.js"></script>
+<script src="js/viewscore.js"></script>
+<script src="js/skeleton.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/room3d.js"></script>
+<script src="js/render.js"></script>
+<script src="js/steps.js"></script>
+<script src="js/steps-pae.js"></script>
+<script src="js/steps-ivc.js"></script>
+<script src="js/steps-gi.js"></script>
+<script src="js/steps-y90.js"></script>
+<script src="js/steps-sae.js"></script>
+<script src="js/steps-pe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

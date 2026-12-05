@@ -38,6 +38,20 @@ LOGO = ROOT / "assets" / "logo.png"
 APP_ICON = ROOT / "assets" / "app-icon.png"
 STATIC = HERE / "static"
 OUT = HERE / "public"
+STEPWISE = ROOT / "stepwise"  # IR Stepwise interactive walkthrough (copied from the ir-stepwise repo)
+
+# IR Stepwise procedure id -> article slugs (Firestore doc ids) that link to it.
+STEPWISE_PROCS = {
+    "uae": ("Uterine Artery Embolization", ["uae"]),
+    "pae": ("Prostatic Artery Embolization", ["pae"]),
+    "ivc": ("IVC Filter Placement", ["ivc-filter-placement"]),
+    "sae": ("Splenic Artery Embolization", ["splenic-embolization"]),
+    "pe":  ("Pulmonary Embolism Intervention", ["pe-cdt", "pe-flowtriever", "pe-indigo", "pe-systemic-lysis"]),
+    "gi":  ("GI Bleed Embolization", []),
+    "y90": ("Y90 Radioembolization", []),
+}
+STEPWISE_FOR = {slug: proc for proc, (_, slugs) in STEPWISE_PROCS.items() for slug in slugs}
+
 BASE = ""  # URL prefix when the site is served from a subfolder, e.g. "/guidewire.github.io"
 
 SITE_NAME = "guidewIRe"
@@ -184,6 +198,22 @@ def asset(name: str) -> str:
     return f"/assets/{name}?v={digest}"
 
 
+def site_header(path: str) -> str:
+    """The floating guidewIRe header, shared by every page including IR Stepwise."""
+    cur = lambda prefix: ' aria-current="page"' if path.startswith(prefix) else ""
+    signup = "#signup" if not path.startswith("/stepwise") else "/#signup"
+    return f"""<header class="site-header">
+  <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="30" height="23"><span>guidew<b>IR</b>e</span></a>
+  <nav class="nav site-nav" aria-label="Main">
+    <a href="/#features">Features</a>
+    <a href="/stepwise/"{cur('/stepwise')}>IR Stepwise</a>
+    <a href="/articles/" data-keep{cur('/articles')}>Articles</a>
+    <a class="nav-cta" href="{signup}">Get updates</a>
+  </nav>
+</header>
+"""
+
+
 def head(title: str, description: str, path: str) -> str:
     return f"""<!doctype html>
 <html lang="en">
@@ -201,15 +231,7 @@ def head(title: str, description: str, path: str) -> str:
 <link rel="stylesheet" href="{asset('style.css')}">
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="30" height="23"><span>guidew<b>IR</b>e</span></a>
-  <nav class="nav" aria-label="Main">
-    <a href="/#features">Features</a>
-    <a href="/articles/" data-keep{' aria-current="page"' if path.startswith('/articles') else ''}>Articles</a>
-    <a class="nav-cta" href="#signup">Get updates</a>
-  </nav>
-</header>
-<main>
+{site_header(path)}<main>
 """
 
 
@@ -245,7 +267,7 @@ def article_card(a: dict) -> str:
   <div class="card-top">{icon_tile(a['iconName'], color)}<span class="tag">{e(a['category'])}</span></div>
   <h3>{e(a['name'])}</h3>
   <p>{e(plain(a['hy'].get('description', ''), 220))}</p>
-  <div class="card-meta">{len(a['references'])} references · 3 reading levels</div>
+  <div class="card-meta">{len(a['references'])} references · 3 reading levels{' · <span class="interactive">Interactive walkthrough</span>' if a['slug'] in STEPWISE_FOR else ''}</div>
 </a>"""
 
 
@@ -310,6 +332,21 @@ def build_index(articles: list[dict]) -> str:
         <figure>{shot("tech-clinician", "Genicular Artery Embolization technique at the Clinician level: 22 steps with access-strategy decision points")}<figcaption><strong>Clinician · 22 steps</strong>Access strategy and when to deviate</figcaption></figure>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="block" id="stepwise">
+  <div class="wrap">
+    <div class="split-cta">
+      <div class="section-head" style="margin:0">
+        <p class="eyebrow">IR Stepwise</p>
+        <h2>Scrub in before you scrub in.</h2>
+        <p>Walk through a procedure one step at a time. Every step shows a simulated angiogram and where the C-arm sits, and the anatomy viewer lets you swing the gantry, replay the contrast run and tap any vessel to name it.</p>
+      </div>
+      <a class="btn" href="/stepwise/">Open IR Stepwise →</a>
+    </div>
+    <a class="wide-shot" href="/stepwise/"><img src="/assets/screens/stepwise.jpg" alt="IR Stepwise: a uterine artery embolization step beside its simulated angiogram and C-arm position" width="1600" height="1000" loading="lazy" decoding="async"></a>
+    <div class="chips sw-procs">{"".join(f'<a class="chip" href="/stepwise/?proc={k}">{e(v[0])}</a>' for k, v in STEPWISE_PROCS.items())}</div>
   </div>
 </section>
 
@@ -418,6 +455,19 @@ def build_library(articles: list[dict]) -> str:
     )
 
 
+def stepwise_callout(slug: str) -> str:
+    proc = STEPWISE_FOR.get(slug)
+    if not proc:
+        return ""
+    name = STEPWISE_PROCS[proc][0]
+    return f"""<a class="stepwise-cta" href="/stepwise/?proc={proc}">
+      <span class="sw-badge" aria-hidden="true">IR</span>
+      <span><strong>Step through it in IR Stepwise</strong>
+      <span class="muted">An interactive walkthrough of {e(name)}, with simulated angiograms and C-arm positioning.</span></span>
+      <span class="sw-arrow" aria-hidden="true">→</span>
+    </a>"""
+
+
 def build_article(a: dict, figure_files: dict[int, str]) -> str:
     color = cat_color(a["category"])
     authors = authors_of(a["author"])
@@ -508,6 +558,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
       <div><div class="tag">{e(a['category'])}</div><h1 style="font-size:clamp(32px,4.4vw,48px)">{e(a['name'])}</h1></div>
     </div>
     <p class="byline">By <strong>{e(', '.join(authors))}</strong></p>
+    {stepwise_callout(a['slug'])}
   </div>
 </div>
 <div class="level-bar">
@@ -524,6 +575,46 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
 """
         + FOOT
     )
+
+
+def build_stepwise() -> str:
+    """Wrap IR Stepwise's page body in the guidewIRe header, with versioned assets."""
+    src = (STEPWISE / "index.html").read_text(encoding="utf-8")
+    body = re.search(r"<!--PAGE-->(.*?)<!--/PAGE-->", src, re.S).group(1)
+
+    def ver(rel: str) -> str:
+        return hashlib.sha1((STEPWISE / rel).read_bytes()).hexdigest()[:8]
+
+    scripts = []
+    for src_url in re.findall(r'<script src="([^"]+)"></script>', src):
+        if src_url.startswith(("http://", "https://")):
+            scripts.append(f'<script src="{src_url}"></script>')
+        else:
+            scripts.append(f'<script src="/stepwise/{src_url}?v={ver(src_url)}"></script>')
+
+    desc = ("IR Stepwise: interactive interventional radiology walkthroughs with simulated "
+            "angiograms and C-arm positioning, from guidewIRe.")
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IR Stepwise · guidewIRe</title>
+<meta name="description" content="{e(desc)}">
+<meta property="og:title" content="IR Stepwise · guidewIRe">
+<meta property="og:description" content="{e(desc)}">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/assets/app-icon.png">
+<link rel="apple-touch-icon" href="/assets/app-icon.png">
+<link rel="stylesheet" href="/stepwise/css/app.css?v={ver('css/app.css')}">
+</head>
+<body>
+{site_header("/stepwise/")}{body.strip()}
+
+{chr(10).join(scripts)}
+</body>
+</html>
+"""
 
 
 def build_404() -> str:
@@ -609,6 +700,11 @@ def main() -> None:
     (OUT / "articles").mkdir()
     write(OUT / "articles" / "index.html", build_library(articles))
     write(OUT / "404.html", build_404())
+    if (STEPWISE / "index.html").exists():
+        (OUT / "stepwise").mkdir()
+        for sub in ("css", "js"):
+            shutil.copytree(STEPWISE / sub, OUT / "stepwise" / sub)
+        write(OUT / "stepwise" / "index.html", build_stepwise())
     (OUT / ".nojekyll").write_text("")  # serve files as-is on GitHub Pages
 
     for a in articles:

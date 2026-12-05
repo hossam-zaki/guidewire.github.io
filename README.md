@@ -1,7 +1,8 @@
 # guidewIRe website
 
-Marketing site for the guidewIRe app: a landing page with email sign-up, plus a
-public library of every procedure guide, built from the app's Firestore data.
+Marketing site for the guidewIRe app: a landing page with email sign-up, a
+public library of every procedure guide built from the app's Firestore data, and
+IR Stepwise, interactive procedure walkthroughs with simulated angiograms.
 
 Live at https://hossamzaki.com/guidewire.github.io/ (GitHub Pages, under the custom domain
 on the hossam-zaki user site).
@@ -42,6 +43,9 @@ shared as "Anyone with the link".
 - `static/`: CSS, JS, sign-up config, app screenshots (`static/screens/`, captured
   from the iOS simulator, iPhone 16, 9:41 status bar)
 - `assets/`: procedure icons, logo and app icon, copied from the app repo
+- `stepwise/`: IR Stepwise, the interactive walkthroughs published at
+  `/stepwise/` (see `stepwise/README.md`). Articles with a matching walkthrough
+  link to it via `STEPWISE_PROCS` in `build.py`.
 
 ## Email sign-ups
 

@@ -286,3 +286,27 @@ body:has(.level-bar)::before {
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 }
 .segmented.center-x { display: flex; width: max-content; margin: 0 auto 36px; }
+
+/* ---------- IR Stepwise links ---------- */
+.wide-shot { display: block; margin-top: 8px; border-radius: 16px; overflow: hidden; border: 1px solid var(--divider); background: var(--surface); }
+.wide-shot img { width: 100%; height: auto; }
+.wide-shot:hover { border-color: #3a3a3a; }
+.sw-procs { margin-top: 20px; }
+a.chip { display: inline-flex; align-items: center; text-decoration: none; }
+a.chip:hover { color: var(--text); background: var(--surface-2); }
+.card .interactive { color: var(--teal); }
+
+.stepwise-cta {
+  display: flex; align-items: center; gap: 14px; margin-top: 24px; max-width: 760px;
+  padding: 14px 16px; border-radius: var(--r-card); background: var(--surface);
+  text-decoration: none; border: 1px solid transparent;
+}
+.stepwise-cta:hover { border-color: #3a3a3a; background: #202020; }
+.stepwise-cta strong { display: block; font-weight: 600; }
+.stepwise-cta .muted { font-size: 14px; }
+.stepwise-cta .sw-badge {
+  flex: none; width: 44px; height: 44px; border-radius: var(--r); display: grid; place-items: center;
+  background: color-mix(in srgb, var(--teal) 18%, transparent); color: var(--teal);
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em;
+}
+.stepwise-cta .sw-arrow { margin-left: auto; color: var(--text-2); font-size: 20px; }

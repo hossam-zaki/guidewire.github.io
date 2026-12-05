@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Angiogram render checks</title>
+<style>
+body { background:#171b1e; color:#eee; font:14px monospace; padding:24px; }
+canvas { width:360px; height:360px; display:inline-block; }
+pre { white-space:pre-wrap; }
+</style>
+<h1>Angiogram render checks</h1>
+<canvas id="gpu"></canvas><canvas id="fallback"></canvas>
+<pre id="results">Running…</pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js"></script>
+<script src="../js/model.js"></script><script src="../js/skeleton.js"></script>
+<script src="../js/gl.js"></script><script src="../js/render.js"></script>
+<script src="render-smoke.js"></script>
+</html>

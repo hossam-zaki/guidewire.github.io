@@ -1,0 +1,385 @@
+'use strict';
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname, '../js/model.js'), 'utf8');
+function load() {
+  const sandbox = { window: {} };
+  vm.runInNewContext(source, sandbox);
+  return sandbox.window.UAEModel;
+}
+const M = load();
+const distance = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+function pathDistance(p, points) {
+  let best = Infinity;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], d = points[i].map((x, j) => x - a[j]);
+    const denom = d.reduce((s, x) => s + x*x, 0);
+    const t = Math.max(0, Math.min(1, d.reduce((s, x, j) => s + x*(p[j]-a[j]), 0) / (denom || 1)));
+    best = Math.min(best, distance(p, a.map((x, j) => x + d[j]*t)));
+  }
+  return best;
+}
+
+test('all branches meet their final parent centerline, including after meander', () => {
+  assert.equal(new Set(M.VESSELS.map(v => v.id)).size, M.VESSELS.length);
+  for (const v of M.VESSELS) {
+    assert.ok(v.dense.every(p => p.every(Number.isFinite)), v.id);
+    assert.ok(v.len3 > 0, v.id);
+    if (v.parent) {
+      assert.ok(M.BY_ID[v.parent], v.id);
+      assert.ok(pathDistance(v.dense[0], M.BY_ID[v.parent].dense) < 1e-6, v.id + ' disconnected');
+    }
+  }
+});
+
+test('selective uterine injections fill only the connected ipsilateral plexus', () => {
+  for (const side of ['l', 'r']) {
+    const open = M.opacified(M.RUNS[side + '_ua'].roots);
+    const plexus = M.VESSELS.filter(v => v.fibroid && open[v.id]);
+    assert.ok(plexus.length > 10);
+    for (const v of plexus) {
+      assert.equal(v.side.toLowerCase(), side);
+      assert.ok(M.FIBROIDS.find(f => f.id === v.fibroid).supply.includes(v.side));
+    }
+    assert.ok(!open[(side === 'l' ? 'r' : 'l') + '_ua_asc']);
+    assert.ok(!open[side + '_eia']);
+  }
+});
+
+test('geometry is deterministic across reloads', () => {
+  assert.equal(JSON.stringify(M.VESSELS), JSON.stringify(load().VESSELS));
+});
+
+test('each de Assis origin re-roots the prostatic artery and keeps the gland reachable', () => {
+  const M = load();
+  M.setProcedure('pae');
+  const parentOf = {};
+  for (const n of [1, 2, 3, 4, 5]) {
+    M.setOrigin(n);
+    assert.equal(M.activeOrigin(), n);
+    for (const side of ['l', 'r']) {
+      assert.equal(M.BY_ID[side + '_pa_trunk'].parent, side + '_pa_orig' + n);
+      parentOf[side + n] = true;
+    }
+    // reachable from a flush aortogram, i.e. the chain to the aorta is intact
+    const open = M.opacified(M.RUNS.pae_aorto.roots);
+    assert.ok(open.l_pa_trunk, 'type ' + n + ': left trunk unreachable');
+    assert.ok(open.r_pa_trunk, 'type ' + n + ': right trunk unreachable');
+    assert.ok(open.l_pa_ant && open.r_pa_ant);
+    // and exactly one origin variant is live per side
+    const lit = Object.keys(open).filter(id => /_pa_orig\d$/.test(id)).sort();
+    assert.deepEqual(lit, ['l_pa_orig' + n, 'r_pa_orig' + n]);
+  }
+  assert.equal(Object.keys(parentOf).length, 10);
+});
+
+test('the two procedures never share a vessel on screen', () => {
+  const M = load();
+  const uterineish = id => /_(ua_|arc\d|ovarian|ov_anast|roundlig|cervicovaginal)/.test(id);
+  const prostatic = id => /_pa_/.test(id);
+
+  M.setProcedure('uae');
+  for (const key of Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === 'uae')) {
+    const open = Object.keys(M.opacified(M.RUNS[key].roots));
+    assert.ok(!open.some(prostatic), key + ' leaked prostatic vessels');
+  }
+
+  M.setProcedure('pae');
+  for (const key of Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === 'pae')) {
+    const open = Object.keys(M.opacified(M.RUNS[key].roots));
+    assert.ok(!open.some(uterineish), key + ' leaked uterine vessels');
+  }
+});
+
+test('the prostatic anastomoses land on the vessels they are named for', () => {
+  const M = load();
+  const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
+  const near = (p, id) => pathDistance(p, M.BY_ID[id].dense);
+  for (const s of ['l', 'r']) {
+    assert.ok(near(end(s + '_pa_an_pud'), s + '_pudendal') < 4, s + ' pudendal anastomosis adrift');
+    assert.ok(near(end(s + '_pa_an_rect'), s + '_midrectal') < 4, s + ' rectal anastomosis adrift');
+    assert.ok(near(end(s + '_pa_an_ves'), s + '_supvesical') < 4, s + ' vesical anastomosis adrift');
+  }
+  // the crossover reaches the far side of the midline
+  assert.ok(end('l_pa_an_cross')[0] * end('r_pa_an_cross')[0] < 0, 'crossover does not cross');
+});
+
+test('the cavogram is venous only, and the arterial runs stay arterial', () => {
+  const M = load();
+  const venous = id => M.BY_ID[id].proc === 'ivc';
+  M.setProcedure('ivc');
+  for (const key of Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === 'ivc')) {
+    const open = Object.keys(M.opacified(M.RUNS[key].roots));
+    assert.ok(open.length > 5, key + ' lit almost nothing');
+    for (const id of open) {
+      assert.equal(M.BY_ID[id].proc, 'ivc', key + ' lit a non-venous vessel: ' + id);
+    }
+  }
+  for (const proc of ['uae', 'pae']) {
+    M.setProcedure(proc);
+    for (const key of Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === proc)) {
+      const open = Object.keys(M.opacified(M.RUNS[key].roots));
+      assert.ok(!open.some(venous), key + ' leaked venous vessels');
+    }
+  }
+});
+
+test('the landing level follows the caval variant and stays inside the cava', () => {
+  const M = load();
+  M.setProcedure('ivc');
+  const infra = M.BY_ID.ivc_infra.dense;
+  const renalSeg = M.BY_ID.ivc_renal.dense;
+  const lo = infra[0][2], hi = renalSeg[renalSeg.length - 1][2];
+
+  const seen = {};
+  for (const v of M.CAVA_VARIANTS) {
+    M.setVariant(v.n);
+    const z = M.lowestRenalZ();
+    assert.ok(z !== null, v.name + ': no renal vein found');
+    assert.ok(z > lo && z < hi, v.name + ': renal level ' + z + ' outside the cava');
+    seen[v.n] = z;
+    // whatever the variant, the vein that sets the level is actually drawn
+    const open = M.opacified(M.RUNS.ivc_cavogram.roots);
+    const setter = M.VESSELS.filter(x => x.proc === 'ivc' && x.inflow &&
+      /renal vein/i.test(x.name || '') && M.drawable(x) &&
+      Math.abs(x.dense[0][2] - z) < 0.01);
+    assert.equal(setter.length, 1, v.name + ': level is not set by exactly one vein');
+    assert.ok(open[setter[0].id], v.name + ': the vein setting the level is not opacified');
+  }
+  // the variants that exist to move the level actually move it
+  assert.ok(seen[2] < seen[1], 'retroaortic should enter lower than standard');
+  assert.ok(seen[3] < seen[1], 'circumaortic posterior limb should enter lower');
+  assert.ok(seen[4] < seen[1], 'an accessory right renal vein should enter lower');
+});
+
+test('inflow vessels are drawn but carry no contrast of their own', () => {
+  const M = load();
+  M.setProcedure('ivc');
+  M.setVariant(1);
+  const open = M.opacified(M.RUNS.ivc_cavogram.roots);
+  const inflow = Object.keys(open).filter(id => M.BY_ID[id].inflow);
+  assert.ok(inflow.length >= 3, 'expected several inflow tributaries lit');
+  // every one of them hangs off the cava, which is what puts the defect in it
+  for (const id of inflow) {
+    const parent = M.BY_ID[id].parent;
+    assert.ok(/^(ivc_|l_renalv)/.test(parent), id + ' does not arise from the cava');
+  }
+});
+
+test('each bleeding source only shows on a run that feeds it', () => {
+  const M = load();
+  M.setProcedure('gi');
+  const giRuns = Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === 'gi');
+  const seen = {};
+  for (const src of M.BLEED_SOURCES) {
+    M.setVariant(src.n);
+    const live = M.nodules();
+    assert.equal(live.length, 1, src.name + ': expected exactly one extravasation');
+    const node = live[0];
+    assert.equal(node.feeder, src.feeder);
+
+    const shows = giRuns.filter(k => M.nodeFed(node, M.opacified(M.RUNS[k].roots)));
+    // the aortogram sees everything, and the superselective run is re-rooted
+    assert.ok(shows.includes('gi_aorto'), src.name + ': missing from the aortogram');
+    assert.ok(shows.includes('gi_super'), src.name + ': missing from its own superselective run');
+    // and it must NOT show on a territory that does not feed it
+    seen[src.n] = shows;
+  }
+  // a sigmoid bleed is invisible on every celiac and SMA run, which is the lesson
+  assert.ok(!seen[4].includes('gi_celiac'));
+  assert.ok(!seen[4].includes('gi_sma'));
+  // and an upper GI bleed is invisible on the inferior mesenteric
+  assert.ok(!seen[1].includes('gi_ima'));
+  assert.ok(!seen[2].includes('gi_ima'));
+  // a right colic bleed is an SMA problem, not a celiac or IMA one
+  assert.ok(seen[3].includes('gi_sma'));
+  assert.ok(!seen[3].includes('gi_celiac') && !seen[3].includes('gi_ima'));
+});
+
+test('the arcades actually join the territories they are supposed to bridge', () => {
+  const M = load();
+  const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
+  // pancreaticoduodenal arcade: celiac side meets SMA side
+  assert.ok(distance(end('sup_pancduod'), end('inf_pancduod')) < 4,
+    'the pancreaticoduodenal arcade does not meet');
+  // marginal artery links the IMA territory back to the SMA's middle colic
+  assert.ok(pathDistance(end('marginal'), M.BY_ID.mca_left.dense) < 4,
+    'the marginal artery does not reach the middle colic');
+  // and the two halves of the arcade come from different trunks
+  const up = id => { let v = M.BY_ID[id]; while (v.parent) v = M.BY_ID[v.parent]; return v.id; };
+  assert.equal(up('sup_pancduod'), 'aorta');
+  assert.notEqual(M.BY_ID.sup_pancduod.parent, M.BY_ID.inf_pancduod.parent);
+});
+
+test('the colic arteries form one continuous marginal arcade, caecum to rectum', () => {
+  const M = load();
+  const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
+  const joins = [
+    ['ic_ileal', 'sma_term'], ['ic_colic', 'rc_desc'], ['rc_asc', 'mca_right'],
+    ['marginal_tc', 'mca_left'], ['marginal', 'mca_left'], ['lc_desc', 'sigmoid'],
+    ['marginal_sig', 'sup_rectal']
+  ];
+  for (const [a, b] of joins) {
+    assert.ok(pathDistance(end(a), M.BY_ID[b].dense) < 5, a + ' does not reach ' + b);
+  }
+  // SMA colics on one side of the splenic flexure, IMA colics on the other
+  const up = id => { let v = M.BY_ID[id]; while (v.parent && v.parent !== 'sma' && v.parent !== 'ima') v = M.BY_ID[v.parent]; return v.parent; };
+  for (const id of ['mid_colic', 'mca_right', 'mca_left', 'right_colic', 'rc_asc', 'ileocolic', 'ic_colic', 'appendicular'])
+    assert.equal(up(id), 'sma', id);
+  for (const id of ['left_colic', 'marginal', 'lc_desc', 'sigmoid', 'sigmoid2', 'sigmoid3', 'sup_rectal_r'])
+    assert.equal(up(id), 'ima', id);
+});
+
+test('the colon sits where it should front to back', () => {
+  const M = load();
+  const midY = id => { const d = M.BY_ID[id].dense; return d[Math.floor(d.length / 2)][1]; };  /* + posterior */
+  // the transverse colon hangs forward; ascending and descending are retroperitoneal
+  assert.ok(midY('marginal_tc') < midY('rc_asc') - 10, 'transverse colon should be in front of the ascending colon');
+  assert.ok(midY('marginal_tc') < midY('marginal') - 10, 'transverse colon should be in front of the descending colon');
+  // every colic artery is in front of the aorta
+  for (const id of ['mid_colic', 'right_colic', 'ileocolic', 'left_colic', 'sigmoid'])
+    assert.ok(midY(id) < midY('aorta_visc'), id + ' behind the aorta');
+  // the superior rectal runs behind the sigmoid loop, on the back of the rectum
+  assert.ok(midY('sup_rectal_r') > midY('marginal_sig') + 10, 'superior rectal should be posterior to the sigmoid');
+});
+
+test('the visceral runs stay visceral', () => {
+  const M = load();
+  M.setProcedure('gi');
+  for (const key of Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === 'gi')) {
+    const open = Object.keys(M.opacified(M.RUNS[key].roots));
+    assert.ok(open.length > 3, key + ' lit almost nothing');
+    for (const id of open) {
+      const p = M.BY_ID[id].proc;
+      assert.ok(p === 'gi' || !p, key + ' lit a non-visceral vessel: ' + id);
+    }
+  }
+});
+
+test('Y90 runs stay in the liver’s territory and its shared feeders', () => {
+  const M = load();
+  M.setProcedure('y90');
+  for (const key of Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === 'y90')) {
+    const open = Object.keys(M.opacified(M.RUNS[key].roots));
+    assert.ok(open.length > 0, key + ' lit nothing');
+    for (const id of open) assert.ok(M.drawable(M.BY_ID[id]), key + ' lit a vessel Y90 does not draw: ' + id);
+  }
+});
+
+test('the hepatic variants move the right lobe and the tumour to the right trunk', () => {
+  const M = load();
+  M.setProcedure('y90');
+  const h1 = M.FIBROIDS.find(f => f.id === 'h1');
+  const fed = run => M.nodeFed(h1, M.opacified(M.RUNS[run].roots));
+  M.setVariant(1);
+  assert.ok(fed('y90_celiac') && fed('y90_right') && !fed('y90_sma'), 'conventional: tumour on the celiac, not the SMA');
+  M.setVariant(2);
+  assert.ok(fed('y90_sma') && !fed('y90_celiac') && fed('y90_right'), 'replaced RHA: tumour on the SMA only');
+  assert.equal(M.BY_ID.cystic.parent, 'rha_repl', 'the cystic follows the replaced trunk');
+  M.setVariant(3);
+  assert.ok(M.opacified(['lgastric']).lha_lat, 'replaced LHA: the left lobe fills from the left gastric');
+  assert.ok(!M.opacified(['phepatic']).lha_lat, 'replaced LHA: the proper hepatic no longer fills the left lobe');
+  M.setVariant(1);
+  assert.ok(M.opacified(['phepatic']).lha_lat && !M.opacified(['lgastric']).lha_lat);
+});
+
+test('the hepatic trunks meet where their branches start, and sit right front to back', () => {
+  const M = load();
+  const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
+  assert.ok(distance(end('rha'), end('rha_repl')) < 4, 'replaced and conventional right hepatic end apart');
+  assert.ok(distance(end('lha'), end('lha_repl')) < 4, 'replaced and conventional left hepatic end apart');
+  assert.ok(distance(end('rgastric'), end('lgastric')) < 8, 'right and left gastric do not meet on the lesser curve');
+  const midY = id => { const d = M.BY_ID[id].dense; return d[Math.floor(d.length / 2)][1]; };  /* + posterior */
+  assert.ok(midY('falciform') < midY('mha') - 10, 'falciform should run forward to the abdominal wall');
+  assert.ok(midY('rha_post') > midY('rha_ant') + 15, 'posterior sector behind the anterior sector');
+  assert.ok(midY('rha_repl') > midY('chepatic'), 'replaced RHA runs behind the hepatic artery and portal vein');
+});
+
+test('the splenic artery reaches the spleen and the gastroepiploic arcade closes', () => {
+  const M = load();
+  const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
+  const spleen = M.STAINS.find(s => s.id === 'spleen');
+  const cx = spleen.outline.reduce((a, p) => a + p[0], 0) / spleen.outline.length;
+  const cz = spleen.outline.reduce((a, p) => a + p[2], 0) / spleen.outline.length;
+  for (const id of ['spl_sup', 'spl_inf']) {
+    const p = end(id);
+    assert.ok(Math.hypot(p[0] - cx, p[2] - cz) < 45, id + ' does not reach the spleen');
+  }
+  assert.ok(distance(end('lgastroepip'), end('rgastroepip')) < 8, 'gastroepiploic arcade does not meet');
+  // spleen is posterolateral on the left, the left lobe of the liver anterior
+  const sy = spleen.outline[0][1], ly = M.STAINS.find(s => s.id === 'liver_l').outline[0][1];
+  assert.ok(sy > ly + 20, 'spleen should sit behind the left lobe of the liver');
+  assert.ok(cx > 60, 'spleen should be on the patient’s left');
+});
+
+test('the liver stains lobe by lobe from whichever trunk feeds it', () => {
+  const M = load();
+  M.setProcedure('y90');
+  const st = id => M.STAINS.find(s => s.id === id);
+  const fed = (id, run) => M.stainFed(st(id), M.opacified(M.RUNS[run].roots));
+  M.setVariant(1);
+  assert.ok(fed('liver_r', 'y90_celiac') && fed('liver_l', 'y90_celiac') && fed('spleen', 'y90_celiac'));
+  assert.ok(!fed('liver_r', 'y90_sma'));
+  M.setVariant(2);
+  assert.ok(!fed('liver_r', 'y90_celiac') && fed('liver_r', 'y90_sma') && fed('liver_l', 'y90_celiac'));
+  M.setVariant(1);
+});
+
+test('splenic embolization: each injury shows on the runs that feed it', () => {
+  const M = load();
+  M.setProcedure('sae');
+  for (const v of M.SPLENIC_INJURIES) {
+    M.setVariant(v.n);
+    const nod = M.nodules();
+    assert.ok(nod.length > 0, v.name + ' has no lesion');
+    for (const key of ['sae_celiac', 'sae_splenic', 'sae_super']) {
+      const open = M.opacified(M.RUNS[key].roots);
+      for (const f of nod) assert.ok(M.nodeFed(f, open), v.name + ' lesion missing from ' + key);
+      for (const id of Object.keys(open)) assert.ok(M.drawable(M.BY_ID[id]), key + ' lit a vessel SAE does not draw: ' + id);
+    }
+  }
+  // the proximal zone is bracketed by the two pancreatic branches, in that order along the trunk
+  M.setVariant(1);
+  const along = id => M.BY_ID[id].parentDistance;
+  assert.equal(M.BY_ID.dorsal_panc.parent, 'splenic');
+  assert.equal(M.BY_ID.panc_magna.parent, 'splenic');
+  assert.ok(along('dorsal_panc') < along('panc_magna'), 'dorsal pancreatic should leave before the great pancreatic');
+});
+
+test('PE: clot patterns show filling defects and cut-offs where they should', () => {
+  const M = load();
+  M.setProcedure('pe');
+  const open = () => M.opacified(M.RUNS.pe_main.roots);
+  M.setVariant(1);
+  let o = open();
+  assert.ok(o.clot_saddle_r && o.clot_saddle_l, 'saddle defect missing');
+  assert.ok(!o.r_basal_post && !o.l_basal_post, 'posterior basal cut-offs missing');
+  assert.ok(o.r_basal_ant && o.l_basal_antmed, 'unaffected basal segments should fill');
+  M.setVariant(3);
+  o = open();
+  assert.ok(o.clot_rmain && !o.r_lower && !o.r_middle && !o.r_basal_ant, 'right main occlusion should cut off the middle and lower lobes');
+  assert.ok(o.r_truncus && o.l_lower, 'the upper lobe and the left lung should still fill');
+  M.setVariant(4);
+  o = open();
+  assert.ok(!Object.keys(o).some(id => M.BY_ID[id].clot), 'no clot after treatment');
+  assert.ok(o.r_basal_post && o.r_middle && o.l_basal_post, 'everything refills after treatment');
+  for (const id of Object.keys(o)) assert.ok(M.BY_ID[id].proc === 'pe' || M.BY_ID[id].generated, 'pulmonary run lit ' + id);
+  // clot is never sprouted from, and the pulmonary tree stays out of every other procedure
+  assert.ok(!M.VESSELS.some(v => v.generated && M.BY_ID[v.parent] && M.BY_ID[v.parent].clot));
+  M.setProcedure('uae');
+  assert.ok(!Object.keys(M.opacified(M.RUNS.aortogram.roots)).some(id => M.BY_ID[id].proc === 'pe'));
+});
+
+test('PE anatomy: right longer and lower, left arching back, lower lobes posterior', () => {
+  const M = load();
+  const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
+  const mid = id => { const d = M.BY_ID[id].dense; return d[Math.floor(d.length / 2)]; };
+  assert.ok(M.BY_ID.rpa.len3 > M.BY_ID.lpa.len3 * 0.9, 'right pulmonary artery should be at least as long as the left');
+  assert.ok(mid('lpa')[1] > mid('pa_main')[1] + 10, 'left pulmonary artery should arch posteriorly');
+  assert.ok(mid('r_sup_seg')[1] > mid('r_middle')[1] + 20, 'lower lobe superior segment behind the middle lobe');
+  assert.ok(end('r_basal_post')[1] > end('r_basal_ant')[1] + 30, 'posterior basal behind anterior basal');
+  assert.ok(end('rpa')[0] < 0 && end('lpa')[0] > 0, 'right and left pulmonary arteries on the correct sides');
+});
