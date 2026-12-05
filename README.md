@@ -3,7 +3,8 @@
 Marketing site for the guidewIRe app: a landing page with email sign-up, plus a
 public library of every procedure guide, built from the app's Firestore data.
 
-Live at https://hossam-zaki.github.io/guidewire.github.io/
+Live at https://hossamzaki.com/guidewire.github.io/ (GitHub Pages, under the custom domain
+on the hossam-zaki user site).
 
 ## How it deploys
 
