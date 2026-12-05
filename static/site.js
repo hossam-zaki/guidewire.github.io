@@ -113,6 +113,10 @@
       if (!card.hidden) shown++;
     });
     if (empty) empty.hidden = shown !== 0;
+    // Supply Room: hide a category whose devices are all filtered out
+    document.querySelectorAll("[data-supply-group]").forEach(function (g) {
+      g.hidden = !g.querySelector("[data-article-card]:not([hidden])");
+    });
   }
 
   if (search) search.addEventListener("input", filter);

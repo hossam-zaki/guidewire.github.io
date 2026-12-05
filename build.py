@@ -38,6 +38,17 @@ LOGO = ROOT / "assets" / "logo.png"
 APP_ICON = ROOT / "assets" / "app-icon.png"
 STATIC = HERE / "static"
 OUT = HERE / "public"
+SUPPLY_DIR = ROOT / "supply_room"     # optional local fallback for the Supply Room (no --firestore)
+SUPPLY_ICONS = ROOT / "assets" / "supply"
+SUPPLY_COLLECTION = "supply_room"      # lib/services/supply_service.dart
+# Category order and icon files, as in lib/constants/supply_room_icons.dart
+SUPPLY_CATEGORIES = [
+    ("Wires", "Wires"), ("Catheters", "Catheters"), ("Sheaths", "Sheaths"), ("Needles", "Needles"),
+    ("Balloons", "Balloons"), ("Stents", "Stents"), ("Embolics", "Embolics"),
+    ("Thrombectomy / Retrieval", "Thrombectomy_Retrieval"), ("Lines / Drains", "Lines_Drains"),
+    ("Closure / Access Adjuncts", "Closure_Devices"), ("Imaging", "Imaging"),
+]
+
 STEPWISE = ROOT / "stepwise"  # IR Stepwise interactive walkthrough (copied from the ir-stepwise repo)
 
 # IR Stepwise procedure id -> article slugs (Firestore doc ids) that link to it.
@@ -205,9 +216,10 @@ def site_header(path: str) -> str:
     return f"""<header class="site-header">
   <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="30" height="23"><span>guidew<b>IR</b>e</span></a>
   <nav class="nav site-nav" aria-label="Main">
-    <a href="/#features">Features</a>
-    <a href="/stepwise/"{cur('/stepwise')}>IR Stepwise</a>
     <a href="/articles/" data-keep{cur('/articles')}>Articles</a>
+    <a href="/stepwise/"{cur('/stepwise')}>IR Stepwise</a>
+    <a href="/calculators/"{cur('/calculators')}>Calculators</a>
+    <a href="/supply-room/"{cur('/supply-room')}>Supply Room</a>
     <a class="nav-cta" href="{signup}">Get updates</a>
   </nav>
 </header>
@@ -304,8 +316,23 @@ def build_index(articles: list[dict]) -> str:
       <h1 class="rise d1">Interventional radiology, <span class="accent">step by step.</span></h1>
       <p class="lede rise d2">guidewIRe is a pocket reference for IR. Procedure guides written at three levels of depth, the equipment you'll be handed, the calculators you'll need, and a log for every case you scrub.</p>
       <div class="rise d3">{signup_form("hero")}</div>
+      <p class="hero-links rise d3"><a href="/articles/">Read {n} procedure guides free →</a><a href="/calculators/">Calculators</a><a href="/supply-room/">Supply Room</a></p>
     </div>
-    <div class="hero-device rise d2">{shot("procedures", "The IR Procedures list in the guidewIRe app")}</div>
+    <div class="hero-device rise d2">{shot("procedures", "The IR Procedures list in the guidewIRe app").replace('loading="lazy"', 'loading="eager" fetchpriority="high"')}</div>
+  </div>
+</section>
+
+<section class="block library-first" id="library">
+  <div class="wrap">
+    <div class="split-cta">
+      <div class="section-head" style="margin:0">
+        <p class="eyebrow">Free to read online</p>
+        <h2>Start with the article library.</h2>
+        <p>{n} procedure guides across {cats} specialties, each at High Yield, Student and Clinician depth, with figures, videos and references.</p>
+      </div>
+      <a class="btn btn-ghost" href="/articles/">Browse all articles →</a>
+    </div>
+    <div class="cards">{cards}</div>
   </div>
 </section>
 
@@ -356,6 +383,7 @@ def build_index(articles: list[dict]) -> str:
       <p class="eyebrow">Supply Room</p>
       <h2>Know the wire before it's handed to you.</h2>
       <p>Wires, catheters, sheaths, balloons, embolics, and thrombectomy devices, organized the way an IR supply room is. Learn what each one is for, so the names called out mid-case make sense.</p>
+      <p><a class="btn btn-ghost" href="/supply-room/">Browse the Supply Room →</a></p>
     </div>
     {shot("supplies", "The Supply Room screen, with categories for wires, catheters, balloons, sheaths, needles, drains, embolics, and thrombectomy devices")}
   </div>
@@ -367,6 +395,7 @@ def build_index(articles: list[dict]) -> str:
       <p class="eyebrow">Calculators</p>
       <h2>Scores in seconds, grouped by system.</h2>
       <p>MELD, Child-Pugh, BCLC, Milan, and more, sorted by organ system. Pick several at once and guidewIRe asks for each lab value only once, showing which scores use it.</p>
+      <p><a class="btn btn-ghost" href="/calculators/">Open the calculators →</a></p>
     </div>
     {shot("calculators", "The Calculators screen with MELD and Child-Pugh selected and shared lab inputs")}
   </div>
@@ -380,20 +409,6 @@ def build_index(articles: list[dict]) -> str:
       <p>Log procedures and consults with your role and date. Your home screen maps your experience across organ systems, so you can see where your training is deep and where it's thin.</p>
     </div>
     <div class="duo">{shot("home", "The Home screen showing logged cases mapped across organ systems")}{shot("logs", "The Logs screen with a procedure breakdown and logged cases")}</div>
-  </div>
-</section>
-
-<section class="block" id="library">
-  <div class="wrap">
-    <div class="split-cta">
-      <div class="section-head" style="margin:0">
-        <p class="eyebrow">Read online</p>
-        <h2>The article library is open.</h2>
-        <p>{n} procedure guides across {cats} specialties so far, free to read on the web.</p>
-      </div>
-      <a class="btn btn-ghost" href="/articles/">Browse all articles →</a>
-    </div>
-    <div class="cards">{cards}</div>
   </div>
 </section>
 
@@ -617,6 +632,134 @@ def build_stepwise() -> str:
 """
 
 
+# ---------------------------------------------------------------- supply room
+
+def supply_slug(cat: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", cat.lower()).strip("-")
+
+
+def supply_icon(cat: str, large: bool = False) -> str:
+    fname = dict(SUPPLY_CATEGORIES).get(cat)
+    url = f"/assets/supply/{fname}.svg" if fname and (SUPPLY_ICONS / f"{fname}.svg").exists() else "/assets/medkit.svg"
+    cls = "cat-icon lg" if large else "cat-icon"
+    return f'<span class="{cls}" style="--c:var(--teal);--icon:url(\'{e(url)}\')" aria-hidden="true"><span></span></span>'
+
+
+def supply_groups(items: list[dict]) -> list[tuple[str, list[dict]]]:
+    by = {}
+    for it in items:
+        by.setdefault(it.get("category") or "Other", []).append(it)
+    order = [c for c, _ in SUPPLY_CATEGORIES if c in by] + sorted(c for c in by if c not in dict(SUPPLY_CATEGORIES))
+    return [(c, sorted(by[c], key=lambda x: (x.get("subcategory") or "", x.get("sortOrder", 0), x.get("name", "")))) for c in order]
+
+
+def supply_card(it: dict) -> str:
+    spec = " · ".join(x for x in [it.get("manufacturer"), ", ".join(it.get("sizes", [])[:4])] if x)
+    search = " ".join([it.get("name", ""), it.get("subtitle", ""), it.get("subcategory", ""), it.get("manufacturer", "") or "",
+                       it.get("brandName", "") or "", *it.get("alternateNames", []), *it.get("tags", [])]).lower()
+    return f"""<a class="card supply-card" href="/supply-room/{e(it['_id'])}/" data-article-card data-cat="{e(it.get('category', ''))}" data-search="{e(search)}">
+  <span class="tag" style="--c:var(--teal)">{e(it.get('subcategory', ''))}</span>
+  <h3>{e(it.get('name', ''))}</h3>
+  <p>{e(it.get('subtitle') or plain(it.get('description', ''), 120))}</p>
+  <div class="card-meta">{e(spec)}</div>
+</a>"""
+
+
+def build_supply_index(items: list[dict]) -> str:
+    groups = supply_groups(items)
+    chips = '<button class="chip" type="button" data-cat-chip="all" aria-pressed="true">All</button>' + "".join(
+        f'<button class="chip" type="button" data-cat-chip="{e(c)}" aria-pressed="false">{e(c)}</button>' for c, _ in groups)
+    tiles = "".join(f'<a class="supply-tile" href="#{supply_slug(c)}">{supply_icon(c)}<span><strong>{e(c)}</strong>'
+                    f'<small>{len(its)} items</small></span></a>' for c, its in groups)
+    sections = "".join(f"""<section class="supply-group" id="{supply_slug(c)}" data-supply-group>
+  <h2>{supply_icon(c)}{e(c)}</h2>
+  <div class="cards">{''.join(supply_card(it) for it in its)}</div>
+</section>""" for c, its in groups)
+    return (head(f"Supply Room · {SITE_NAME}",
+                 "The IR supply room explained: wires, catheters, sheaths, balloons, embolics and more, with sizes, uses and clinical pearls.",
+                 "/supply-room/")
+            + f"""
+<div class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Supply Room</p>
+    <h1>Know the device before it's handed to you</h1>
+    <p class="lede">{len(items)} devices across {len(groups)} categories, organized the way an IR supply room is: what each one is, the sizes it comes in, and the pearls that matter mid-case.</p>
+  </div>
+  <div class="supply-tiles">{tiles}</div>
+  <div class="toolbar">
+    <input class="search" type="search" placeholder="Search devices, brands, sizes" aria-label="Search the Supply Room" data-article-search>
+  </div>
+  <div class="chips" style="margin-bottom:28px">{chips}</div>
+  {sections}
+  <p class="empty" data-article-empty hidden>No devices match that search.</p>
+  <p class="disclaimer" style="margin-top:48px">Educational reference. Product names and trademarks belong to their manufacturers; always follow the device's instructions for use.</p>
+</div>
+""" + FOOT)
+
+
+def build_supply_item(it: dict, items: list[dict]) -> str:
+    specs = [("Manufacturer", it.get("manufacturer")), ("Also made by", it.get("altManufacturers")),
+             ("Brand", it.get("brandName")), ("Model", it.get("modelNumber")), ("Sizes", it.get("sizes")),
+             ("Lengths", it.get("lengths")), ("Diameters", it.get("diameters")), ("Material", it.get("material")),
+             ("Coating", it.get("coating")), ("Tip", it.get("tipConfiguration")), ("Also called", it.get("alternateNames"))]
+    rows = "".join(f"<div><dt>{k}</dt><dd>{e(', '.join(v) if isinstance(v, list) else str(v))}</dd></div>" for k, v in specs if v)
+    lists = [("indications", "Indications"), ("contraindications", "Contraindications"), ("compatibleWith", "Compatible with"),
+             ("clinicalPearls", "Clinical pearls"), ("techniqueTips", "Technique tips"), ("warnings", "Warnings"), ("notes", "Notes")]
+    blocks = "".join(f'<section><h2>{label}</h2>{render_list(it.get(key, []))}</section>' for key, label in lists if it.get(key))
+    cat = it.get("category", "")
+    related = [x for x in items if x.get("category") == cat and x["_id"] != it["_id"]][:6]
+    rel = "".join(supply_card(x) for x in related)
+    return (head(f"{it.get('name', '')} · Supply Room · {SITE_NAME}", plain(it.get("description", "") or it.get("subtitle", ""), 160),
+                 "/supply-room/")
+            + f"""
+<div class="wrap">
+  <div class="article-head">
+    <div class="crumbs"><a href="/supply-room/">Supply Room</a> / <a href="/supply-room/#{supply_slug(cat)}">{e(cat)}</a></div>
+    <div class="article-title">
+      {supply_icon(cat, large=True)}
+      <div><div class="tag" style="--c:var(--teal)">{e(it.get('subcategory', ''))}</div><h1 style="font-size:clamp(30px,4.2vw,46px)">{e(it.get('name', ''))}</h1></div>
+    </div>
+    {f'<p class="lede">{e(it.get("subtitle"))}</p>' if it.get("subtitle") else ''}
+  </div>
+  <article class="prose supply-prose">
+    {f'<section><h2>Overview</h2>{render_paragraphs(it.get("description", ""))}</section>' if it.get("description") else ''}
+    {f'<section><h2>Specs</h2><dl class="specs-list">{rows}</dl></section>' if rows else ''}
+    {blocks}
+    <p class="disclaimer">Educational reference. Product names and trademarks belong to their manufacturers; always follow the device's instructions for use.</p>
+  </article>
+  {f'<section class="block" style="padding-top:40px"><h2 style="margin-bottom:24px">More {e(cat.lower())}</h2><div class="cards">{rel}</div></section>' if rel else ''}
+</div>
+""" + FOOT)
+
+
+# ---------------------------------------------------------------- calculators
+
+def build_calculators() -> str:
+    return (head(f"Calculators · {SITE_NAME}",
+                 "IR calculators: MELD, MELD-Na, MELD 3.0, Child-Pugh, BCLC, Milan, SAAG, Villalta, VCSS, Wells, BOVA, PESI, sPESI, WIfI, CHA2DS2-VASc, WOMAC, KOOS and IPSS.",
+                 "/calculators/")
+            + f"""
+<div class="wrap" data-calculators="/assets/calculators.json">
+  <div class="page-head">
+    <p class="eyebrow">Calculators</p>
+    <h1>Scores in seconds</h1>
+    <p class="lede">Pick the scores you need. Inputs they share are asked once, and every result updates as you type and names its source.</p>
+  </div>
+  <div class="calc-tabs" role="tablist" aria-label="Organ system" data-calc-tabs></div>
+  <div class="calc-picks" data-calc-picks></div>
+  <div class="calc-layout">
+    <form class="calc-form" onsubmit="return false" autocomplete="off">
+      <div data-calc-fields></div>
+      <button type="button" class="btn btn-ghost calc-clear" data-calc-clear>Clear inputs</button>
+    </form>
+    <div class="calc-results" data-calc-results aria-live="polite"></div>
+  </div>
+  <p class="disclaimer" style="margin-top:48px">For education only. Check every result against the source and your institution's protocols before acting on it.</p>
+</div>
+<script src="{asset('calculators.js')}" defer></script>
+""" + FOOT)
+
+
 def build_404() -> str:
     return (head(f"Page not found · {SITE_NAME}", "This page doesn't exist.", "/404")
             + """
@@ -632,7 +775,7 @@ def build_404() -> str:
 def write(path: Path, page: str) -> None:
     """Write a page, prefixing root-relative URLs with BASE for subfolder hosting."""
     if BASE:
-        page = re.sub(r'((?:href|src)=")/(?!/)', rf"\1{BASE}/", page)
+        page = re.sub(r'((?:href|src|data-calculators)=")/(?!/)', rf"\1{BASE}/", page)
         page = page.replace("url('/assets/", f"url('{BASE}/assets/")
     path.write_text(page, encoding="utf-8")
 
@@ -653,6 +796,22 @@ def main() -> None:
     BASE = "/" + args.base_path.strip("/") if args.base_path.strip("/") else ""
 
     source = load_firestore(args.collection, args.cred) if args.firestore else load_local()
+    if args.firestore:
+        supply_src = load_firestore(SUPPLY_COLLECTION, args.cred)
+    else:
+        supply_src = [(p.stem, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(SUPPLY_DIR.glob("*.json"))] if SUPPLY_DIR.is_dir() else []
+    supply = []
+    for sid, d in supply_src:
+        if not isinstance(d, dict) or not d.get("name") or d.get("isActive") is False:
+            continue
+        d = {k: (v if not hasattr(v, "isoformat") else v.isoformat()) for k, v in d.items()}
+        for k in ("sizes", "lengths", "diameters", "alternateNames", "altManufacturers", "tags", "indications",
+                  "contraindications", "compatibleWith", "clinicalPearls", "techniqueTips", "warnings", "notes"):
+            if not isinstance(d.get(k), list):
+                d[k] = []
+        d["_id"] = re.sub(r"[^A-Za-z0-9_-]", "-", sid)
+        supply.append(d)
+    print(f"Read {len(supply)} Supply Room items")
     print(f"Read {len(source)} procedures from " + (f"Firestore/{args.collection}" if args.firestore else "articles/"))
 
     articles = []
@@ -700,6 +859,16 @@ def main() -> None:
     (OUT / "articles").mkdir()
     write(OUT / "articles" / "index.html", build_library(articles))
     write(OUT / "404.html", build_404())
+    if SUPPLY_ICONS.is_dir():
+        shutil.copytree(SUPPLY_ICONS, OUT / "assets" / "supply")
+    if supply:
+        (OUT / "supply-room").mkdir()
+        write(OUT / "supply-room" / "index.html", build_supply_index(supply))
+        for it in supply:
+            (OUT / "supply-room" / it["_id"]).mkdir()
+            write(OUT / "supply-room" / it["_id"] / "index.html", build_supply_item(it, supply))
+    (OUT / "calculators").mkdir()
+    write(OUT / "calculators" / "index.html", build_calculators())
     if (STEPWISE / "index.html").exists():
         (OUT / "stepwise").mkdir()
         for sub in ("css", "js"):

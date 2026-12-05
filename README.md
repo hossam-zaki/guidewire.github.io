@@ -43,6 +43,13 @@ shared as "Anyone with the link".
 - `static/`: CSS, JS, sign-up config, app screenshots (`static/screens/`, captured
   from the iOS simulator, iPhone 16, 9:41 status bar)
 - `assets/`: procedure icons, logo and app icon, copied from the app repo
+- `static/calculators.js` + `static/calculators.json`: the calculators at
+  `/calculators/`. Inputs come from the app's `calculators_page.dart`; the
+  formulas carry the same corrections as the app (MELD 3.0, MELD-Na, BOVA, VCSS,
+  WIfI, questionnaires). Check them with `node tests/calculators.test.js`.
+- Supply Room pages at `/supply-room/` are built from the Firestore
+  `supply_room` collection (98 items), with category icons in `assets/supply/`.
+  Manufacturer product photos are not republished.
 - `stepwise/`: IR Stepwise, the interactive walkthroughs published at
   `/stepwise/`. This repo is its only home (see `stepwise/README.md`). Articles with a matching walkthrough
   link to it via `STEPWISE_PROCS` in `build.py`.

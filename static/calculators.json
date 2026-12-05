@@ -1,0 +1,1410 @@
+{
+ "categories": [
+  {
+   "name": "Liver",
+   "color": "#B2685C",
+   "calculators": [
+    "MELD",
+    "MELD-Na",
+    "MELD-3",
+    "BCLC",
+    "Milan Criteria",
+    "Child-Pugh",
+    "SAAG"
+   ]
+  },
+  {
+   "name": "Venous",
+   "color": "#7A6B9E",
+   "calculators": [
+    "Villalta Score",
+    "VCSS"
+   ]
+  },
+  {
+   "name": "Pulmonary",
+   "color": "#7A96AD",
+   "calculators": [
+    "Wells' Criteria PE",
+    "BOVA Score",
+    "PESI",
+    "sPESI"
+   ]
+  },
+  {
+   "name": "Arterial",
+   "color": "#9E5F57",
+   "calculators": [
+    "WIfI Classification",
+    "CHA₂DS₂-VASc"
+   ]
+  },
+  {
+   "name": "Musculoskeletal",
+   "color": "#5F8F7A",
+   "calculators": [
+    "WOMAC",
+    "KOOS"
+   ]
+  },
+  {
+   "name": "Genitourinary",
+   "color": "#6E9C97",
+   "calculators": [
+    "IPSS"
+   ]
+  }
+ ],
+ "required": {
+  "MELD": [
+   "creatinine",
+   "bilirubin",
+   "inr",
+   "dialysis"
+  ],
+  "MELD-Na": [
+   "creatinine",
+   "bilirubin",
+   "inr",
+   "sodium",
+   "dialysis"
+  ],
+  "MELD-3": [
+   "creatinine",
+   "bilirubin",
+   "inr",
+   "sodium",
+   "serum_albumin",
+   "sex_at_birth",
+   "dialysis"
+  ],
+  "Child-Pugh": [
+   "bilirubin",
+   "serum_albumin",
+   "inr",
+   "ascites",
+   "encephalopathy"
+  ],
+  "BCLC": [
+   "ecog",
+   "tumor_count",
+   "largest_tumor",
+   "vascular_invasion",
+   "metastasis",
+   "bilirubin",
+   "serum_albumin",
+   "inr",
+   "ascites",
+   "encephalopathy"
+  ],
+  "Milan Criteria": [
+   "tumor_count",
+   "largest_tumor",
+   "vascular_invasion",
+   "metastasis"
+  ],
+  "SAAG": [
+   "serum_albumin",
+   "ascites_albumin"
+  ],
+  "Villalta Score": [
+   "pain",
+   "cramps",
+   "heaviness",
+   "paresthesia",
+   "pruritus",
+   "venous_edema",
+   "skin_induration",
+   "hyperpigmentation",
+   "venous_ectasia",
+   "inflammation",
+   "pain_calf_compression",
+   "active_ulcer_number"
+  ],
+  "VCSS": [
+   "pain",
+   "varicose_veins",
+   "venous_edema",
+   "hyperpigmentation",
+   "inflammation",
+   "skin_induration",
+   "active_ulcer_number",
+   "active_ulcer_duration",
+   "active_ulcer_size",
+   "compressive_therapy"
+  ],
+  "Wells' Criteria PE": [
+   "dvt_signs_symptoms",
+   "pe_likely_diagnosis",
+   "pulse",
+   "immobilization_surgery_pe",
+   "previous_pe_dvt",
+   "hemoptysis",
+   "cancer_pe"
+  ],
+  "BOVA Score": [
+   "systolic_bp",
+   "elevated_troponin",
+   "rv_dysfunction",
+   "pulse"
+  ],
+  "PESI": [
+   "age",
+   "male",
+   "cancer_pe",
+   "heart_failure",
+   "chronic_lung",
+   "pulse",
+   "systolic_bp",
+   "respiratory_rate",
+   "temperature",
+   "altered_mental",
+   "o2_sat"
+  ],
+  "sPESI": [
+   "age",
+   "cancer_pe",
+   "heart_failure",
+   "chronic_lung",
+   "pulse",
+   "systolic_bp",
+   "o2_sat"
+  ],
+  "WIfI Classification": [
+   "wifi_ulcer",
+   "wifi_gangrene",
+   "wifi_ischemia_method",
+   "wifi_abi",
+   "wifi_ankle_pressure",
+   "wifi_toe_pressure",
+   "wifi_foot_infection"
+  ],
+  "CHA₂DS₂-VASc": [
+   "age",
+   "female",
+   "chf",
+   "hypertension",
+   "diabetes",
+   "stroke_tia",
+   "vascular_disease"
+  ],
+  "WOMAC": [
+   "stiffness_morning",
+   "stiffness_later",
+   "pain_walking",
+   "pain_stairs",
+   "pain_night",
+   "pain_rest",
+   "pain_standing",
+   "function_descending_stairs",
+   "function_ascending_stairs",
+   "function_rising_sitting",
+   "function_standing",
+   "function_bending",
+   "function_walking_flat",
+   "function_getting_car",
+   "function_shopping",
+   "function_putting_socks",
+   "function_rising_bed",
+   "function_taking_socks",
+   "function_lying_bed",
+   "function_getting_bath",
+   "function_sitting",
+   "function_getting_toilet",
+   "function_light_domestic",
+   "function_heavy_domestic"
+  ],
+  "KOOS": [
+   "koos_symptoms_swelling",
+   "koos_symptoms_grinding",
+   "koos_symptoms_catching",
+   "koos_symptoms_straighten",
+   "koos_symptoms_bend",
+   "stiffness_morning",
+   "stiffness_later",
+   "koos_pain_frequency",
+   "koos_pain_twisting",
+   "koos_pain_straightening",
+   "koos_pain_bending",
+   "pain_walking",
+   "pain_stairs",
+   "pain_night",
+   "pain_rest",
+   "pain_standing",
+   "function_descending_stairs",
+   "function_ascending_stairs",
+   "function_rising_sitting",
+   "function_standing",
+   "function_bending",
+   "function_walking_flat",
+   "function_getting_car",
+   "function_shopping",
+   "function_putting_socks",
+   "function_rising_bed",
+   "function_taking_socks",
+   "function_lying_bed",
+   "function_getting_bath",
+   "function_sitting",
+   "function_getting_toilet",
+   "function_light_domestic",
+   "function_heavy_domestic",
+   "koos_sports_squatting",
+   "koos_sports_running",
+   "koos_sports_jumping",
+   "koos_sports_twisting",
+   "koos_sports_kneeling",
+   "koos_qol_awareness",
+   "koos_qol_lifestyle",
+   "koos_qol_confidence",
+   "koos_qol_difficulty"
+  ],
+  "IPSS": [
+   "ipss_q1_urinary_frequency",
+   "ipss_q2_nocturia",
+   "ipss_q3_weak_stream",
+   "ipss_q4_hesitancy",
+   "ipss_q5_incomplete_emptying",
+   "ipss_q6_straining",
+   "ipss_q7_urgency"
+  ]
+ },
+ "optional": {
+  "IPSS": [
+   "ipss_qol"
+  ]
+ },
+ "fields": {
+  "Liver": [
+   {
+    "key": "creatinine",
+    "label": "Creatinine (mg/dL)",
+    "type": "number"
+   },
+   {
+    "key": "bilirubin",
+    "label": "Bilirubin (mg/dL)",
+    "type": "number"
+   },
+   {
+    "key": "inr",
+    "label": "INR",
+    "type": "number"
+   },
+   {
+    "key": "sodium",
+    "label": "Sodium (mEq/L)",
+    "type": "number"
+   },
+   {
+    "key": "serum_albumin",
+    "label": "Serum Albumin (g/dL)",
+    "type": "number"
+   },
+   {
+    "key": "dialysis",
+    "label": "Dialysis (≥2x/week)",
+    "type": "yesNo"
+   },
+   {
+    "key": "ascites",
+    "label": "Ascites",
+    "type": "dropdown",
+    "options": [
+     "None",
+     "Mild/Controlled",
+     "Moderate/Severe"
+    ]
+   },
+   {
+    "key": "encephalopathy",
+    "label": "Hepatic Encephalopathy",
+    "type": "dropdown",
+    "options": [
+     "None",
+     "Grade 1-2",
+     "Grade 3-4"
+    ],
+    "infoText": "None: No alterations in consciousness, intellectual function, or behavior.\n\nGrade 1-2 (Mild):\n• Grade 1: Trivial lack of awareness, shortened attention span, impaired addition/subtraction, altered sleep rhythm.\n• Grade 2: Lethargy or apathy, disorientation to time, obvious personality change, inappropriate behavior.\n\nGrade 3-4 (Severe):\n• Grade 3: Somnolence to semi-stupor, responsive to stimuli, confused, gross disorientation.\n• Grade 4: Coma, no response to verbal or noxious stimuli."
+   },
+   {
+    "key": "tumor_count",
+    "label": "Number of Tumors",
+    "type": "number"
+   },
+   {
+    "key": "largest_tumor",
+    "label": "Largest Tumor Size (cm)",
+    "type": "number"
+   },
+   {
+    "key": "vascular_invasion",
+    "label": "Vascular Invasion",
+    "type": "yesNo"
+   },
+   {
+    "key": "metastasis",
+    "label": "Extrahepatic Metastasis",
+    "type": "yesNo"
+   },
+   {
+    "key": "ecog",
+    "label": "ECOG Performance Status",
+    "type": "dropdown",
+    "options": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "infoText": "0: Fully active, able to carry on all pre-disease performance without restriction.\n\n1: Restricted in physically strenuous activity but ambulatory and able to carry out work of a light or sedentary nature.\n\n2: Ambulatory and capable of all self-care but unable to carry out any work activities; up and about more than 50% of waking hours.\n\n3: Capable of only limited self-care; confined to bed or chair more than 50% of waking hours.\n\n4: Completely disabled; cannot carry on any self-care; totally confined to bed or chair."
+   },
+   {
+    "key": "ascites_albumin",
+    "label": "Ascites Albumin (g/dL)",
+    "type": "number"
+   },
+   {
+    "key": "sex_at_birth",
+    "label": "Sex at Birth",
+    "type": "dropdown",
+    "options": [
+     "Male",
+     "Female"
+    ]
+   }
+  ],
+  "Venous": [
+   {
+    "key": "pain",
+    "label": "Pain",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "skin_induration",
+    "label": "Skin Induration",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "cramps",
+    "label": "Cramps",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "heaviness",
+    "label": "Heaviness",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "paresthesia",
+    "label": "Paresthesia",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "pruritus",
+    "label": "Pruritus",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "venous_edema",
+    "label": "Pretibial Edema/Venous Edema",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild/Moderate (1)",
+     "Moderate/Severe (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "hyperpigmentation",
+    "label": "Hyperpigmentation/Skin Pigmentation",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "venous_ectasia",
+    "label": "Venous Ectasia",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "inflammation",
+    "label": "Redness/Inflammation",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild cellulitis (1)",
+     "Moderate cellulitis (2)",
+     "Severe cellulitis (3)"
+    ]
+   },
+   {
+    "key": "pain_calf_compression",
+    "label": "Pain on Calf Compression",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Mild (1)",
+     "Moderate (2)",
+     "Severe (3)"
+    ]
+   },
+   {
+    "key": "active_ulcer_number",
+    "label": "Active Ulcer Number",
+    "type": "number"
+   },
+   {
+    "key": "varicose_veins",
+    "label": "Varicose Veins",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Few scattered (1)",
+     "Multiple (2)",
+     "Extensive (3)"
+    ]
+   },
+   {
+    "key": "active_ulcer_duration",
+    "label": "Active Ulcer Duration",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "<3 months (1)",
+     "3-12 months (2)",
+     ">1 year, not healed (3)"
+    ]
+   },
+   {
+    "key": "active_ulcer_size",
+    "label": "Active Ulcer Size",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "<2cm (1)",
+     "2-6cm (2)",
+     ">6cm (3)"
+    ]
+   },
+   {
+    "key": "compressive_therapy",
+    "label": "Compressive Therapy",
+    "type": "dropdown",
+    "options": [
+     "Not used (0)",
+     "Intermittent (1)",
+     "Most days (2)",
+     "Daily (3)"
+    ]
+   }
+  ],
+  "Pulmonary": [
+   {
+    "key": "pulse",
+    "label": "Heart Rate (bpm)",
+    "type": "number"
+   },
+   {
+    "key": "systolic_bp",
+    "label": "Systolic BP (mmHg)",
+    "type": "number"
+   },
+   {
+    "key": "age",
+    "label": "Age (years)",
+    "type": "number"
+   },
+   {
+    "key": "male",
+    "label": "Male Sex",
+    "type": "yesNo"
+   },
+   {
+    "key": "o2_sat",
+    "label": "O2 Saturation (%)",
+    "type": "number"
+   },
+   {
+    "key": "dvt_signs_symptoms",
+    "label": "Clinical signs/symptoms of DVT (leg swelling, pain with palpation)",
+    "type": "yesNo"
+   },
+   {
+    "key": "pe_likely_diagnosis",
+    "label": "PE is #1 diagnosis, or equally likely",
+    "type": "yesNo"
+   },
+   {
+    "key": "immobilization_surgery_pe",
+    "label": "Immobilization ≥3 days or surgery in past 4 weeks",
+    "type": "yesNo"
+   },
+   {
+    "key": "previous_pe_dvt",
+    "label": "Previous PE or DVT",
+    "type": "yesNo"
+   },
+   {
+    "key": "hemoptysis",
+    "label": "Hemoptysis",
+    "type": "yesNo"
+   },
+   {
+    "key": "cancer_pe",
+    "label": "Active malignancy (treatment within 6 mo or palliative)",
+    "type": "yesNo"
+   },
+   {
+    "key": "elevated_troponin",
+    "label": "Elevated cardiac troponin",
+    "type": "yesNo"
+   },
+   {
+    "key": "rv_dysfunction",
+    "label": "RV dysfunction on echo or CT",
+    "type": "yesNo"
+   },
+   {
+    "key": "heart_failure",
+    "label": "Heart Failure",
+    "type": "yesNo"
+   },
+   {
+    "key": "chronic_lung",
+    "label": "Chronic Lung Disease",
+    "type": "yesNo"
+   },
+   {
+    "key": "respiratory_rate",
+    "label": "Respiratory Rate",
+    "type": "number"
+   },
+   {
+    "key": "temperature",
+    "label": "Temperature (°C)",
+    "type": "number"
+   },
+   {
+    "key": "altered_mental",
+    "label": "Altered Mental Status",
+    "type": "yesNo"
+   }
+  ],
+  "Arterial": [
+   {
+    "key": "wifi_ulcer",
+    "label": "Ulcer",
+    "type": "dropdown",
+    "options": [
+     "0 - None",
+     "1 - Small/shallow, no bone",
+     "2 - Deep, bone exposed",
+     "3 - Extensive, heel involved"
+    ]
+   },
+   {
+    "key": "wifi_gangrene",
+    "label": "Gangrene",
+    "type": "dropdown",
+    "options": [
+     "0 - None",
+     "1 - Digits only",
+     "2 - Forefoot",
+     "3 - Midfoot/hindfoot"
+    ]
+   },
+   {
+    "key": "wifi_ischemia_method",
+    "label": "Ischemia Method",
+    "type": "dropdown",
+    "options": [
+     "ABI",
+     "Ankle Systolic Pressure",
+     "Toe Pressure"
+    ]
+   },
+   {
+    "key": "wifi_abi",
+    "label": "ABI Value",
+    "type": "dropdown",
+    "options": [
+     "0 - ≥0.80",
+     "1 - 0.60-0.79",
+     "2 - 0.40-0.59",
+     "3 - <0.40"
+    ]
+   },
+   {
+    "key": "wifi_ankle_pressure",
+    "label": "Ankle Pressure (mmHg)",
+    "type": "dropdown",
+    "options": [
+     "0 - >100",
+     "1 - 70-100",
+     "2 - 50-70",
+     "3 - <50"
+    ]
+   },
+   {
+    "key": "wifi_toe_pressure",
+    "label": "Toe Pressure (mmHg)",
+    "type": "dropdown",
+    "options": [
+     "0 - ≥60",
+     "1 - 40-59",
+     "2 - 30-39",
+     "3 - <30"
+    ]
+   },
+   {
+    "key": "wifi_foot_infection",
+    "label": "Foot Infection",
+    "type": "dropdown",
+    "options": [
+     "0 - None",
+     "1 - Mild (skin/subcut)",
+     "2 - Moderate (deep)",
+     "3 - Severe (SIRS)"
+    ]
+   },
+   {
+    "key": "age",
+    "label": "Age (years)",
+    "type": "number"
+   },
+   {
+    "key": "female",
+    "label": "Female Sex",
+    "type": "yesNo"
+   },
+   {
+    "key": "chf",
+    "label": "Congestive Heart Failure",
+    "type": "yesNo"
+   },
+   {
+    "key": "hypertension",
+    "label": "Hypertension",
+    "type": "yesNo"
+   },
+   {
+    "key": "diabetes",
+    "label": "Diabetes Mellitus",
+    "type": "yesNo"
+   },
+   {
+    "key": "stroke_tia",
+    "label": "Prior Stroke or TIA",
+    "type": "yesNo"
+   },
+   {
+    "key": "vascular_disease",
+    "label": "Vascular Disease (prior MI, PAD, or aortic plaque)",
+    "type": "yesNo"
+   }
+  ],
+  "Musculoskeletal": [
+   {
+    "key": "stiffness_morning",
+    "label": "Stiffness in the Morning",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Stiffness"
+   },
+   {
+    "key": "stiffness_later",
+    "label": "Stiffness Later in the Day",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Stiffness"
+   },
+   {
+    "key": "pain_walking",
+    "label": "Walking on Flat Surface",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "pain_stairs",
+    "label": "Going Up or Down Stairs",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "pain_night",
+    "label": "At Night While in Bed",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "pain_rest",
+    "label": "Sitting or Lying",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "pain_standing",
+    "label": "Standing Upright",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "koos_pain_frequency",
+    "label": "How Often Do You Experience Knee Pain?",
+    "type": "dropdown",
+    "options": [
+     "Never (0)",
+     "Monthly (1)",
+     "Weekly (2)",
+     "Daily (3)",
+     "Always (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "koos_pain_twisting",
+    "label": "Twisting/Pivoting on Your Knee",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "koos_pain_straightening",
+    "label": "Straightening Knee Fully",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "koos_pain_bending",
+    "label": "Bending Knee Fully",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Pain"
+   },
+   {
+    "key": "function_descending_stairs",
+    "label": "Descending Stairs",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_ascending_stairs",
+    "label": "Ascending Stairs",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_rising_sitting",
+    "label": "Rising from Sitting",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_standing",
+    "label": "Standing",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_bending",
+    "label": "Bending to the Floor",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_walking_flat",
+    "label": "Walking on Flat Surface",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_getting_car",
+    "label": "Getting In/Out of Car",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_shopping",
+    "label": "Going Shopping",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_putting_socks",
+    "label": "Putting on Socks",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_rising_bed",
+    "label": "Rising from Bed",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_taking_socks",
+    "label": "Taking off Socks",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_lying_bed",
+    "label": "Lying in Bed",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_getting_bath",
+    "label": "Getting In/Out of Bath/Shower",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_sitting",
+    "label": "Sitting",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_getting_toilet",
+    "label": "Getting On/Off Toilet",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_light_domestic",
+    "label": "Light Domestic Duties (e.g., cooking, dusting)",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "function_heavy_domestic",
+    "label": "Heavy Domestic Duties (e.g., moving furniture)",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Difficulty"
+   },
+   {
+    "key": "koos_symptoms_swelling",
+    "label": "How Severe is Your Knee Swelling?",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Symptoms"
+   },
+   {
+    "key": "koos_symptoms_grinding",
+    "label": "Grinding, Clicking, or Other Noise from Knee?",
+    "type": "dropdown",
+    "options": [
+     "Never (0)",
+     "Rarely (1)",
+     "Sometimes (2)",
+     "Often (3)",
+     "Always (4)"
+    ],
+    "section": "Symptoms"
+   },
+   {
+    "key": "koos_symptoms_catching",
+    "label": "Does Your Knee Catch or Hang Up When Moving?",
+    "type": "dropdown",
+    "options": [
+     "Never (0)",
+     "Rarely (1)",
+     "Sometimes (2)",
+     "Often (3)",
+     "Always (4)"
+    ],
+    "section": "Symptoms"
+   },
+   {
+    "key": "koos_symptoms_straighten",
+    "label": "Can You Straighten Your Knee Fully?",
+    "type": "dropdown",
+    "options": [
+     "Always (0)",
+     "Often (1)",
+     "Sometimes (2)",
+     "Rarely (3)",
+     "Never (4)"
+    ],
+    "section": "Symptoms"
+   },
+   {
+    "key": "koos_symptoms_bend",
+    "label": "Can You Bend Your Knee Fully?",
+    "type": "dropdown",
+    "options": [
+     "Always (0)",
+     "Often (1)",
+     "Sometimes (2)",
+     "Rarely (3)",
+     "Never (4)"
+    ],
+    "section": "Symptoms"
+   },
+   {
+    "key": "koos_sports_squatting",
+    "label": "Squatting",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Sports & Recreation"
+   },
+   {
+    "key": "koos_sports_running",
+    "label": "Running",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Sports & Recreation"
+   },
+   {
+    "key": "koos_sports_jumping",
+    "label": "Jumping",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Sports & Recreation"
+   },
+   {
+    "key": "koos_sports_twisting",
+    "label": "Twisting/Pivoting on Injured Knee",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Sports & Recreation"
+   },
+   {
+    "key": "koos_sports_kneeling",
+    "label": "Kneeling",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Sports & Recreation"
+   },
+   {
+    "key": "koos_qol_awareness",
+    "label": "How Often Are You Aware of Your Knee Problem?",
+    "type": "dropdown",
+    "options": [
+     "Never (0)",
+     "Monthly (1)",
+     "Weekly (2)",
+     "Daily (3)",
+     "Constantly (4)"
+    ],
+    "section": "Quality of Life"
+   },
+   {
+    "key": "koos_qol_lifestyle",
+    "label": "Have You Modified Your Lifestyle to Avoid Damaging Activities?",
+    "type": "dropdown",
+    "options": [
+     "Not at all (0)",
+     "Slightly (1)",
+     "Moderately (2)",
+     "Severely (3)",
+     "Totally (4)"
+    ],
+    "section": "Quality of Life"
+   },
+   {
+    "key": "koos_qol_confidence",
+    "label": "How Troubled Are You by Lack of Confidence in Your Knee?",
+    "type": "dropdown",
+    "options": [
+     "Not at all (0)",
+     "Slightly (1)",
+     "Moderately (2)",
+     "Severely (3)",
+     "Extremely (4)"
+    ],
+    "section": "Quality of Life"
+   },
+   {
+    "key": "koos_qol_difficulty",
+    "label": "In General, How Much Difficulty Do You Have with Your Knee?",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "Slight (1)",
+     "Moderate (2)",
+     "Severe (3)",
+     "Extreme (4)"
+    ],
+    "section": "Quality of Life"
+   }
+  ],
+  "Genitourinary": [
+   {
+    "key": "ipss_q1_urinary_frequency",
+    "label": "Urinary Frequency",
+    "type": "dropdown",
+    "options": [
+     "Not at all (0)",
+     "Less than 1 in 5 (1)",
+     "Less than half (2)",
+     "About half (3)",
+     "More than half (4)",
+     "Almost always (5)"
+    ]
+   },
+   {
+    "key": "ipss_q2_nocturia",
+    "label": "Nocturia",
+    "type": "dropdown",
+    "options": [
+     "None (0)",
+     "1 time (1)",
+     "2 times (2)",
+     "3 times (3)",
+     "4 times (4)",
+     "5+ times (5)"
+    ]
+   },
+   {
+    "key": "ipss_q3_weak_stream",
+    "label": "Weak Stream",
+    "type": "dropdown",
+    "options": [
+     "Not at all (0)",
+     "Less than 1 in 5 (1)",
+     "Less than half (2)",
+     "About half (3)",
+     "More than half (4)",
+     "Almost always (5)"
+    ]
+   },
+   {
+    "key": "ipss_q4_hesitancy",
+    "label": "Hesitancy",
+    "type": "dropdown",
+    "options": [
+     "Not at all (0)",
+     "Less than 1 in 5 (1)",
+     "Less than half (2)",
+     "About half (3)",
+     "More than half (4)",
+     "Almost always (5)"
+    ]
+   },
+   {
+    "key": "ipss_q5_incomplete_emptying",
+    "label": "Incomplete Emptying",
+    "type": "dropdown",
+    "options": [
+     "Not at all (0)",
+     "Less than 1 in 5 (1)",
+     "Less than half (2)",
+     "About half (3)",
+     "More than half (4)",
+     "Almost always (5)"
+    ]
+   },
+   {
+    "key": "ipss_q6_straining",
+    "label": "Straining",
+    "type": "dropdown",
+    "options": [
+     "Not at all (0)",
+     "Less than 1 in 5 (1)",
+     "Less than half (2)",
+     "About half (3)",
+     "More than half (4)",
+     "Almost always (5)"
+    ]
+   },
+   {
+    "key": "ipss_q7_urgency",
+    "label": "Urgency",
+    "type": "dropdown",
+    "options": [
+     "Not at all (0)",
+     "Less than 1 in 5 (1)",
+     "Less than half (2)",
+     "About half (3)",
+     "More than half (4)",
+     "Almost always (5)"
+    ]
+   },
+   {
+    "key": "ipss_qol",
+    "label": "Quality of Life",
+    "type": "dropdown",
+    "options": [
+     "Delighted (0)",
+     "Pleased (1)",
+     "Mostly satisfied (2)",
+     "Mixed (3)",
+     "Mostly dissatisfied (4)",
+     "Unhappy (5)",
+     "Terrible (6)"
+    ]
+   }
+  ]
+ }
+}
