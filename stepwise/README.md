@@ -31,10 +31,10 @@ Changes made here, compared with `ir-stepwise`:
 
 ## Pulling in later ir-stepwise changes
 
-Copy the changed `js/` files over (the rendering and step files are unchanged
-apart from the two highlight colours above). Be careful with `css/app.css`,
-`index.html` and `js/app.js`, which were edited here: merge rather than
-overwrite them.
+Copy changed `js/` files over, except the ones edited here, which need
+merging rather than overwriting: `css/app.css`, `index.html`, `js/app.js`,
+`js/skeleton.js` (figure proportions), `js/room3d.js` (table, camera,
+highlight) and `js/render.js` (highlight colour).
 
 ## Tests
 
