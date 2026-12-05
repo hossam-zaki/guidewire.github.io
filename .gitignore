@@ -1,0 +1,10 @@
+# Build output (GitHub Actions builds and publishes it)
+public/
+
+# Never commit Firebase service-account keys
+*firebase-adminsdk*.json
+*service-account*.json
+firebase-key.json
+
+__pycache__/
+.DS_Store

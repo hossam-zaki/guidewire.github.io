@@ -1,0 +1,634 @@
+#!/usr/bin/env python3
+"""Build the guidewIRe marketing site + article library.
+
+Reads every procedure in ../articles/*.json and writes a static site to
+public/:
+
+    public/index.html                    landing page with email sign-up
+    public/articles/index.html           searchable article library
+    public/articles/<slug>/index.html    one page per procedure
+    public/assets/...                    css, js, logo, icons, figures
+
+Usage:
+    python3 build.py              # from articles/*.json
+    python3 build.py --firestore  # straight from Firestore (needs gcloud login)
+    python3 -m http.server -d public 8080   # preview (without --base-path)
+
+No dependencies beyond the Python standard library. The output is plain
+static files, so it can be hosted anywhere (Firebase Hosting, Netlify,
+GitHub Pages, ...).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import re
+import shutil
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE
+ARTICLES_DIR = ROOT / "articles"          # optional local fallback (no --firestore)
+ICONS_DIR = ROOT / "assets" / "icons"     # procedure icons, copied from the app
+LOGO = ROOT / "assets" / "logo.png"
+APP_ICON = ROOT / "assets" / "app-icon.png"
+STATIC = HERE / "static"
+OUT = HERE / "public"
+BASE = ""  # URL prefix when the site is served from a subfolder, e.g. "/guidewire.github.io"
+
+SITE_NAME = "guidewIRe"
+FIREBASE_PROJECT = "guidewire-d3be6"
+FIREBASE_COLLECTION = "procedures_test"  # same collection lib/services/procedure_service.dart reads
+
+# Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
+CATEGORY_COLORS = {
+    "Pulmonary": "#7A96AD",
+    "Lymphatic": "#7FA08A",
+    "Aortic": "#B2685C",
+    "Lower Extremity": "#7481A6",
+    "Upper Extremity": "#B98A63",
+    "Hepatobiliary": "#8E7699",
+    "Hepatobiliary/Portal": "#8E7699",
+    "Endocrine": "#B07E8E",
+    "GU/Pelvic": "#BE9A5E",
+    "Trauma": "#9E5F57",
+    "MSK": "#5F8F8C",
+    "Pain": "#97A25E",
+    "Vascular/Multisystem": "#8A8296",
+}
+NEUTRAL = "#8C8A85"
+
+# Category names that mean the same thing, shown under one label on the site.
+CATEGORY_ALIASES = {"Hepatobiliary/Portal": "Hepatobiliary"}
+
+LEVELS = [
+    ("hy", "High Yield", "The essentials, fast"),
+    ("student", "Student", "Why each step matters"),
+    ("clinician", "Clinician", "Decision points and nuance"),
+]
+
+e = html.escape
+
+
+# ---------------------------------------------------------------- helpers
+
+def slugify(stem: str) -> str:
+    return stem.replace("_", "-").lower()
+
+
+def cat_color(cat: str) -> str:
+    return CATEGORY_COLORS.get(cat, NEUTRAL)
+
+
+def authors_of(a: dict) -> list[str]:
+    return [a[k] for k in sorted(a, key=lambda k: int(re.sub(r"\D", "", k) or 0)) if a[k]]
+
+
+def icon_tile(icon: str, color: str, large: bool = False) -> str:
+    cls = "cat-icon lg" if large else "cat-icon"
+    # Same fallback as the app: a medical-bag icon when a procedure has no SVG.
+    url = f"/assets/icons/{icon}.svg" if icon and (ICONS_DIR / f"{icon}.svg").exists() else "/assets/medkit.svg"
+    style = f"--c:{color};--icon:url('{e(url)}')"
+    return f'<span class="{cls}" style="{style}" aria-hidden="true"><span></span></span>'
+
+
+def inline(text: str) -> str:
+    """Escape text and bold a short leading 'Label:' if present."""
+    m = re.match(r"^([^:\n]{2,48}):\s+(.+)$", text, re.S)
+    if m and not re.search(r"https?$", m.group(1)):
+        return f"<strong>{e(m.group(1))}:</strong> {e(m.group(2))}"
+    return e(text)
+
+
+def render_item(text: str) -> str:
+    """One list item. Lines starting with '- ' become a nested list."""
+    lines = [l.rstrip() for l in text.strip().split("\n") if l.strip()]
+    head, subs, paras = [], [], []
+    for line in lines:
+        stripped = line.lstrip()
+        if stripped.startswith(("- ", "• ", "– ")):
+            subs.append(stripped[2:].strip())
+        elif subs:
+            subs[-1] += " " + stripped
+        elif head:
+            paras.append(stripped)
+        else:
+            head.append(stripped)
+    out = inline(head[0]) if head else ""
+    for p in paras:
+        out += f"<br>{inline(p)}"
+    if subs:
+        out += "<ul>" + "".join(f"<li>{inline(s)}</li>" for s in subs) + "</ul>"
+    return f"<li>{out}</li>"
+
+
+def render_list(items: list, cls: str = "", ordered: bool = False) -> str:
+    if not items:
+        return '<p class="muted">Not specified.</p>'
+    tag = "ol" if ordered else "ul"
+    c = f' class="{cls}"' if cls else ""
+    return f"<{tag}{c}>" + "".join(render_item(str(i)) for i in items) + f"</{tag}>"
+
+
+def render_paragraphs(text: str) -> str:
+    return "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n|\n", text or "") if p.strip())
+
+
+def plain(text: str, n: int = 180) -> str:
+    t = re.sub(r"\s+", " ", text or "").strip()
+    return t if len(t) <= n else t[: n - 1].rsplit(" ", 1)[0] + "…"
+
+
+def drive_image(url: str) -> str | None:
+    """Turn a Google Drive share link into a direct image URL (file must be link-shared)."""
+    m = re.search(r"drive\.google\.com/(?:file/d/|open\?id=|uc\?id=)([\w-]{20,})", url or "")
+    return f"https://drive.google.com/thumbnail?id={m.group(1)}&sz=w1600" if m else None
+
+
+def load_local() -> list[tuple[str, dict]]:
+    return [(p.stem, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(ARTICLES_DIR.glob("*.json"))]
+
+
+def load_firestore(collection: str, cred_path: str | None = None) -> list[tuple[str, dict]]:
+    """Read every procedure document straight from Firestore (Admin SDK, read-only).
+
+    Auth: --cred path/to/service-account.json, GOOGLE_APPLICATION_CREDENTIALS,
+    or `gcloud auth application-default login`.
+    """
+    import firebase_admin
+    from firebase_admin import firestore
+
+    if not firebase_admin._apps:
+        if cred_path:
+            from firebase_admin import credentials
+            firebase_admin.initialize_app(credentials.Certificate(cred_path), {"projectId": FIREBASE_PROJECT})
+        else:
+            firebase_admin.initialize_app(options={"projectId": FIREBASE_PROJECT})
+    return [(snap.id, snap.to_dict() or {}) for snap in firestore.client().collection(collection).stream()]
+
+
+def youtube_id(url: str) -> str | None:
+    m = re.search(r"(?:v=|youtu\.be/|embed/|shorts/)([\w-]{11})", url)
+    return m.group(1) if m else None
+
+
+# ---------------------------------------------------------------- layout
+
+def asset(name: str) -> str:
+    """URL for a static asset with a content hash, so browsers refetch it after changes."""
+    digest = hashlib.sha1((STATIC / name).read_bytes()).hexdigest()[:8]
+    return f"/assets/{name}?v={digest}"
+
+
+def head(title: str, description: str, path: str) -> str:
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(description)}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(description)}">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/assets/app-icon.png">
+<link rel="apple-touch-icon" href="/assets/app-icon.png">
+<link rel="stylesheet" href="{asset('style.css')}">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="30" height="23"><span>guidew<b>IR</b>e</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="/#features">Features</a>
+    <a href="/articles/" data-keep{' aria-current="page"' if path.startswith('/articles') else ''}>Articles</a>
+    <a class="nav-cta" href="#signup">Get updates</a>
+  </nav>
+</header>
+<main>
+"""
+
+
+FOOT = f"""</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong style="color:var(--text)">guidewIRe</strong> is an educational reference for medical students and residents learning interventional radiology. Content is for education only and is not a substitute for clinical judgment or institutional protocols.</p>
+    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a></p>
+  </div>
+</footer>
+<script src="{asset('config.js')}"></script>
+<script src="{asset('site.js')}"></script>
+</body>
+</html>
+"""
+
+
+def signup_form(source: str, button: str = "Get updates", form_id: str = "signup") -> str:
+    return f"""<form class="signup" data-signup="{e(source)}" id="{form_id}" novalidate>
+  <div class="signup-row">
+    <input id="{form_id}-email" aria-label="Email address" type="email" name="email" placeholder="you@hospital.org" autocomplete="email" required>
+    <button class="btn" type="submit">{e(button)}</button>
+  </div>
+  <p class="signup-status" role="status" aria-live="polite"></p>
+  <p class="signup-note">New procedures, features, and release news. No spam, unsubscribe anytime.</p>
+</form>"""
+
+
+def article_card(a: dict) -> str:
+    color = cat_color(a["category"])
+    search = " ".join([a["name"], a["category"], a["hy"].get("description", ""), *authors_of(a["author"])]).lower()
+    return f"""<a class="card" href="/articles/{a['slug']}/" data-article-card data-cat="{e(a['category'])}" data-search="{e(search)}" style="--c:{color}">
+  <div class="card-top">{icon_tile(a['iconName'], color)}<span class="tag">{e(a['category'])}</span></div>
+  <h3>{e(a['name'])}</h3>
+  <p>{e(plain(a['hy'].get('description', ''), 220))}</p>
+  <div class="card-meta">{len(a['references'])} references · 3 reading levels</div>
+</a>"""
+
+
+# ---------------------------------------------------------------- pages
+
+def build_index(articles: list[dict]) -> str:
+    def shot(name: str, alt: str, cls: str = "") -> str:
+        """An iPhone frame around a real simulator screenshot (static/screens/)."""
+        return (f'<div class="device {cls}"><img src="/assets/screens/{name}.jpg" alt="{e(alt)}" '
+                f'width="786" height="1704" loading="lazy" decoding="async"></div>')
+
+    cards = "".join(article_card(a) for a in articles[:6])
+
+    # Contributors across all articles, deduplicated, in first-seen order.
+    contributors: dict[str, list[str]] = {}
+    for a in articles:
+        for name in authors_of(a["author"]):
+            contributors.setdefault(name, []).append(a["name"])
+    contrib_html = "".join(
+        f"<li>{e(n)}<br><span>{e(', '.join(dict.fromkeys(arts)))}</span></li>" for n, arts in contributors.items()
+    )
+
+    n = len(articles)
+    cats = len({a["category"] for a in articles})
+    return (
+        head(f"{SITE_NAME}: interventional radiology, step by step",
+             "guidewIRe is an interventional radiology reference for medical students and residents: procedure guides at three levels of depth, equipment lists, calculators, and a procedure log.",
+             "/")
+        + f"""
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow rise">For medical students &amp; residents</p>
+      <h1 class="rise d1">Interventional radiology, <span class="accent">step by step.</span></h1>
+      <p class="lede rise d2">guidewIRe is a pocket reference for IR. Procedure guides written at three levels of depth, the equipment you'll be handed, the calculators you'll need, and a log for every case you scrub.</p>
+      <div class="rise d3">{signup_form("hero")}</div>
+    </div>
+    <div class="hero-device rise d2">{shot("procedures", "The IR Procedures list in the guidewIRe app")}</div>
+  </div>
+</section>
+
+<section class="block" id="features">
+  <div class="wrap">
+    <div class="section-head center">
+      <p class="eyebrow">Three reading levels</p>
+      <h2>Read it the way you need it today.</h2>
+      <p>Every guide is written three times. High Yield gets you through a pimp question, Student explains the why, and Clinician covers the decision points. One tap switches levels.</p>
+    </div>
+    <div data-level-root>
+      <div class="segmented center-x" role="tablist" aria-label="Compare section">
+        <button type="button" role="tab" data-level-btn="overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" data-level-btn="technique" aria-selected="false">Technique</button>
+      </div>
+      <div class="trio" data-level="overview">
+        <figure>{shot("level-hy", "Genicular Artery Embolization overview at the High Yield level")}<figcaption><strong>High Yield</strong>The essentials, fast</figcaption></figure>
+        <figure>{shot("level-student", "Genicular Artery Embolization overview at the Student level")}<figcaption><strong>Student</strong>Why each step matters</figcaption></figure>
+        <figure>{shot("level-clinician", "Genicular Artery Embolization overview at the Clinician level")}<figcaption><strong>Clinician</strong>Decision points and nuance</figcaption></figure>
+      </div>
+      <div class="trio" data-level="technique" hidden>
+        <figure>{shot("tech-hy", "Genicular Artery Embolization technique at the High Yield level: 9 steps with an angiogram figure")}<figcaption><strong>High Yield · 9 steps</strong>Access, angiogram, embolize, close</figcaption></figure>
+        <figure>{shot("tech-student", "Genicular Artery Embolization technique at the Student level: 19 steps")}<figcaption><strong>Student · 19 steps</strong>Sedation, sheath size, backup access</figcaption></figure>
+        <figure>{shot("tech-clinician", "Genicular Artery Embolization technique at the Clinician level: 22 steps with access-strategy decision points")}<figcaption><strong>Clinician · 22 steps</strong>Access strategy and when to deviate</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap showcase">
+    <div class="showcase-text">
+      <p class="eyebrow">Supply Room</p>
+      <h2>Know the wire before it's handed to you.</h2>
+      <p>Wires, catheters, sheaths, balloons, embolics, and thrombectomy devices, organized the way an IR supply room is. Learn what each one is for, so the names called out mid-case make sense.</p>
+    </div>
+    {shot("supplies", "The Supply Room screen, with categories for wires, catheters, balloons, sheaths, needles, drains, embolics, and thrombectomy devices")}
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap showcase flip">
+    <div class="showcase-text">
+      <p class="eyebrow">Calculators</p>
+      <h2>Scores in seconds, grouped by system.</h2>
+      <p>MELD, Child-Pugh, BCLC, Milan, and more, sorted by organ system. Pick several at once and guidewIRe asks for each lab value only once, showing which scores use it.</p>
+    </div>
+    {shot("calculators", "The Calculators screen with MELD and Child-Pugh selected and shared lab inputs")}
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap showcase">
+    <div class="showcase-text">
+      <p class="eyebrow">Case log</p>
+      <h2>Every case you scrub, in one place.</h2>
+      <p>Log procedures and consults with your role and date. Your home screen maps your experience across organ systems, so you can see where your training is deep and where it's thin.</p>
+    </div>
+    <div class="duo">{shot("home", "The Home screen showing logged cases mapped across organ systems")}{shot("logs", "The Logs screen with a procedure breakdown and logged cases")}</div>
+  </div>
+</section>
+
+<section class="block" id="library">
+  <div class="wrap">
+    <div class="split-cta">
+      <div class="section-head" style="margin:0">
+        <p class="eyebrow">Read online</p>
+        <h2>The article library is open.</h2>
+        <p>{n} procedure guides across {cats} specialties so far, free to read on the web.</p>
+      </div>
+      <a class="btn btn-ghost" href="/articles/">Browse all articles →</a>
+    </div>
+    <div class="cards">{cards}</div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Contributors</p>
+      <h2>Written by trainees. Reviewed by IR faculty.</h2>
+    </div>
+    <ul class="authors">{contrib_html}</ul>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="closing">
+      <p class="eyebrow">Stay in the loop</p>
+      <h2>Get guidewIRe updates.</h2>
+      <p class="lede">We'll email you when new procedure guides and features ship.</p>
+      {signup_form("footer", form_id="signup-footer")}
+    </div>
+  </div>
+</section>
+"""
+        + FOOT
+    )
+
+
+def build_library(articles: list[dict]) -> str:
+    cats = sorted({a["category"] for a in articles})
+    chips = '<button class="chip" type="button" data-cat-chip="all" aria-pressed="true">All</button>' + "".join(
+        f'<button class="chip" type="button" data-cat-chip="{e(c)}" aria-pressed="false">{e(c)}</button>' for c in cats
+    )
+    cards = "".join(article_card(a) for a in articles)
+    return (
+        head(f"Articles · {SITE_NAME}",
+             "Free interventional radiology procedure guides for medical students and residents, at High Yield, Student, and Clinician depth.",
+             "/articles/")
+        + f"""
+<div class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Article library</p>
+    <h1>Procedure guides</h1>
+    <p class="lede">{len(articles)} interventional radiology procedures, each written at three levels of depth. The same content as the app, free to read here.</p>
+  </div>
+  <div class="toolbar">
+    <input class="search" type="search" placeholder="Search procedures, specialties, authors" aria-label="Search articles" data-article-search>
+  </div>
+  <div class="chips" style="margin-bottom:28px">{chips}</div>
+  <div class="cards">{cards}</div>
+  <p class="empty" data-article-empty hidden>No procedures match that search yet.</p>
+  <div class="closing" style="margin-top:72px">
+    <h2>Want new guides as they're published?</h2>
+    {signup_form("library", form_id="signup")}
+  </div>
+</div>
+"""
+        + FOOT
+    )
+
+
+def build_article(a: dict, figure_files: dict[int, str]) -> str:
+    color = cat_color(a["category"])
+    authors = authors_of(a["author"])
+    toc_items = [("overview", "Overview"), ("workup", "Pre-procedural workup"), ("equipment", "Equipment"),
+                 ("technique", "Technique"), ("post", "Post-procedural care")]
+    if a.get("figures"):
+        toc_items.append(("figures", "Figures"))
+    if a.get("videos"):
+        toc_items.append(("videos", "Videos"))
+    toc_items.append(("references", "References"))
+    toc = "".join(f'<a href="#{i}">{t}</a>' for i, t in toc_items)
+
+    def by_level(fn) -> str:
+        return "".join(
+            f'<div data-level="{k}"{"" if k == "student" else " hidden"}>{fn(a.get(k) or {})}</div>'
+            for k, _, _ in LEVELS
+        )
+
+    overview = by_level(lambda L: render_paragraphs(L.get("description", ""))
+                        + '<h3 class="ind">Indications</h3>' + render_list(L.get("indications", []))
+                        + '<h3 class="contra">Contraindications</h3>' + render_list(L.get("contraindications", [])))
+    workup = by_level(lambda L: render_list(L.get("prepNotes", [])))
+    technique = by_level(lambda L: render_list(L.get("steps", []), "steps", ordered=True))
+    post = by_level(lambda L: render_list(L.get("postProceduralCare", []))
+                    + "<h3>Complications</h3>" + render_list(L.get("complications", [])))
+    equipment = (
+        '<ul class="equip">' + "".join(f"<li>{e(str(x))}</li>" for x in a.get("equipment", [])) + "</ul>"
+        if a.get("equipment") else '<p class="muted">Not specified.</p>'
+    )
+
+    figures = ""
+    for i, f in enumerate(a.get("figures", []), 1):
+        src = figure_files.get(i) or drive_image(f.get("url", ""))
+        cap = f.get("caption", "")
+        if src:
+            figures += f'<figure class="figure"><img src="{e(src)}" alt="{e(plain(cap, 120))}" loading="lazy" referrerpolicy="no-referrer"><figcaption><strong>Figure {i}.</strong> {e(cap)}</figcaption></figure>'
+        elif f.get("url"):
+            figures += f'<figure class="figure"><figcaption><strong>Figure {i}.</strong> {e(cap)} <a href="{e(f["url"])}" rel="noopener" target="_blank">View figure</a></figcaption></figure>'
+
+    videos = ""
+    for v in a.get("videos", []):
+        vid = youtube_id(v.get("url", ""))
+        if vid:
+            videos += f'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{vid}" title="Procedure video" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
+        elif v.get("url"):
+            videos += f'<p><a href="{e(v["url"])}" rel="noopener" target="_blank">{e(v.get("title") or v["url"])}</a></p>'
+
+    refs = ""
+    for r in a.get("references", []):
+        pub = e(r.get("pub", ""))
+        doi = (r.get("doi") or "").strip()
+        if doi:
+            refs += f'<li>{pub} <a href="https://doi.org/{e(doi)}" rel="noopener" target="_blank">doi.org/{e(doi)}</a></li>'
+        else:
+            refs += f"<li>{pub}</li>"
+
+    level_btns = "".join(
+        f'<button type="button" role="tab" data-level-btn="{k}" aria-selected="{"true" if k == "student" else "false"}">{label}</button>'
+        for k, label, _ in LEVELS
+    )
+
+    sections = f"""
+<section id="overview"><h2>Overview</h2>{overview}</section>
+<section id="workup"><h2>Pre-procedural workup</h2>{workup}</section>
+<section id="equipment"><h2>Equipment</h2>{equipment}</section>
+<section id="technique"><h2>Technique</h2>{technique}</section>
+<section id="post"><h2>Post-procedural care</h2>{post}</section>
+{f'<section id="figures"><h2>Figures</h2>{figures}</section>' if figures else ''}
+{f'<section id="videos"><h2>Videos</h2>{videos}</section>' if videos else ''}
+<section id="references"><h2>References</h2><ol class="refs">{refs}</ol></section>
+<div class="article-cta">
+  <h3>Take this guide into the hospital.</h3>
+  <p class="muted" style="margin:6px 0 0">guidewIRe puts every procedure, the Supply Room, calculators, and your case log on your phone.</p>
+  {signup_form("article:" + a['slug'], form_id="signup")}
+</div>
+<p class="disclaimer">For educational purposes only. Not a substitute for clinical judgment or institutional protocols.</p>
+"""
+
+    return (
+        head(f"{a['name']} · {SITE_NAME}", plain(a["hy"].get("description", ""), 160), f"/articles/{a['slug']}/")
+        + f"""
+<div data-level-root data-level-remember>
+<div class="wrap">
+  <div class="article-head" style="--c:{color}">
+    <div class="crumbs"><a href="/articles/">Articles</a> / {e(a['category'])}</div>
+    <div class="article-title">
+      {icon_tile(a['iconName'], color, large=True)}
+      <div><div class="tag">{e(a['category'])}</div><h1 style="font-size:clamp(32px,4.4vw,48px)">{e(a['name'])}</h1></div>
+    </div>
+    <p class="byline">By <strong>{e(', '.join(authors))}</strong></p>
+  </div>
+</div>
+<div class="level-bar">
+  <div class="wrap" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <div class="segmented" role="tablist" aria-label="Reading level">{level_btns}</div>
+    <span class="muted">Switch depth anytime. Your choice is remembered.</span>
+  </div>
+</div>
+<div class="wrap article-grid">
+  <nav class="toc" aria-label="On this page">{toc}</nav>
+  <article class="prose">{sections}</article>
+</div>
+</div>
+"""
+        + FOOT
+    )
+
+
+def build_404() -> str:
+    return (head(f"Page not found · {SITE_NAME}", "This page doesn't exist.", "/404")
+            + """
+<div class="wrap"><div class="page-head">
+  <p class="eyebrow">404</p>
+  <h1>Page not found</h1>
+  <p class="lede">That page doesn't exist, or it has moved.</p>
+  <p style="margin-top:28px"><a class="btn" href="/">Go home</a> <a class="btn btn-ghost" href="/articles/">Browse articles</a></p>
+</div></div>
+""" + FOOT)
+
+
+def write(path: Path, page: str) -> None:
+    """Write a page, prefixing root-relative URLs with BASE for subfolder hosting."""
+    if BASE:
+        page = re.sub(r'((?:href|src)=")/(?!/)', rf"\1{BASE}/", page)
+        page = page.replace("url('/assets/", f"url('{BASE}/assets/")
+    path.write_text(page, encoding="utf-8")
+
+
+# ---------------------------------------------------------------- main
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build the guidewIRe website.")
+    parser.add_argument("--firestore", action="store_true",
+                        help=f"read procedures from Firestore ({FIREBASE_COLLECTION}) instead of articles/*.json")
+    parser.add_argument("--collection", default=FIREBASE_COLLECTION)
+    parser.add_argument("--base-path", default="",
+                        help="serve from a subfolder, e.g. /guidewire.github.io (GitHub Pages project site)")
+    parser.add_argument("--cred", default=None,
+                        help="Firebase service-account key JSON (keep it outside the repo)")
+    args = parser.parse_args()
+    global BASE
+    BASE = "/" + args.base_path.strip("/") if args.base_path.strip("/") else ""
+
+    source = load_firestore(args.collection, args.cred) if args.firestore else load_local()
+    print(f"Read {len(source)} procedures from " + (f"Firestore/{args.collection}" if args.firestore else "articles/"))
+
+    articles = []
+    skipped = []
+    for stem, data in sorted(source, key=lambda x: x[0]):
+        if not isinstance(data, dict):
+            continue
+        # Normalize: Firestore documents don't always carry every field.
+        for k, default in (("name", ""), ("category", ""), ("iconName", ""), ("author", {}),
+                           ("equipment", []), ("figures", []), ("videos", []), ("references", [])):
+            if not isinstance(data.get(k), type(default)):
+                data[k] = default
+        for lvl, _, _ in LEVELS:
+            if not isinstance(data.get(lvl), dict):
+                data[lvl] = {}
+        data["category"] = CATEGORY_ALIASES.get(data["category"], data["category"])
+        has_content = any(data[lvl].get("description") or data[lvl].get("steps") for lvl, _, _ in LEVELS)
+        if not data["name"] or not has_content or data.get("published") is False:
+            skipped.append(stem)
+            continue
+        data["slug"] = slugify(stem)
+        data["_stem"] = stem
+        articles.append(data)
+    # Group by category, then name — same feel as the app's procedure list.
+    articles.sort(key=lambda a: (a["category"], a["name"]))
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    (OUT / "assets" / "icons").mkdir(parents=True)
+
+    for f in STATIC.iterdir():
+        if f.is_dir():
+            shutil.copytree(f, OUT / "assets" / f.name)
+        else:
+            shutil.copy2(f, OUT / "assets" / f.name)
+    shutil.copy2(LOGO, OUT / "assets" / "logo.png")
+    if APP_ICON.exists():
+        shutil.copy2(APP_ICON, OUT / "assets" / "app-icon.png")
+    for a in articles:
+        icon = ICONS_DIR / f"{a['iconName']}.svg"
+        if icon.exists():
+            shutil.copy2(icon, OUT / "assets" / "icons" / icon.name)
+
+    write(OUT / "index.html", build_index(articles))
+    (OUT / "articles").mkdir()
+    write(OUT / "articles" / "index.html", build_library(articles))
+    write(OUT / "404.html", build_404())
+    (OUT / ".nojekyll").write_text("")  # serve files as-is on GitHub Pages
+
+    for a in articles:
+        # Local figures live in articles/<stem>_figures/figureN.png, matching figure order.
+        figure_files: dict[int, str] = {}
+        fig_dir = ARTICLES_DIR / f"{a['_stem']}_figures"
+        dest = OUT / "articles" / a["slug"]
+        dest.mkdir(parents=True)
+        if fig_dir.is_dir():
+            for img in fig_dir.iterdir():
+                m = re.match(r"figure(\d+)\.(png|jpe?g|webp|gif)$", img.name, re.I)
+                if m:
+                    shutil.copy2(img, dest / img.name)
+                    figure_files[int(m.group(1))] = img.name
+        write(dest / "index.html", build_article(a, figure_files))
+
+    print(f"Built {len(articles)} articles -> {OUT.relative_to(ROOT)}" + (f" (base path {BASE})" if BASE else ""))
+    if skipped:
+        print(f"Skipped {len(skipped)} without content or unpublished: {', '.join(skipped)}")
+
+
+if __name__ == "__main__":
+    main()
