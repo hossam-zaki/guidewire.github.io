@@ -836,7 +836,13 @@ body::before {
 
 .foot { font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
 
+@media (max-width: 840px) {
+  /* The toolbar wraps to several rows here; let it scroll away instead of
+     pinning a third of the screen under the site header. */
+  .topbar { position: static; }
+  .rail { position: static; top: auto; }
+}
 @media (max-width: 620px) {
   .sw-title h1 { font-size: 19px; }
-  .rail { top: auto; }
+  .procs { flex-wrap: wrap; }
 }
