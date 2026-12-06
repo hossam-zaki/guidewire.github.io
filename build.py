@@ -295,7 +295,7 @@ FOOT = f"""</main>
 <footer class="site-footer">
   <div class="wrap">
     <p><strong style="color:var(--text)">guidewIRe</strong> is an educational reference for medical students and residents learning interventional radiology. Content is for education only and is not a substitute for clinical judgment or institutional protocols.</p>
-    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a></p>
+    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a> · <a href="/contribute/">Contribute</a></p>
   </div>
 </footer>
 <script src="{asset('config.js')}"></script>
@@ -486,6 +486,7 @@ def build_index(articles: list[dict]) -> str:
       <h2>Written by trainees. Reviewed by IR faculty.</h2>
     </div>
     <ul class="authors">{contrib_html}</ul>
+    <a class="contribute-link" href="/contribute/?from=home-contributors">Want to write a guide? →</a>
   </div>
 </section>
 
@@ -506,6 +507,7 @@ def build_index(articles: list[dict]) -> str:
       <h2>Reviewed by IR faculty.</h2>
     </div>
     <ul class="people editors">{editors_html}</ul>
+    <p style="text-align:center"><a class="contribute-link" href="/contribute/?from=home-editors">Interested in reviewing? →</a></p>
   </div>
 </section>
 
@@ -648,6 +650,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
   <p class="muted" style="margin:6px 0 0">guidewIRe puts every procedure, the Supply Room, calculators, and your case log on your phone.</p>
   {signup_form("article:" + a['slug'], form_id="signup")}
 </div>
+<p class="muted" style="margin-top:32px">Spot something to improve, or want to write the next guide? <a href="/contribute/?from=article:{e(a['slug'])}">Get involved →</a></p>
 <p class="disclaimer">For educational purposes only. Not a substitute for clinical judgment or institutional protocols.</p>
 """
     # Link [n] and "Reference n" in the body (not inside the reference list itself) to #ref-n.
@@ -853,6 +856,45 @@ def build_calculators() -> str:
 """ + FOOT)
 
 
+TRAINING_LEVELS = ["Medical student", "Resident", "Fellow", "Attending", "Other"]
+
+
+def build_contribute() -> str:
+    opts = "".join(f'<option value="{e(t)}">{e(t)}</option>' for t in TRAINING_LEVELS)
+    return (head(f"Contribute · {SITE_NAME}",
+                 "Write a guidewIRe procedure guide or join the editorial review board.",
+                 "/contribute/")
+            + f"""
+<div class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Contribute</p>
+    <h1>Help build guidewIRe</h1>
+    <p class="lede">Every guide is written by trainees and reviewed by IR faculty. Tell us how you'd like to help and we'll be in touch.</p>
+  </div>
+  <form class="apply" data-apply novalidate>
+    <fieldset class="apply-roles">
+      <legend>I'd like to</legend>
+      <label class="apply-role"><input type="radio" name="role" value="contributor" checked><span><strong>Write a guide</strong>Draft or co-write a procedure guide with a faculty reviewer.</span></label>
+      <label class="apply-role"><input type="radio" name="role" value="editor"><span><strong>Join the editorial board</strong>For IR attendings: review guides for accuracy before they publish.</span></label>
+      <label class="apply-role"><input type="radio" name="role" value="both"><span><strong>Both</strong>For IR attendings who want to write and review.</span></label>
+    </fieldset>
+    <div class="apply-grid">
+      <label>Full name<input class="calc-input" name="name" autocomplete="name" maxlength="120" required></label>
+      <label>Email<input class="calc-input" name="email" type="email" autocomplete="email" maxlength="253" required></label>
+      <label>Training level<select class="calc-input" name="training" required><option value="" disabled selected>Choose one</option>{opts}</select></label>
+      <label>Institution<input class="calc-input" name="institution" autocomplete="organization" maxlength="200" required></label>
+    </div>
+    <label>Procedures or topics you'd like to work on<textarea class="calc-input" name="interests" rows="3" maxlength="1000" placeholder="e.g. TIPS, Y90, pediatric IR"></textarea></label>
+    <label>CV, LinkedIn or Doximity link <span class="muted">(optional)</span><input class="calc-input" name="link" type="url" maxlength="500" placeholder="https://"></label>
+    <label>Anything else? <span class="muted">(optional)</span><textarea class="calc-input" name="message" rows="3" maxlength="2000"></textarea></label>
+    <input class="apply-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit">Send</button>
+    <p class="signup-status" role="status" aria-live="polite"></p>
+  </form>
+</div>
+""" + FOOT)
+
+
 def build_404() -> str:
     return (head(f"Page not found · {SITE_NAME}", "This page doesn't exist.", "/404")
             + """
@@ -962,6 +1004,8 @@ def main() -> None:
             write(OUT / "supply-room" / it["_id"] / "index.html", build_supply_item(it, supply))
     (OUT / "calculators").mkdir()
     write(OUT / "calculators" / "index.html", build_calculators())
+    (OUT / "contribute").mkdir()
+    write(OUT / "contribute" / "index.html", build_contribute())
     if (STEPWISE / "index.html").exists():
         (OUT / "stepwise").mkdir()
         for sub in ("css", "js"):

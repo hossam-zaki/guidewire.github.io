@@ -399,3 +399,24 @@ a.cite:hover { text-decoration: underline; }
 [data-level-rotate] .trio:not([hidden]) { animation: gw-fade .45s ease; }
 @keyframes gw-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { [data-level-rotate] .trio:not([hidden]) { animation: none; } }
+
+/* Contribute form */
+.apply { max-width: 680px; display: grid; gap: 22px; padding-bottom: 72px; }
+.apply label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; }
+.apply label .muted { font-weight: 400; color: var(--text-2); }
+.apply textarea.calc-input { height: auto; padding: 12px 14px; resize: vertical; line-height: 1.5; }
+.apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 600px) { .apply-grid { grid-template-columns: 1fr; } }
+.apply-roles { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
+.apply-roles legend { font-size: 15px; font-weight: 600; margin-bottom: 10px; padding: 0; }
+.apply .apply-role { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: var(--r-card); background: var(--surface); border: 2px solid transparent; cursor: pointer; font-weight: 400; }
+.apply-role:has(input:checked) { border-color: var(--teal); }
+.apply-role input { margin-top: 4px; accent-color: var(--teal); }
+.apply-role strong { display: block; font-size: 16px; }
+.apply-role span { color: var(--text-2); font-size: 14px; }
+.apply-role strong { color: var(--text); }
+.apply-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.apply button[type=submit] { justify-self: start; }
+.apply .signup-status { margin: 0; }
+.contribute-link { display: inline-block; margin-top: 24px; color: var(--teal-bright); font-weight: 600; text-decoration: none; }
+.contribute-link:hover { text-decoration: underline; }

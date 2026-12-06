@@ -18,10 +18,33 @@
 //          allow read, update, delete: if false;
 //        }
 //
+// The contribute page (/contribute/) writes to the `applications` collection and
+// needs this rule too, in the same `match /databases/{database}/documents` block:
+//
+//    // Contributor / editor applications from /contribute/ on the website: create-only.
+//    match /applications/{id} {
+//      allow create: if request.resource.data.keys().hasOnly(['role', 'name', 'email', 'training', 'institution', 'interests', 'link', 'message', 'source', 'createdAt'])
+//                    && request.resource.data.keys().hasAll(['role', 'name', 'email', 'training', 'institution', 'interests', 'link', 'message', 'source', 'createdAt'])
+//                    && request.resource.data.role in ['contributor', 'editor', 'both']
+//                    && request.resource.data.training in ['Medical student', 'Resident', 'Fellow', 'Attending', 'Other']
+//                    && (request.resource.data.role == 'contributor' || request.resource.data.training == 'Attending')
+//                    && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+//                    && request.resource.data.email is string && request.resource.data.email.size() < 254
+//                    && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+//                    && request.resource.data.institution is string && request.resource.data.institution.size() > 0 && request.resource.data.institution.size() <= 200
+//                    && request.resource.data.interests is string && request.resource.data.interests.size() <= 1000
+//                    && request.resource.data.link is string && request.resource.data.link.size() <= 500
+//                    && request.resource.data.message is string && request.resource.data.message.size() <= 2000
+//                    && request.resource.data.source is string && request.resource.data.source.size() <= 120
+//                    && request.resource.data.createdAt is timestamp;
+//      allow read, update, delete: if false;
+//    }
+//
 // While apiKey is empty the form shows a "not connected yet" message instead
 // of pretending to save anything.
 window.GUIDEWIRE_SIGNUP = {
   apiKey: "AIzaSyDmFSAPj60vCgeuli1nqOvO6Imh5K6yYIk",
   projectId: "guidewire-d3be6",
   collection: "waitlist",
+  applications: "applications",
 };

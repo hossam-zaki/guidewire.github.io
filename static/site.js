@@ -67,6 +67,64 @@
     });
   });
 
+  // ---------- Contributor / editor applications ----------
+  async function saveDoc(collection, fields) {
+    const cfg = window.GUIDEWIRE_SIGNUP || {};
+    if (!cfg.apiKey || !cfg.projectId) throw new Error("not-configured");
+    const doc = {};
+    Object.keys(fields).forEach(function (k) {
+      doc[k] = k === "createdAt" ? { timestampValue: fields[k] } : { stringValue: fields[k] };
+    });
+    const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId) +
+      "/databases/(default)/documents/" + encodeURIComponent(collection) + "?key=" + encodeURIComponent(cfg.apiKey);
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: doc }) });
+    if (!res.ok) throw new Error("http-" + res.status);
+  }
+
+  document.querySelectorAll("form[data-apply]").forEach(function (form) {
+    const status = form.querySelector(".signup-status");
+    const button = form.querySelector("button[type=submit]");
+    function setStatus(text, kind) { status.textContent = text; status.dataset.kind = kind || ""; }
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const f = form.elements;
+      const val = function (n) { return (f[n].value || "").trim(); };
+      if (val("website")) { setStatus("Thanks! We'll be in touch.", "ok"); return; } // bot trap
+      const required = ["name", "email", "training", "institution"];
+      for (let i = 0; i < required.length; i++) {
+        if (!val(required[i])) { setStatus("Please fill in every required field.", "error"); f[required[i]].focus(); return; }
+      }
+      const email = val("email").toLowerCase();
+      if (!EMAIL_RE.test(email)) { setStatus("Enter a valid email address.", "error"); f.email.focus(); return; }
+      const role = form.querySelector("input[name=role]:checked").value;
+      if (role !== "contributor" && val("training") !== "Attending") {
+        setStatus("The editorial board is for IR attendings. Choose \u201cWrite a guide\u201d instead, or set your training level to Attending.", "error");
+        f.training.focus(); return;
+      }
+      const link = val("link");
+      if (link && !/^https?:\/\/\S+$/i.test(link)) { setStatus("Links should start with http:// or https://", "error"); f.link.focus(); return; }
+      button.disabled = true;
+      setStatus("Sending…", "");
+      try {
+        await saveDoc((window.GUIDEWIRE_SIGNUP || {}).applications || "applications", {
+          role: role,
+          name: val("name"), email: email, training: val("training"), institution: val("institution"),
+          interests: val("interests"), link: link, message: val("message"),
+          source: (new URLSearchParams(location.search).get("from") || "contribute").slice(0, 120),
+          createdAt: new Date().toISOString(),
+        });
+        form.reset();
+        form.classList.add("is-done");
+        setStatus("Thanks! We've got your details and will be in touch.", "ok");
+      } catch (err) {
+        setStatus(err.message === "not-configured" ? "Applications aren't connected yet. Please check back soon."
+          : "Something went wrong. Please try again.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+
   // ---------- Level switchers (landing demo + article pages) ----------
   function applyLevel(root, level) {
     root.querySelectorAll("[data-level-btn]").forEach(function (b) {
