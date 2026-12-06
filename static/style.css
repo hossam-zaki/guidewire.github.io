@@ -384,3 +384,14 @@ a.cite { color: var(--teal); text-decoration: none; font-weight: 600; white-spac
 a.cite:hover { text-decoration: underline; }
 .refs li { scroll-margin-top: 170px; border-radius: 8px; transition: background 0.6s; }
 .refs li:target { background: color-mix(in srgb, var(--teal) 22%, transparent); outline: 6px solid color-mix(in srgb, var(--teal) 22%, transparent); }
+
+/* Founders and editorial board */
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 32px 24px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.people.founders, .people.editors { max-width: 760px; margin: 0 auto; }
+.person img { width: 120px; height: 120px; margin: 0 auto 14px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; background: var(--surface); }
+.people.founders .person img { width: 150px; height: 150px; }
+.person strong { display: block; font-size: 17px; }
+.person span { display: block; color: var(--text-2); font-size: 14px; margin-top: 2px; }
+.person .role { color: var(--teal-bright); font-weight: 600; }
+.people.founders, .people.editors { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 560px) { .people.founders, .people.editors { grid-template-columns: repeat(2, 1fr); } }

@@ -329,6 +329,22 @@ def article_card(a: dict) -> str:
 
 # ---------------------------------------------------------------- pages
 
+# Mirrors lib/pages/meet_the_team_page.dart in the app; photos live in static/team/.
+FOUNDERS = [
+    ("hossam_zaki", "Hossam Zaki, MD", "Co-Founder", "Duke VIR"),
+    ("faisal_al_qawasmi", "Faisal Al-Qawasmi, MD", "Co-Founder", "Wash U MIR VIR"),
+    ("layth_alkhani", "Layth Alkhani", "Co-Founder", "Northwestern Feinberg Medical School"),
+]
+EDITORS = [
+    ("osman_ahmed", "Dr. Osman Ahmed", "FSIR FCIRSE", "JVI, University of Utah"),
+    ("sun_ho_ahn", "Dr. Sun Ho Ahn", "FSIR", "Brown University"),
+    ("justin_mcwilliams", "Dr. Justin McWilliams", "FSIR", "UCLA"),
+    ("marwan_moussa", "Dr. Marwan Moussa", "", "BIDMC"),
+    ("matthew_ramsey", "Dr. Matthew Ramsey", "", "Mayo Clinic Jacksonville"),
+    ("michael_tanious", "Dr. Michael Tanious", "", "UIHealth"),
+]
+
+
 def build_index(articles: list[dict]) -> str:
     def shot(name: str, alt: str, cls: str = "") -> str:
         """An iPhone frame around a real simulator screenshot (static/screens/)."""
@@ -346,6 +362,14 @@ def build_index(articles: list[dict]) -> str:
         f"<li>{e(n)}<br><span>{e(', '.join(dict.fromkeys(arts)))}</span></li>" for n, arts in contributors.items()
     )
 
+    def person(slug: str, name: str, role: str, where: str) -> str:
+        return (f'<li class="person"><img src="/assets/team/{slug}.jpg" alt="{e(name)}" width="160" height="160" '
+                f'loading="lazy" decoding="async"><strong>{e(name)}</strong>'
+                f'{f"<span class=role>{e(role)}</span>" if role else ""}<span>{e(where)}</span></li>')
+
+    founders_html = "".join(person(*p) for p in FOUNDERS)
+    editors_html = "".join(person(*p) for p in EDITORS)
+
     n = len(articles)
     cats = len({a["category"] for a in articles})
     return (
@@ -356,7 +380,6 @@ def build_index(articles: list[dict]) -> str:
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow rise">For medical students &amp; residents</p>
       <h1 class="rise d1">Interventional radiology, <span class="accent">step by step.</span></h1>
       <p class="lede rise d2">guidewIRe is a pocket reference for IR. Procedure guides written at three levels of depth, the equipment you'll be handed, the calculators you'll need, and a log for every case you scrub.</p>
       <div class="rise d3">{signup_form("hero")}</div>
@@ -463,6 +486,26 @@ def build_index(articles: list[dict]) -> str:
       <h2>Written by trainees. Reviewed by IR faculty.</h2>
     </div>
     <ul class="authors">{contrib_html}</ul>
+  </div>
+</section>
+
+<section class="block" id="team">
+  <div class="wrap">
+    <div class="section-head center">
+      <p class="eyebrow">Founders</p>
+      <h2>Built by people who needed it.</h2>
+    </div>
+    <ul class="people founders">{founders_html}</ul>
+  </div>
+</section>
+
+<section class="block" id="editors">
+  <div class="wrap">
+    <div class="section-head center">
+      <p class="eyebrow">Editorial Review Board</p>
+      <h2>Reviewed by IR faculty.</h2>
+    </div>
+    <ul class="people editors">{editors_html}</ul>
   </div>
 </section>
 
