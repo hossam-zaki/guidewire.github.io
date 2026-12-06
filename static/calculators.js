@@ -103,7 +103,7 @@
           + 1.85 * (3.5 - alb) - 1.83 * (3.5 - alb) * lc + 6;
         m = clamp(Math.round(m), 6, 40);
         var surv = 100 * Math.pow(0.946, Math.exp(0.17698 * m - 3.56));
-        return { score: m, details: "MELD 3.0 Score",
+        return { score: m, details: "MELD 3.0 Score (Kim et al. 2021)",
                  text: "Estimated 90-day survival: " + surv.toFixed(1) + "%" };
       }
     },
@@ -146,7 +146,8 @@
       run: function () {
         var miss = need(["serum_albumin", "ascites_albumin"]); if (miss) return miss;
         // Round to the displayed 0.1 before comparing: 2.9 - 1.8 is 1.0999... in floating point.
-        var s = Math.round((num("serum_albumin") - num("ascites_albumin")) * 10) / 10;
+        var d = (num("serum_albumin") - num("ascites_albumin")) * 10;
+        var s = (d < 0 ? -Math.round(-d) : Math.round(d)) / 10;   // half away from zero, as Dart rounds
         return { details: "SAAG: " + s.toFixed(1) + " g/dL",
                  text: s >= 1.1
                    ? "High gradient (≥1.1): Portal hypertension likely\nCauses: Cirrhosis, CHF, Budd-Chiari, portal vein thrombosis"
@@ -167,7 +168,7 @@
         if (ulcers > 0) s += paren("active_ulcer_duration") + paren("active_ulcer_size");
         var t = s <= 3 ? "Mild venous disease" : s <= 7 ? "Moderate venous disease"
           : s <= 15 ? "Severe venous disease" : "Very severe venous disease";
-        return { score: s, details: "VCSS Score (0–30)", text: t };
+        return { score: s, details: "VCSS Score", text: t };
       }
     },
     "Villalta Score": {
@@ -203,14 +204,14 @@
         if (s > 6) { lvl = "High Probability"; t = "PE likely (score >6). Prevalence ~67%. Recommend CT-PA."; }
         else if (s >= 2) { lvl = "Moderate Probability"; t = "PE possible (score 2-6). Prevalence ~21%. Consider D-dimer or CT-PA."; }
         else { lvl = "Low Probability"; t = "PE unlikely (score <2). Prevalence ~2%. D-dimer to rule out."; }
-        return { score: s, details: lvl, text: t };
+        return { score: s, details: lvl + " (Score: " + s + ")", text: t };
       }
     },
     "BOVA Score": {
       src: "Bova et al., Eur Respir J 2014: 30-day PE-related complications and PE-related mortality by stage.",
       run: function () {
         var s = 0, answered = 0, sbp = num("systolic_bp"), hr = num("pulse");
-        if (sbp !== null && sbp < 90) return { details: "Not applicable", text: "BOVA is for normotensive patients with confirmed PE (systolic BP ≥90). A systolic BP <90 is high-risk (massive) PE." };
+        if (sbp !== null && sbp < 90) return { details: "Not applicable", text: "BOVA is for normotensive patients with confirmed PE (systolic BP >=90). A systolic BP <90 is high-risk (massive) PE." };
         if (sbp !== null) { answered++; if (sbp >= 90 && sbp <= 100) s += 2; }
         [["elevated_troponin", 2], ["rv_dysfunction", 2]].forEach(function (p) {
           var v = bool(p[0]); if (v !== null) { answered++; if (v) s += p[1]; }
@@ -220,7 +221,7 @@
         var lvl, t;
         if (s > 4) { lvl = "High Risk (Stage III)"; t = "30-day PE-related complications ~29%; PE-related mortality ~16%. Consider ICU-level monitoring."; }
         else if (s >= 3) { lvl = "Intermediate Risk (Stage II)"; t = "30-day PE-related complications ~11%; PE-related mortality ~5%. Monitor closely."; }
-        else { lvl = "Low Risk (Stage I)"; t = "30-day PE-related complications ~4%; PE-related mortality ~2%."; }
+        else { lvl = "Low Risk (Stage I)"; t = "30-day PE-related complications ~4%; PE-related mortality ~2% (Bova et al. 2014)."; }
         return { score: s, details: lvl, text: t };
       }
     },
@@ -273,9 +274,11 @@
         var u = lead("wifi_ulcer"), g = lead("wifi_gangrene"), w = Math.max(u, g), i = lead(methodKey), fi = lead("wifi_foot_infection");
         var stage = WIFI_STAGE[w][i][fi];
         var risk = { 1: "very low", 2: "low", 3: "moderate", 4: "high" };
-        var where = "Wound " + w + " (ulcer " + u + ", gangrene " + g + "), Ischemia " + i + " by " + dd("wifi_ischemia_method") + ", foot Infection " + fi + ".";
-        if (stage === null) return { details: "W" + w + " · I" + i + " · fI" + fi, text: where + "\nClinical stage not confirmed for this combination; check the SVS WIfI table." };
-        return { score: stage, details: "Clinical stage " + stage + " · W" + w + " I" + i + " fI" + fi,
+        var wound = u === g ? "U" + u + "/G" + g : u > g ? "U" + u + ">G" + g : "G" + g + ">U" + u;
+        var method = { "ABI": "ABI", "Ankle Systolic Pressure": "Ankle Pressure", "Toe Pressure": "Toe Pressure" }[dd("wifi_ischemia_method")];
+        var where = "Wound " + w + " (" + wound + "), Ischemia " + i + " by " + method + ", foot Infection " + fi + ".";
+        if (stage === null) return { details: "W" + w + " - I" + i + " - fI" + fi, text: where + "\nClinical stage not confirmed for this combination; check the SVS WIfI table." };
+        return { score: stage, details: "Clinical stage " + stage + " | W" + w + " - I" + i + " - fI" + fi,
                  text: where + "\nEstimated 1-year amputation risk: " + risk[stage] + ". Stage 5 (unsalvageable foot) is a clinical judgment, not scored here." };
       }
     },

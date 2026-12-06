@@ -41,11 +41,12 @@ OUT = HERE / "public"
 SUPPLY_DIR = ROOT / "supply_room"     # optional local fallback for the Supply Room (no --firestore)
 SUPPLY_ICONS = ROOT / "assets" / "supply"
 SUPPLY_COLLECTION = "supply_room"      # lib/services/supply_service.dart
-# Category order and icon files, as in lib/constants/supply_room_icons.dart
+# Category icon files as in lib/constants/supply_room_icons.dart; order as in
+# SupplyCategory._getCategorySortOrder (lib/models/supply_item.dart).
 SUPPLY_CATEGORIES = [
-    ("Wires", "Wires"), ("Catheters", "Catheters"), ("Sheaths", "Sheaths"), ("Needles", "Needles"),
-    ("Balloons", "Balloons"), ("Stents", "Stents"), ("Embolics", "Embolics"),
-    ("Thrombectomy / Retrieval", "Thrombectomy_Retrieval"), ("Lines / Drains", "Lines_Drains"),
+    ("Wires", "Wires"), ("Catheters", "Catheters"), ("Balloons", "Balloons"), ("Sheaths", "Sheaths"),
+    ("Needles", "Needles"), ("Lines / Drains", "Lines_Drains"), ("Embolics", "Embolics"),
+    ("Thrombectomy / Retrieval", "Thrombectomy_Retrieval"), ("Stents", "Stents"),
     ("Closure / Access Adjuncts", "Closure_Devices"), ("Imaging", "Imaging"),
 ]
 
@@ -113,10 +114,15 @@ def authors_of(a: dict) -> list[str]:
     return [a[k] for k in sorted(a, key=lambda k: int(re.sub(r"\D", "", k) or 0)) if a[k]]
 
 
+def has_icon(icon: str) -> bool:
+    # Exact, case-sensitive match like the app's ProcedureIcons map (macOS paths ignore case).
+    return bool(icon) and f"{icon}.svg" in {p.name for p in ICONS_DIR.glob("*.svg")}
+
+
 def icon_tile(icon: str, color: str, large: bool = False) -> str:
     cls = "cat-icon lg" if large else "cat-icon"
     # Same fallback as the app: a medical-bag icon when a procedure has no SVG.
-    url = f"/assets/icons/{icon}.svg" if icon and (ICONS_DIR / f"{icon}.svg").exists() else "/assets/medkit.svg"
+    url = f"/assets/icons/{icon}.svg" if has_icon(icon) else "/assets/medkit.svg"
     style = f"--c:{color};--icon:url('{e(url)}')"
     return f'<span class="{cls}" style="{style}" aria-hidden="true"><span></span></span>'
 
@@ -987,7 +993,7 @@ def main() -> None:
         shutil.copy2(APP_ICON, OUT / "assets" / "app-icon.png")
     for a in articles:
         icon = ICONS_DIR / f"{a['iconName']}.svg"
-        if icon.exists():
+        if has_icon(a['iconName']):
             shutil.copy2(icon, OUT / "assets" / "icons" / icon.name)
 
     write(OUT / "index.html", build_index(articles))

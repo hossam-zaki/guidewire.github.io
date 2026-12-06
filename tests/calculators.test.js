@@ -47,7 +47,7 @@ eq("VCSS blank items not scored", !!run("VCSS", {pain: "Mild (1)"}).need, true);
 
 // Wells PE: DVT signs (3) + HR 110 (1.5) + hemoptysis (1) + no others = 5.5 moderate
 let w = run("Wells' Criteria PE", {dvt_signs_symptoms: true, pe_likely_diagnosis: false, pulse: "110", hemoptysis: true});
-eq("Wells score", w.score, 5.5); eq("Wells tier", w.details, "Moderate Probability");
+eq("Wells score", w.score, 5.5); eq("Wells tier", w.details, "Moderate Probability (Score: 5.5)");
 
 // PESI: 72yo male, cancer, HR 115, SBP 95 -> 72+10+30+20+30 = 162 Class V
 let pe = run("PESI", {age: "72", male: true, cancer_pe: true, pulse: "115", systolic_bp: "95"});
