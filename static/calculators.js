@@ -11,8 +11,10 @@
    - BOVA: the published stage risks (Bova et al., Eur Respir J 2014).
    - VCSS: three or more ulcers score 3, and ulcer duration has its fourth
      grade (revised VCSS, Vasquez et al. 2010).
-   - WIfI: reports the W, I and fI grades. The clinical stage needs the SVS
-     64-cell matrix (Mills et al. 2014), which is not reproduced here yet.
+   - WIfI: W, I and fI grades plus the SVS clinical stage (Mills et al. 2014),
+     as tabulated in the 2019 Global Vascular Guidelines.
+   - SAAG is compared after rounding to the displayed 0.1 g/dL, and MELD /
+     MELD-Na mortality bands use the displayed (rounded) score.
    - Questionnaires (WOMAC, KOOS, IPSS, VCSS) need every item answered instead
      of counting blanks as zero. */
 (function () {
@@ -68,7 +70,8 @@
         cr = Math.max(1, cr);
         var bili = Math.max(1, num("bilirubin")), inr = Math.max(1, num("inr"));
         var m = clamp(10 * (0.957 * Math.log(cr) + 0.378 * Math.log(bili) + 1.120 * Math.log(inr) + 0.643), 6, 40);
-        return { score: Math.round(m), details: "MELD Score", text: meldBand(m) };
+        m = Math.round(m);   // band on the displayed score, so a shown 10 never reads "~2%"
+        return { score: m, details: "MELD Score", text: meldBand(m) };
       }
     },
     "MELD-Na": {
@@ -82,7 +85,8 @@
         var na = clamp(num("sodium"), 125, 137);
         var m = meldI > 11 ? meldI + 1.32 * (137 - na) - 0.033 * meldI * (137 - na) : meldI;
         m = clamp(m, 6, 40);
-        return { score: Math.round(m), details: "MELD-Na Score", text: meldBand(m) };
+        m = Math.round(m);
+        return { score: m, details: "MELD-Na Score", text: meldBand(m) };
       }
     },
     "MELD-3": {
@@ -141,7 +145,8 @@
       src: "Runyon et al., Ann Intern Med 1992.",
       run: function () {
         var miss = need(["serum_albumin", "ascites_albumin"]); if (miss) return miss;
-        var s = num("serum_albumin") - num("ascites_albumin");
+        // Round to the displayed 0.1 before comparing: 2.9 - 1.8 is 1.0999... in floating point.
+        var s = Math.round((num("serum_albumin") - num("ascites_albumin")) * 10) / 10;
         return { details: "SAAG: " + s.toFixed(1) + " g/dL",
                  text: s >= 1.1
                    ? "High gradient (≥1.1): Portal hypertension likely\nCauses: Cirrhosis, CHF, Budd-Chiari, portal vein thrombosis"

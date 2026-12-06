@@ -59,6 +59,10 @@
   var MU_IODINE = 0.46;      /* undiluted contrast column, selective injection */
   var MU_BONE   = 0.0024;    /* what survives an imperfect mask */
   var MU_SOFT   = 0.0005;
+  /* Ceiling on contrast optical depth: the darkest vessel displays mid-grey
+     (about 0.36 on a 0.73 background) instead of black, so overlapping
+     branches stay distinguishable. Raise toward 3 for near-black vessels. */
+  var VESSEL_TAU_MAX = 0.75;
 
   /* ---------- small vector helpers ---------- */
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -234,6 +238,7 @@
     'uniform float uWhite;',
     'uniform float uBlack;',
     'uniform float uGamma;',
+    'uniform float uTauMax;',
     'uniform float uSeed;',
     'uniform vec2  uTexel;',
     'uniform float uColourOn;',
@@ -287,7 +292,11 @@
     // acquisition, bone and soft tissue at full strength. 2 is a roadmap:
     // the opacified tree, white, over live fluoroscopy.
     '  float tauB = uMode < 0.5 ? back * 0.05 + (back - mask) * 0.55 : 0.28 + back * 2.6;',
-    '  float t = (uMode > 1.5 ? 0.0 : tauI) + tauB;',
+    // Vessels read as grey rather than black: contrast optical depth
+    // saturates at uTauMax, so the darkest column is mid-grey and an
+    // overlap of two vessels still reads a little darker than either.
+    '  float tauGrey = uTauMax * (1.0 - exp(-tauI / uTauMax));',
+    '  float t = (uMode > 1.5 ? 0.0 : tauGrey) + tauB;',
     '  float T = exp(-max(t, 0.0));',
     '  T = (T + uVeil) / (1.0 + uVeil);',
     '  float v = clamp((T - uBlack) / max(uWhite - uBlack, 1e-4), 0.0, 1.0);',
@@ -383,6 +392,7 @@
         uVeil: { value: 0.025 }, uNoise: { value: 0.022 },
         uSoftI: { value: 1.35 }, uSoftB: { value: 5.0 },
         uWhite: { value: 1.30 }, uBlack: { value: 0.0 }, uGamma: { value: 1.0 },
+        uTauMax: { value: VESSEL_TAU_MAX },
         uMode: { value: 0 },
         uSeed: { value: 0 }, uTexel: { value: new T.Vector2(1 / 800, 1 / 800) },
         uColourOn: { value: 0 },

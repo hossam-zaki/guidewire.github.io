@@ -127,5 +127,19 @@ for (const [k, st] of Object.entries(WIFI_MDCALC)) {
 }
 eq("WIfI stages matching MDCalc (63 + 1 unconfirmed)", wifiOk, 64);
 
+// Regressions from the Dec 2026 MDCalc comparison.
+// SAAG 2.9 - 1.8 is 1.0999... in floating point; it shows as 1.1 and must read high.
+let sg = run("SAAG", {serum_albumin: "2.9", ascites_albumin: "1.8"});
+eq("SAAG 2.9-1.8 shows 1.1", sg.details, "SAAG: 1.1 g/dL"); eq("SAAG 2.9-1.8 is high gradient", /^High gradient/.test(sg.text), true);
+eq("SAAG 3.2-2.3 is low gradient", /^Low gradient/.test(run("SAAG", {serum_albumin: "3.2", ascites_albumin: "2.3"}).text), true);
+// MELD 9.74 displays 10 and must use the 10-19 band (MDCalc: 10 points, 6.0%).
+let ml = run("MELD", {creatinine: "0.9", bilirubin: "1.4", inr: "1.2"});
+eq("MELD 9.74 shows 10", ml.score, 10); eq("MELD 10 uses the 10-19 band", /~6%/.test(ml.text), true);
+// MDCalc cases: Cr 1.5 bili 2.5 INR 1.6 -> MELD 19; + Na 130 -> MELD-Na 24.
+eq("MELD MDCalc case", run("MELD", {creatinine: "1.5", bilirubin: "2.5", inr: "1.6"}).score, 19);
+eq("MELD-Na MDCalc case", run("MELD-Na", {creatinine: "1.5", bilirubin: "2.5", inr: "1.6", sodium: "130"}).score, 24);
+// Wells half points stay as 4.5.
+eq("Wells 4.5", run("Wells' Criteria PE", {dvt_signs_symptoms: true, pe_likely_diagnosis: false, pulse: "105", immobilization_surgery_pe: false, previous_pe_dvt: false, hemoptysis: false, cancer_pe: false}).score, 4.5);
+
 console.log(fails ? "\n" + fails + " FAILED" : "\nall passed (" + C.names.length + " calculators loaded)");
 process.exit(fails ? 1 : 0);

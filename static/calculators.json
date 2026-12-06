@@ -1340,7 +1340,7 @@
    },
    {
     "key": "ipss_q4_hesitancy",
-    "label": "Hesitancy",
+    "label": "Intermittency",
     "type": "dropdown",
     "options": [
      "Not at all (0)",

@@ -592,8 +592,40 @@
     ctx.fillText('SIMULATED DSA   FOV ' + Math.round(run.fov) + ' mm', w - 10, h - 9);
     ctx.textAlign = 'left';
     ctx.restore();
+    drawOrient(ctx, state, w, h);
 
     return { hits: hits, cam: cam };
+  }
+
+
+  /* Orientation markers on the image edges, from the gantry angle. Screen
+     right is cos(LAO)*patient-left + sin(LAO)*posterior (LAO 90: posterior
+     on the right; RAO 90: anterior on the right), so the markers swap sides
+     exactly when the C-arm crosses AP, along with the anatomy. */
+  function orientLabels(lao) {
+    var t = lao * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+    function side(sign) {
+      var parts = [];
+      if (Math.abs(c) > 0.38) parts.push((c * sign > 0) ? 'L' : 'R');
+      if (Math.abs(s) > 0.38) parts.push((s * sign > 0) ? 'POST' : 'ANT');
+      return parts.join(' \u00b7 ');
+    }
+    return { right: side(1), left: side(-1) };
+  }
+
+  function drawOrient(ctx, state, w, h) {
+    var o = orientLabels(state.lao);
+    ctx.save();
+    ctx.font = '600 11px -apple-system, "SF Pro Text", system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.textAlign = 'left';
+    ctx.strokeText(o.left, 10, h / 2); ctx.fillText(o.left, 10, h / 2);
+    ctx.textAlign = 'right';
+    ctx.strokeText(o.right, w - 10, h / 2); ctx.fillText(o.right, w - 10, h / 2);
+    ctx.restore();
   }
 
   function angleText(lao, cra) {
@@ -1076,6 +1108,7 @@
                  Math.round(run.fov) + ' mm', w - 10, h - 9);
     ctx.textAlign = 'left';
     ctx.restore();
+    drawOrient(ctx, state, w, h);
 
     drawFilter(ctx, state, glr, w, h);
 
@@ -1084,6 +1117,6 @@
 
   global.UAERender = {
     draw: draw, drawRoom: drawRoom, drawOverlay: drawOverlay,
-    makeCamera: makeCamera, foreshorten: foreshorten, angleText: angleText
+    makeCamera: makeCamera, foreshorten: foreshorten, angleText: angleText, orientLabels: orientLabels
   };
 })(window);
