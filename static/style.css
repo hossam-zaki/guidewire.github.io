@@ -378,3 +378,9 @@ select.calc-input { appearance: none; -webkit-appearance: none; padding-right: 3
 .video-item .video { margin-bottom: 10px; }
 .video-item figcaption { font-size: 14px; color: var(--text-2); }
 .video-item figcaption strong { color: var(--text); font-weight: 600; }
+
+/* ---------- citations ---------- */
+a.cite { color: var(--teal); text-decoration: none; font-weight: 600; white-space: nowrap; }
+a.cite:hover { text-decoration: underline; }
+.refs li { scroll-margin-top: 170px; border-radius: 8px; transition: background 0.6s; }
+.refs li:target { background: color-mix(in srgb, var(--teal) 22%, transparent); outline: 6px solid color-mix(in srgb, var(--teal) 22%, transparent); }

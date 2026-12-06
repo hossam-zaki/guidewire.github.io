@@ -159,6 +159,50 @@ def render_list(items: list, cls: str = "", ordered: bool = False) -> str:
     return f"<{tag}{c}>" + "".join(render_item(str(i)) for i in items) + f"</{tag}>"
 
 
+BAD_CITATIONS: list[str] = []  # citations pointing past the reference list, reported after the build
+
+
+def link_citations(html_text: str, refs: list, where: str) -> str:
+    """Turn [n] and "Reference n" in rendered text into links to #ref-n.
+
+    Only text between tags is touched. The link's title previews the reference.
+    Numbers outside the reference list are left as plain text and reported.
+    """
+    def title(n: int) -> str:
+        return e(plain(str(refs[n - 1].get("pub", "")), 160))
+
+    ref_word = re.compile(r"\b(Reference|Ref\.)\s+(\d{1,3})\b")
+
+    def text_part(t: str) -> str:
+        t = re.sub(r"\[(\d{1,3})\]", lambda m: one_br(m), t)
+        return ref_word.sub(lambda m: one_word(m), t)
+
+    def one_br(m: re.Match) -> str:
+        n = int(m.group(1))
+        if 1 <= n <= len(refs):
+            return f'<a class="cite" href="#ref-{n}" title="{title(n)}">[{n}]</a>'
+        BAD_CITATIONS.append(f"{where}: [{n}] (only {len(refs)} references)")
+        return m.group(0)
+
+    def one_word(m: re.Match) -> str:
+        n = int(m.group(2))
+        if 1 <= n <= len(refs):
+            return f'<a class="cite" href="#ref-{n}" title="{title(n)}">{m.group(1)} {n}</a>'
+        BAD_CITATIONS.append(f"{where}: {m.group(0)} (only {len(refs)} references)")
+        return m.group(0)
+
+    # split into tags and text; only rewrite text outside tags (and outside existing links)
+    out, in_link = [], False
+    for part in re.split(r"(<[^>]+>)", html_text):
+        if part.startswith("<"):
+            if re.match(r"<a[\s>]", part): in_link = True
+            elif part.startswith("</a"): in_link = False
+            out.append(part)
+        else:
+            out.append(part if in_link else text_part(part))
+    return "".join(out)
+
+
 def render_paragraphs(text: str) -> str:
     return "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n|\n", text or "") if p.strip())
 
@@ -535,13 +579,13 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
             videos += f'<p><a href="{e(v["url"])}" rel="noopener" target="_blank">{e(v.get("title") or v["url"])}</a></p>'
 
     refs = ""
-    for r in a.get("references", []):
+    for ri, r in enumerate(a.get("references", []), 1):
         pub = e(r.get("pub", ""))
         doi = (r.get("doi") or "").strip()
         if doi:
-            refs += f'<li>{pub} <a href="https://doi.org/{e(doi)}" rel="noopener" target="_blank">doi.org/{e(doi)}</a></li>'
+            refs += f'<li id="ref-{ri}">{pub} <a href="https://doi.org/{e(doi)}" rel="noopener" target="_blank">doi.org/{e(doi)}</a></li>'
         else:
-            refs += f"<li>{pub}</li>"
+            refs += f'<li id="ref-{ri}">{pub}</li>'
 
     level_btns = "".join(
         f'<button type="button" role="tab" data-level-btn="{k}" aria-selected="{"true" if k == "student" else "false"}">{label}</button>'
@@ -557,6 +601,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
 {f'<section id="figures"><h2>Figures</h2>{figures}</section>' if figures else ''}
 {f'<section id="videos"><h2>Videos</h2>{videos}</section>' if videos else ''}
 <section id="references"><h2>References</h2><ol class="refs">{refs}</ol></section>
+<!--/BODY-->
 <div class="article-cta">
   <h3>Take this guide into the hospital.</h3>
   <p class="muted" style="margin:6px 0 0">guidewIRe puts every procedure, the Supply Room, calculators, and your case log on your phone.</p>
@@ -564,6 +609,9 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
 </div>
 <p class="disclaimer">For educational purposes only. Not a substitute for clinical judgment or institutional protocols.</p>
 """
+    # Link [n] and "Reference n" in the body (not inside the reference list itself) to #ref-n.
+    body, rest = sections.split('<section id="references">', 1)
+    sections = link_citations(body, a.get("references", []), a["slug"]) + '<section id="references">' + rest
 
     return (
         head(f"{a['name']} · {SITE_NAME}", plain(a["hy"].get("description", ""), 160), f"/articles/{a['slug']}/")
@@ -897,6 +945,10 @@ def main() -> None:
     print(f"Built {len(articles)} articles -> {OUT.relative_to(ROOT)}" + (f" (base path {BASE})" if BASE else ""))
     if skipped:
         print(f"Skipped {len(skipped)} without content or unpublished: {', '.join(skipped)}")
+    if BAD_CITATIONS:
+        print(f"{len(BAD_CITATIONS)} citation(s) point past the reference list:")
+        for b in dict.fromkeys(BAD_CITATIONS):
+            print("   ", b)
 
 
 if __name__ == "__main__":
