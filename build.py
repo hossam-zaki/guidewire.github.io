@@ -340,7 +340,7 @@ EDITORS = [
     ("justin_mcwilliams", "Dr. Justin McWilliams", "FSIR", "UCLA"),
     ("marwan_moussa", "Dr. Marwan Moussa", "", "BIDMC"),
     ("matthew_ramsey", "Dr. Matthew Ramsey", "", "Mayo Clinic Jacksonville"),
-    ("michael_tanious", "Dr. Michael Tanious", "", "UIHealth"),
+    ("michael_tanious", "Michael Tanious MD", "", "UIHealth"),
 ]
 
 
