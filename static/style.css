@@ -97,7 +97,6 @@ h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.
 .signup-status { min-height: 22px; margin: 10px 2px 0; font-size: 14px; color: var(--text-2); }
 .signup-status[data-kind="ok"] { color: var(--teal); }
 .signup-status[data-kind="error"] { color: #d98a80; }
-.signup-note { font-size: 13px; color: var(--text-2); margin: 2px 2px 0; }
 .signup.is-done .signup-row { opacity: 0.5; }
 @media (max-width: 480px) { .signup-row { flex-direction: column; } }
 
@@ -395,3 +394,8 @@ a.cite:hover { text-decoration: underline; }
 .person .role { color: var(--teal-bright); font-weight: 600; }
 .people.founders, .people.editors { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 560px) { .people.founders, .people.editors { grid-template-columns: repeat(2, 1fr); } }
+
+/* Landing demo: soft fade when the example tabs rotate */
+[data-level-rotate] .trio:not([hidden]) { animation: gw-fade .45s ease; }
+@keyframes gw-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { [data-level-rotate] .trio:not([hidden]) { animation: none; } }

@@ -312,7 +312,6 @@ def signup_form(source: str, button: str = "Get updates", form_id: str = "signup
     <button class="btn" type="submit">{e(button)}</button>
   </div>
   <p class="signup-status" role="status" aria-live="polite"></p>
-  <p class="signup-note">New procedures, features, and release news. No spam, unsubscribe anytime.</p>
 </form>"""
 
 
@@ -348,7 +347,8 @@ EDITORS = [
 def build_index(articles: list[dict]) -> str:
     def shot(name: str, alt: str, cls: str = "") -> str:
         """An iPhone frame around a real simulator screenshot (static/screens/)."""
-        return (f'<div class="device {cls}"><img src="/assets/screens/{name}.jpg" alt="{e(alt)}" '
+        src = asset(f"screens/{name}.jpg")
+        return (f'<div class="device {cls}"><img src="{src}" alt="{e(alt)}" '
                 f'width="786" height="1704" loading="lazy" decoding="async"></div>')
 
     cards = "".join(article_card(a) for a in articles[:6])
@@ -395,7 +395,7 @@ def build_index(articles: list[dict]) -> str:
       <div class="section-head" style="margin:0">
         <p class="eyebrow">Free to read online</p>
         <h2>Start with the article library.</h2>
-        <p>{n} procedure guides across {cats} specialties, each at High Yield, Student and Clinician depth, with figures, videos and references.</p>
+        <p>{n} procedure guides across {cats} organ systems, each at High Yield, Student and Clinician depth, with figures, videos and references.</p>
       </div>
       <a class="btn btn-ghost" href="/articles/">Browse all articles →</a>
     </div>
@@ -410,20 +410,20 @@ def build_index(articles: list[dict]) -> str:
       <h2>Read it the way you need it today.</h2>
       <p>Every guide is written three times. High Yield gets you through a pimp question, Student explains the why, and Clinician covers the decision points. One tap switches levels.</p>
     </div>
-    <div data-level-root>
-      <div class="segmented center-x" role="tablist" aria-label="Compare section">
-        <button type="button" role="tab" data-level-btn="overview" aria-selected="true">Overview</button>
-        <button type="button" role="tab" data-level-btn="technique" aria-selected="false">Technique</button>
+    <div data-level-root data-level-rotate="10000">
+      <div class="segmented center-x" role="tablist" aria-label="Example section">
+        <button type="button" role="tab" data-level-btn="technique" aria-selected="true">Technique</button>
+        <button type="button" role="tab" data-level-btn="post" aria-selected="false">Post-procedure care</button>
       </div>
-      <div class="trio" data-level="overview">
-        <figure>{shot("level-hy", "Genicular Artery Embolization overview at the High Yield level")}<figcaption><strong>High Yield</strong>The essentials, fast</figcaption></figure>
-        <figure>{shot("level-student", "Genicular Artery Embolization overview at the Student level")}<figcaption><strong>Student</strong>Why each step matters</figcaption></figure>
-        <figure>{shot("level-clinician", "Genicular Artery Embolization overview at the Clinician level")}<figcaption><strong>Clinician</strong>Decision points and nuance</figcaption></figure>
-      </div>
-      <div class="trio" data-level="technique" hidden>
+      <div class="trio" data-level="technique">
         <figure>{shot("tech-hy", "Genicular Artery Embolization technique at the High Yield level: 9 steps with an angiogram figure")}<figcaption><strong>High Yield · 9 steps</strong>Access, angiogram, embolize, close</figcaption></figure>
         <figure>{shot("tech-student", "Genicular Artery Embolization technique at the Student level: 19 steps")}<figcaption><strong>Student · 19 steps</strong>Sedation, sheath size, backup access</figcaption></figure>
         <figure>{shot("tech-clinician", "Genicular Artery Embolization technique at the Clinician level: 22 steps with access-strategy decision points")}<figcaption><strong>Clinician · 22 steps</strong>Access strategy and when to deviate</figcaption></figure>
+      </div>
+      <div class="trio" data-level="post" hidden>
+        <figure>{shot("post-hy", "Genicular Artery Embolization post-procedural care at the High Yield level")}<figcaption><strong>High Yield</strong>Hemostasis, discharge, follow-up</figcaption></figure>
+        <figure>{shot("post-student", "Genicular Artery Embolization post-procedural care at the Student level")}<figcaption><strong>Student</strong>Recovery and activity limits</figcaption></figure>
+        <figure>{shot("post-clinician", "Genicular Artery Embolization post-procedural care at the Clinician level, with KOOS and WOMAC follow-up")}<figcaption><strong>Clinician</strong>What to watch for, outcome scores</figcaption></figure>
       </div>
     </div>
   </div>
@@ -512,9 +512,7 @@ def build_index(articles: list[dict]) -> str:
 <section class="block">
   <div class="wrap">
     <div class="closing">
-      <p class="eyebrow">Stay in the loop</p>
-      <h2>Get guidewIRe updates.</h2>
-      <p class="lede">We'll email you when new procedure guides and features ship.</p>
+      <h2>Get updates.</h2>
       {signup_form("footer", form_id="signup-footer")}
     </div>
   </div>
