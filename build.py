@@ -146,11 +146,17 @@ def icon_file(a: dict) -> str | None:
     return by_key.get(_icon_key(icon)) if icon else None
 
 
+def _versioned(url: str, path: Path) -> str:
+    """Add the file's content hash, so browsers drop a cached old icon when the file changes."""
+    return f"{url}?v={hashlib.sha1(path.read_bytes()).hexdigest()[:8]}"
+
+
 def icon_tile(a: dict, color: str, large: bool = False) -> str:
     cls = "cat-icon lg" if large else "cat-icon"
     # Same fallback as the app: a medical-bag icon when a procedure has no SVG.
     fname = icon_file(a)
-    url = f"/assets/icons/{fname}" if fname else "/assets/medkit.svg"
+    url = (_versioned(f"/assets/icons/{fname}", ICONS_DIR / fname) if fname
+           else _versioned("/assets/medkit.svg", STATIC / "medkit.svg"))
     style = f"--c:{color};--icon:url('{e(url)}')"
     return f'<span class="{cls}" style="{style}" aria-hidden="true"><span></span></span>'
 
@@ -770,7 +776,9 @@ def supply_slug(cat: str) -> str:
 
 def supply_icon(cat: str, large: bool = False) -> str:
     fname = dict(SUPPLY_CATEGORIES).get(cat)
-    url = f"/assets/supply/{fname}.svg" if fname and (SUPPLY_ICONS / f"{fname}.svg").exists() else "/assets/medkit.svg"
+    svg = SUPPLY_ICONS / f"{fname}.svg" if fname else None
+    url = (_versioned(f"/assets/supply/{fname}.svg", svg) if svg and svg.exists()
+           else _versioned("/assets/medkit.svg", STATIC / "medkit.svg"))
     cls = "cat-icon lg" if large else "cat-icon"
     return f'<span class="{cls}" style="--c:var(--teal);--icon:url(\'{e(url)}\')" aria-hidden="true"><span></span></span>'
 
