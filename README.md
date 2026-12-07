@@ -52,7 +52,9 @@ shared as "Anyone with the link".
   form and results. Check them with `node tests/calculators.test.js`.
 - Supply Room pages at `/supply-room/` are built from the Firestore
   `supply_room` collection (98 items), with category icons in `assets/supply/`.
-  Manufacturer product photos are not republished.
+  Device photos (`assets/supply-photos/`, copied from the app by
+  `sync_from_app.py`) show on the cards and item pages; each item page credits
+  the image's owner and links to the page it came from (`sources.json`).
 - `stepwise/`: IR Stepwise, the interactive walkthroughs published at
   `/stepwise/`. This repo is its only home (see `stepwise/README.md`). Articles with a matching walkthrough
   link to it via `STEPWISE_PROCS` in `build.py`.

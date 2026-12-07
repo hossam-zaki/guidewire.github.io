@@ -8,6 +8,8 @@ The app (IR-Essentials, Flutter) is the source of truth. This script:
   * copies every procedure icon in the app's assets/icons/ into assets/icons/,
     removing icons the app no longer has;
   * copies assets/icons/supply_room/ into assets/supply/;
+  * copies the Supply Room device photos and their sources.json
+    (assets/images/supply_room/ in the app) into assets/supply-photos/;
   * reads lib/constants/procedure_icons.dart and writes assets/icons/icons.json:
     the icon-name -> file map, the alias spellings, and the procedure-name
     overrides, so build.py picks the same icon for each guide as the app does;
@@ -42,6 +44,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent
 ICONS = SITE / "assets" / "icons"
 SUPPLY = SITE / "assets" / "supply"
+SUPPLY_PHOTOS = SITE / "assets" / "supply-photos"
 MANIFEST = ICONS / "icons.json"
 CALCULATORS = SITE / "static" / "calculators.json"
 ENGINE_JS = SITE / "static" / "calculator_engine.js"
@@ -379,6 +382,13 @@ def main() -> None:
             shutil.rmtree(SUPPLY)
         shutil.copytree(supply_src, SUPPLY)
         print(f"copied   {len(list(SUPPLY.glob('*.svg')))} Supply Room icons")
+
+    photos_src = app / "assets" / "images" / "supply_room"
+    if (photos_src / "sources.json").is_file():
+        if SUPPLY_PHOTOS.exists():
+            shutil.rmtree(SUPPLY_PHOTOS)
+        shutil.copytree(photos_src, SUPPLY_PHOTOS)
+        print(f"copied   {len(list(SUPPLY_PHOTOS.glob('*.jpg')))} Supply Room photos")
 
 
 if __name__ == "__main__":

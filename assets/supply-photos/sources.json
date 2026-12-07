@@ -1,0 +1,518 @@
+{
+ "abscess_drain": {
+  "image": "abscess_drain.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/ir_tqasj_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "advance": {
+  "image": "advance.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/peripheral-intervention/advance-18lp-is-now-available-in-additional-sizes/",
+  "sourceSite": "cookmedical.com"
+ },
+ "amplatz_extra_stiff": {
+  "image": "amplatz_extra_stiff.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/6bdfd1b8-480e-496c-89da-a4a760439bb7/",
+  "sourceSite": "cookmedical.com"
+ },
+ "amplatz_super_stiff": {
+  "image": "amplatz_super_stiff.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-US/products/guidewires/amplatz-super-stiff-guidewire.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "angiojet": {
+  "image": "angiojet.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/thrombectomy-systems/angiojet-peripheral-thrombectomy-system/fp90000109.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "angiosculpt": {
+  "image": "angiosculpt.jpg",
+  "credit": "Philips",
+  "sourceUrl": "https://www.usa.philips.com/healthcare/product/HCIGTDASEVOBC/angiosculpt-evo-scoring-balloon-catheter",
+  "sourceSite": "usa.philips.com"
+ },
+ "angioseal": {
+  "image": "angioseal.jpg",
+  "credit": "Terumo",
+  "sourceUrl": "https://tis.terumo.com/products/angio-seal-vip",
+  "sourceSite": "tis.terumo.com"
+ },
+ "astato": {
+  "image": "astato.jpg",
+  "credit": "Asahi Intecc",
+  "sourceUrl": "https://medical.asahi-intecc.com/en/products-peripheral/astato-30.html",
+  "sourceSite": "medical.asahi-intecc.com"
+ },
+ "balloon_expandable": {
+  "image": "balloon_expandable.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/stents/vascular-stents/express-sd-renal-and-biliary-premounted-stent-system/fp00000367.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "bare_metal_stent": {
+  "image": "bare_metal_stent.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-EU/products/stents-vascular/wallstent-endoprosthesis.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "bentson": {
+  "image": "bentson.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/di_tsfb_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "biliary_drain": {
+  "image": "biliary_drain.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.eu/products/2e30a068-c11e-4afc-86c5-a490293173e1/",
+  "sourceSite": "cookmedical.eu"
+ },
+ "bmw": {
+  "image": "bmw.jpg",
+  "credit": "Abbott",
+  "sourceUrl": "https://medilinkltd.com/wp-content/uploads/2023/06/HT-BMW-Universal-I-II-Brochure.pdf",
+  "sourceSite": "medilinkltd.com"
+ },
+ "catalyst": {
+  "image": "catalyst.jpg",
+  "credit": "Cardiva Medical",
+  "sourceUrl": "https://www.whichmedicaldevice.com/devices/cardiva-medical-cardiva-catalyst-ii",
+  "sourceSite": "whichmedicaldevice.com"
+ },
+ "charger": {
+  "image": "charger.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-US/products/catheters--balloon/Charger_035_Balloon_Dilatation_Catheter.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "chiba": {
+  "image": "chiba.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/ir_dchn_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "clottriever": {
+  "image": "clottriever.jpg",
+  "credit": "Inari Medical",
+  "sourceUrl": "https://www.inarimedical.com/clottriever-system",
+  "sourceSite": "inarimedical.com"
+ },
+ "cobra": {
+  "image": "cobra.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/uro_023806_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "conquest": {
+  "image": "conquest.jpg",
+  "credit": "BD",
+  "sourceUrl": "https://www.bd.com/en-us/products-and-solutions/products/product-families/conquest-40-pta-dilatation-catheters",
+  "sourceSite": "bd.com"
+ },
+ "covered_stent": {
+  "image": "covered_stent.jpg",
+  "credit": "Gore",
+  "sourceUrl": "https://www.goremedical.com/products/vbx",
+  "sourceSite": "goremedical.com"
+ },
+ "cutting_balloon": {
+  "image": "cutting_balloon.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-US/products/catheters--balloon/peripheral-cutting-balloon.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "dcb": {
+  "image": "dcb.jpg",
+  "credit": "Medtronic",
+  "sourceUrl": "https://www.medtronic.com/en-us/healthcare-professionals/products/cardiovascular/peripheral-drug-coated-balloons/inpact-admiral-drug-coated-balloon.html",
+  "sourceSite": "medtronic.com"
+ },
+ "detachable_coils": {
+  "image": "detachable_coils.jpg",
+  "credit": "Penumbra",
+  "sourceUrl": "https://www.penumbrainc.com/products/peripheral-embolization/",
+  "sourceSite": "penumbrainc.com"
+ },
+ "direxion": {
+  "image": "direxion.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-US/products/embolization/Direxion_and_Direxion_HI-FLO_Microcatheters.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "echelon": {
+  "image": "echelon.jpg",
+  "credit": "Medtronic",
+  "sourceUrl": "https://www.medtronic.com/en-us/healthcare-professionals/products/neurological/neurovascular/catheters/micro-catheters/echelon-micro-catheter.html",
+  "sourceSite": "medtronic.com"
+ },
+ "embospheres": {
+  "image": "embospheres.jpg",
+  "credit": "Merit Medical",
+  "sourceUrl": "https://www.merit.com/product/embosphere-microspheres/",
+  "sourceSite": "merit.com"
+ },
+ "fielder": {
+  "image": "fielder.jpg",
+  "credit": "Asahi Intecc",
+  "sourceUrl": "https://asahi-inteccusa-medical.com/product/fielder/",
+  "sourceSite": "asahi-inteccusa-medical.com"
+ },
+ "flow_stasis": {
+  "image": "flow_stasis.jpg",
+  "credit": "Stryker",
+  "sourceUrl": "https://www.stryker.com/us/en/peripheral-vascular/products/flowstasis.html",
+  "sourceSite": "stryker.com"
+ },
+ "flowtriever": {
+  "image": "flowtriever.jpg",
+  "credit": "Inari Medical",
+  "sourceUrl": "https://www.inarimedical.com/flowtriever-system",
+  "sourceSite": "inarimedical.com"
+ },
+ "fogarty": {
+  "image": "fogarty.jpg",
+  "credit": "BD",
+  "sourceUrl": "https://www.bd.com/en-us/products-and-solutions/solutions/fogarty-clot-management",
+  "sourceSite": "bd.com"
+ },
+ "glidewire": {
+  "image": "glidewire.jpg",
+  "credit": "Terumo",
+  "sourceUrl": "https://www.terumois.com/products/product-type/guidewires/glidewire.html",
+  "sourceSite": "terumois.com"
+ },
+ "glidewire_advantage": {
+  "image": "glidewire_advantage.jpg",
+  "credit": "Terumo",
+  "sourceUrl": "https://www.terumois.com/products/product-type/guidewires/glidewire-advantage.html",
+  "sourceSite": "terumois.com"
+ },
+ "headhunter": {
+  "image": "headhunter.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/wp-content/uploads/sites/11/2023/02/PI-D67450-EN-MD-CD2.pdf",
+  "sourceSite": "cookmedical.com"
+ },
+ "indigo": {
+  "image": "indigo.jpg",
+  "credit": "Penumbra",
+  "sourceUrl": "https://www.penumbrainc.com/au/products/peripheral-thrombectomy-indigo-system/",
+  "sourceSite": "penumbrainc.com"
+ },
+ "lantern": {
+  "image": "lantern.jpg",
+  "credit": "Penumbra",
+  "sourceUrl": "https://www.penumbrainc.com/products/lantern-delivery-microcatheter/",
+  "sourceSite": "penumbrainc.com"
+ },
+ "large_bore": {
+  "image": "large_bore.jpg",
+  "credit": "Gore",
+  "sourceUrl": "https://www.goremedical.com/products/dryseal",
+  "sourceSite": "goremedical.com"
+ },
+ "long_sheath": {
+  "image": "long_sheath.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/di_kcfwrt_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "lunderquist": {
+  "image": "lunderquist.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/ndo_tsmg_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "magic_torque": {
+  "image": "magic_torque.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/content/dam/bostonscientific/pi/product-catalog/2020-emea-pi-product-catalog-digital.pdf",
+  "sourceSite": "bostonscientific.com"
+ },
+ "micropuncture_kit": {
+  "image": "micropuncture_kit.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/e4790704-1c72-48bc-95f7-6c5bd6ea3b53/",
+  "sourceSite": "cookmedical.com"
+ },
+ "mikaelsson": {
+  "image": "mikaelsson.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/wp-content/uploads/sites/11/2023/02/PI-D67450-EN-MD-CD2.pdf",
+  "sourceSite": "cookmedical.com"
+ },
+ "mpa": {
+  "image": "mpa.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/wp-content/uploads/sites/11/2023/02/PI-D67450-EN-MD-CD2.pdf",
+  "sourceSite": "cookmedical.com"
+ },
+ "mustang": {
+  "image": "mustang.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-US/products/catheters--balloon/Mustang_Balloon_Dilatation_Catheter.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "mynx": {
+  "image": "mynx.jpg",
+  "credit": "Cordis",
+  "sourceUrl": "https://cordis.com/na/products/close/vascular-closure-devices/mynx-control-vascular-closure-device",
+  "sourceSite": "cordis.com"
+ },
+ "nephrostomy": {
+  "image": "nephrostomy.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/uro_0850_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "nitrex": {
+  "image": "nitrex.jpg",
+  "credit": "Medtronic",
+  "sourceUrl": "https://www.medtronic.com/en-us/healthcare-professionals/products/cardiovascular/cardiovascular-guidewires/nitrex-guidewire.html",
+  "sourceSite": "medtronic.com"
+ },
+ "obsidio": {
+  "image": "obsidio.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/embolization-devices/conformable-embolics/obsidio-conformable-embolic/fp90000107.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "omni_flush": {
+  "image": "omni_flush.jpg",
+  "credit": "AngioDynamics",
+  "sourceUrl": "https://aimecs.de/product/omni-flush/",
+  "sourceSite": "aimecs.de"
+ },
+ "onyx": {
+  "image": "onyx.jpg",
+  "credit": "Medtronic",
+  "sourceUrl": "https://www.medtronic.com/en-us/healthcare-professionals/products/neurological/neurovascular/liquid-embolics/onyx-liquid-embolic-system.html",
+  "sourceSite": "medtronic.com"
+ },
+ "peel_away": {
+  "image": "peel_away.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/ir_plvn_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "perclose": {
+  "image": "perclose.jpg",
+  "credit": "Abbott",
+  "sourceUrl": "https://www.cardiovascular.abbott/us/en/hcp/products/peripheral-intervention/vessel-closure/perclose-proglide-suture-mediated-closure-system/overview.html",
+  "sourceSite": "cardiovascular.abbott"
+ },
+ "picc": {
+  "image": "picc.jpg",
+  "credit": "BD",
+  "sourceUrl": "https://www.bd.com/en-us/products-and-solutions/products/product-families/powerpicc-catheter",
+  "sourceSite": "bd.com"
+ },
+ "pigtail": {
+  "image": "pigtail.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/di_rf2nc_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "pigtail_drain": {
+  "image": "pigtail_drain.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/ir_ultclb_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "pilot": {
+  "image": "pilot.jpg",
+  "credit": "Abbott",
+  "sourceUrl": "https://www.cardiovascular.abbott/us/en/hcp/products/percutaneous-coronary-intervention/coronary-guidewires/specialty.html",
+  "sourceSite": "cardiovascular.abbott"
+ },
+ "powerflex": {
+  "image": "powerflex.jpg",
+  "credit": "Cordis",
+  "sourceUrl": "https://cordis.com/na/products/intervene/endovascular/pta-balloons/powerflex-pro-pta-dilatation-catheter",
+  "sourceSite": "cordis.com"
+ },
+ "progreat": {
+  "image": "progreat.jpg",
+  "credit": "Terumo",
+  "sourceUrl": "https://www.terumois.com/products/product-type/catheters/progreat.html",
+  "sourceSite": "terumois.com"
+ },
+ "pushable_coils": {
+  "image": "pushable_coils.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/0eb93e9b-2820-4c3d-82d8-8ffe23d7dec8/",
+  "sourceSite": "cookmedical.com"
+ },
+ "renegade": {
+  "image": "renegade.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/emea/en/products/all-products/interventional-oncology/peripheral-embolisation/microcatheters-microguidewires/renegade-/p/FP00000384",
+  "sourceSite": "bostonscientific.com"
+ },
+ "renegade_hiflo": {
+  "image": "renegade_hiflo.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/embolization-devices/microcatheters/renegade-hi-flo-microcatheter-kits-and-systems/fp90000162.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "rim": {
+  "image": "rim.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/wp-content/uploads/sites/11/2023/02/PI-D67450-EN-MD-CD2.pdf",
+  "sourceSite": "cookmedical.com"
+ },
+ "roadrunner": {
+  "image": "roadrunner.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/dfac97eb-5887-4275-8591-5e078c2ad690/",
+  "sourceSite": "cookmedical.com"
+ },
+ "rosch_uchida": {
+  "image": "rosch_uchida.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/ir_rups_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "rosen": {
+  "image": "rosen.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/di_thscfr_webds/",
+  "sourceSite": "cookmedical.com"
+ },
+ "rotarex": {
+  "image": "rotarex.jpg",
+  "credit": "BD",
+  "sourceUrl": "https://www.bd.com/en-us/products-and-solutions/products/product-families/rotarex-rotational-excisional-atherectomy-system",
+  "sourceSite": "bd.com"
+ },
+ "runthrough": {
+  "image": "runthrough.jpg",
+  "credit": "Terumo",
+  "sourceUrl": "https://tis.terumo.com/products/runthrough_ns_family",
+  "sourceSite": "tis.terumo.com"
+ },
+ "self_expanding_peripheral": {
+  "image": "self_expanding_peripheral.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/products/224e3666-308f-4244-8695-6fd23bbd671c/",
+  "sourceSite": "cookmedical.com"
+ },
+ "simmons_1": {
+  "image": "simmons_1.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/wp-content/uploads/sites/11/2023/02/PI-D67450-EN-MD-CD2.pdf",
+  "sourceSite": "cookmedical.com"
+ },
+ "simmons_2": {
+  "image": "simmons_2.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/wp-content/uploads/sites/11/2023/02/PI-D67450-EN-MD-CD2.pdf",
+  "sourceSite": "cookmedical.com"
+ },
+ "simmons_3": {
+  "image": "simmons_3.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/wp-content/uploads/sites/11/2023/02/PI-D67450-EN-MD-CD2.pdf",
+  "sourceSite": "cookmedical.com"
+ },
+ "snare": {
+  "image": "snare.jpg",
+  "credit": "Medtronic",
+  "sourceUrl": "https://www.medtronic.com/en-us/healthcare-professionals/products/cardiovascular/snares/amplatz-goose-neck-snare-microsnare.html",
+  "sourceSite": "medtronic.com"
+ },
+ "sos": {
+  "image": "sos.jpg",
+  "credit": "AngioDynamics",
+  "sourceUrl": "https://www.whichmedicaldevice.com/devices/angiodynamics-sos-omni-selective-catheter",
+  "sourceSite": "whichmedicaldevice.com"
+ },
+ "sos_omni": {
+  "image": "sos_omni.jpg",
+  "credit": "AngioDynamics",
+  "sourceUrl": "https://www.whichmedicaldevice.com/devices/angiodynamics-sos-omni-selective-catheter",
+  "sourceSite": "whichmedicaldevice.com"
+ },
+ "standard_sheath": {
+  "image": "standard_sheath.jpg",
+  "credit": "Cook Medical",
+  "sourceUrl": "https://www.cookmedical.com/divisions/vascular-division/vascular-access/introducers/",
+  "sourceSite": "cookmedical.com"
+ },
+ "starclose": {
+  "image": "starclose.jpg",
+  "credit": "Abbott",
+  "sourceUrl": "https://www.cardiovascular.abbott/us/en/hcp/products/peripheral-intervention/vessel-closure/starclose-se-vascular-closure-system.html",
+  "sourceSite": "cardiovascular.abbott"
+ },
+ "steerable_sheath": {
+  "image": "steerable_sheath.jpg",
+  "credit": "Abbott",
+  "sourceUrl": "https://www.cardiovascular.abbott/us/en/hcp/products/electrophysiology/access-introducers/agilis-nxt.html",
+  "sourceSite": "cardiovascular.abbott"
+ },
+ "sterling": {
+  "image": "sterling.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-US/products/catheters--balloon/Sterling-and-Sterling-SL-Balloon-Dilatation-Catheter.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "stride": {
+  "image": "stride.jpg",
+  "credit": "Asahi Intecc",
+  "sourceUrl": "https://healthmanagement.org/products/microcatheter-stride-asahi-intecc-co-ltd",
+  "sourceSite": "healthmanagement.org"
+ },
+ "sv5": {
+  "image": "sv5.jpg",
+  "credit": "Cordis",
+  "sourceUrl": "https://cordis.com/uploads/productResources/emea/100598782_SV-WIRE-brochure-FINAL-011425.pdf",
+  "sourceSite": "cordis.com"
+ },
+ "temp_dialysis": {
+  "image": "temp_dialysis.jpg",
+  "credit": "Mozarc Medical",
+  "sourceUrl": "https://mozarcmedical.com/products/us/dialysis-access/acute-hd/catheters/mahurkar-acute-catheters/",
+  "sourceSite": "mozarcmedical.com"
+ },
+ "tips_stent": {
+  "image": "tips_stent.jpg",
+  "credit": "Gore",
+  "sourceUrl": "https://www.goremedical.com/products/viatorr",
+  "sourceSite": "goremedical.com"
+ },
+ "tunneled_cvc": {
+  "image": "tunneled_cvc.jpg",
+  "credit": "BD",
+  "sourceUrl": "https://www.bd.com/en-us/products-and-solutions/products/product-page.0600560",
+  "sourceSite": "bd.com"
+ },
+ "v18_control": {
+  "image": "v18_control.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-US/products/guidewires/v18-v14-controlwire-guidewire.html",
+  "sourceSite": "bostonscientific.com"
+ },
+ "valve_controlled": {
+  "image": "valve_controlled.jpg",
+  "credit": "Merit Medical",
+  "sourceUrl": "https://www.merit.com/product/prelude-sheath-introducers/",
+  "sourceSite": "merit.com"
+ },
+ "viabahn": {
+  "image": "viabahn.jpg",
+  "credit": "Gore",
+  "sourceUrl": "https://www.goremedical.com/products/viabahn",
+  "sourceSite": "goremedical.com"
+ },
+ "wholey": {
+  "image": "wholey.jpg",
+  "credit": "Medtronic",
+  "sourceUrl": "https://www.medtronic.com/en-us/healthcare-professionals/products/cardiovascular/cardiovascular-guidewires/wholey-guidewire.html",
+  "sourceSite": "medtronic.com"
+ }
+}

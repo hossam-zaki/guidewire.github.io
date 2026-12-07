@@ -41,6 +41,11 @@ STATIC = HERE / "static"
 OUT = HERE / "public"
 SUPPLY_DIR = ROOT / "supply_room"     # optional local fallback for the Supply Room (no --firestore)
 SUPPLY_ICONS = ROOT / "assets" / "supply"
+# Device photos and where each came from, copied from the app by sync_from_app.py
+# (the app's assets/images/supply_room/). Keyed by Firestore doc id.
+SUPPLY_PHOTOS = ROOT / "assets" / "supply-photos"
+SUPPLY_PHOTO_SOURCES = (json.loads((SUPPLY_PHOTOS / "sources.json").read_text(encoding="utf-8"))
+                        if (SUPPLY_PHOTOS / "sources.json").exists() else {})
 SUPPLY_COLLECTION = "supply_room"      # lib/services/supply_service.dart
 # Category icon files as in lib/constants/supply_room_icons.dart; order as in
 # SupplyCategory._getCategorySortOrder (lib/models/supply_item.dart).
@@ -801,12 +806,24 @@ def supply_groups(items: list[dict]) -> list[tuple[str, list[dict]]]:
     return [(c, sorted(by[c], key=lambda x: (x.get("subcategory") or "", x.get("sortOrder", 0), x.get("name", "")))) for c in order]
 
 
+def supply_photo(it: dict) -> dict | None:
+    photo = SUPPLY_PHOTO_SOURCES.get(it.get("_id", ""))
+    return photo if photo and (SUPPLY_PHOTOS / photo["image"]).exists() else None
+
+
+def supply_photo_url(photo: dict) -> str:
+    return _versioned(f"/assets/supply-photos/{photo['image']}", SUPPLY_PHOTOS / photo["image"])
+
+
 def supply_card(it: dict) -> str:
     spec = " · ".join(x for x in [it.get("manufacturer"), ", ".join(it.get("sizes", [])[:4])] if x)
     search = " ".join([it.get("name", ""), it.get("subtitle", ""), it.get("subcategory", ""), it.get("manufacturer", "") or "",
                        it.get("brandName", "") or "", *it.get("alternateNames", []), *it.get("tags", [])]).lower()
+    photo = supply_photo(it)
+    img = (f'<div class="supply-photo"><img src="{e(supply_photo_url(photo))}" alt="" loading="lazy" decoding="async"></div>'
+           if photo else "")
     return f"""<a class="card supply-card" href="/supply-room/{e(it['_id'])}/" data-article-card data-cat="{e(it.get('category', ''))}" data-search="{e(search)}">
-  <span class="tag" style="--c:var(--teal)">{e(it.get('subcategory', ''))}</span>
+  {img}<span class="tag" style="--c:var(--teal)">{e(it.get('subcategory', ''))}</span>
   <h3>{e(it.get('name', ''))}</h3>
   <p>{e(it.get('subtitle') or plain(it.get('description', ''), 120))}</p>
   <div class="card-meta">{e(spec)}</div>
@@ -840,7 +857,7 @@ def build_supply_index(items: list[dict]) -> str:
   <div class="chips" style="margin-bottom:28px">{chips}</div>
   {sections}
   <p class="empty" data-article-empty hidden>No devices match that search.</p>
-  <p class="disclaimer" style="margin-top:48px">Educational reference. Product names and trademarks belong to their manufacturers; always follow the device's instructions for use.</p>
+  <p class="disclaimer" style="margin-top:48px">Educational reference. Product names and trademarks belong to their manufacturers; always follow the device's instructions for use. Device images belong to their manufacturers; each device's page credits and links to the image's source.</p>
 </div>
 """ + FOOT)
 
@@ -857,6 +874,11 @@ def build_supply_item(it: dict, items: list[dict]) -> str:
     cat = it.get("category", "")
     related = [x for x in items if x.get("category") == cat and x["_id"] != it["_id"]][:6]
     rel = "".join(supply_card(x) for x in related)
+    photo = supply_photo(it)
+    figure = (f"""<figure class="supply-figure">
+    <div class="supply-photo lg"><img src="{e(supply_photo_url(photo))}" alt="{e(it.get('name', ''))}" decoding="async"></div>
+    <figcaption>Image: {e(photo['credit'])} · <a href="{e(photo['sourceUrl'])}" rel="noopener nofollow" target="_blank">{e(photo['sourceSite'])}</a></figcaption>
+  </figure>""" if photo else "")
     return (head(f"{it.get('name', '')} · Supply Room · {SITE_NAME}", plain(it.get("description", "") or it.get("subtitle", ""), 160),
                  "/supply-room/")
             + f"""
@@ -869,6 +891,7 @@ def build_supply_item(it: dict, items: list[dict]) -> str:
     </div>
     {f'<p class="lede">{e(it.get("subtitle"))}</p>' if it.get("subtitle") else ''}
   </div>
+  {figure}
   <article class="prose supply-prose">
     {f'<section><h2>Overview</h2>{render_paragraphs(it.get("description", ""))}</section>' if it.get("description") else ''}
     {f'<section><h2>Specs</h2><dl class="specs-list">{rows}</dl></section>' if rows else ''}
@@ -1049,6 +1072,8 @@ def main() -> None:
     write(OUT / "404.html", build_404())
     if SUPPLY_ICONS.is_dir():
         shutil.copytree(SUPPLY_ICONS, OUT / "assets" / "supply")
+    if SUPPLY_PHOTOS.is_dir():
+        shutil.copytree(SUPPLY_PHOTOS, OUT / "assets" / "supply-photos", ignore=shutil.ignore_patterns("sources.json"))
     if supply:
         (OUT / "supply-room").mkdir()
         write(OUT / "supply-room" / "index.html", build_supply_index(supply))

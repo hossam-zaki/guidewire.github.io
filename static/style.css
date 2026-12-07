@@ -327,6 +327,13 @@ section.block.library-first { padding-top: 64px; }
 .supply-group { padding: 8px 0 32px; scroll-margin-top: 96px; }
 .supply-group h2 { display: flex; align-items: center; gap: 12px; font-size: 24px; margin-bottom: 18px; }
 .supply-card .tag { color: var(--teal); }
+/* Device photos sit on white, uncropped: many are long wires or line drawings of catheter tips. */
+.supply-photo { background: #fff; border-radius: var(--r); aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: hidden; }
+.supply-photo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.supply-photo.lg { aspect-ratio: auto; height: clamp(200px, 32vw, 340px); padding: 20px; border-radius: var(--r-lg); }
+.supply-figure { margin: 0 0 32px; }
+.supply-figure figcaption { margin-top: 10px; font-size: 13px; color: var(--text-2); }
+.supply-figure figcaption a { color: var(--teal-bright); }
 .supply-prose section { scroll-margin-top: 96px; }
 .specs-list { margin: 0; display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--divider); }
 .specs-list div { display: grid; grid-template-columns: 180px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
