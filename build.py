@@ -33,7 +33,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE
 ARTICLES_DIR = ROOT / "articles"          # optional local fallback (no --firestore)
-ICONS_DIR = ROOT / "assets" / "icons"     # procedure icons, copied from the app
+ICONS_DIR = ROOT / "assets" / "icons"     # procedure icons, synced from the app (sync_from_app.py)
+ICON_MANIFEST = ICONS_DIR / "icons.json"  # the app's ProcedureIcons tables
 LOGO = ROOT / "assets" / "logo.png"
 APP_ICON = ROOT / "assets" / "app-icon.png"
 STATIC = HERE / "static"
@@ -114,15 +115,42 @@ def authors_of(a: dict) -> list[str]:
     return [a[k] for k in sorted(a, key=lambda k: int(re.sub(r"\D", "", k) or 0)) if a[k]]
 
 
-def has_icon(icon: str) -> bool:
-    # Exact, case-sensitive match like the app's ProcedureIcons map (macOS paths ignore case).
-    return bool(icon) and f"{icon}.svg" in {p.name for p in ICONS_DIR.glob("*.svg")}
+_icons_cache: dict | None = None
 
 
-def icon_tile(icon: str, color: str, large: bool = False) -> str:
+def _icon_tables() -> dict:
+    global _icons_cache
+    if _icons_cache is None:
+        _icons_cache = json.loads(ICON_MANIFEST.read_text(encoding="utf-8"))
+    return _icons_cache
+
+
+def _icon_key(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def icon_file(a: dict) -> str | None:
+    """The icon file for a guide, chosen as the app's ProcedureIcons.pathFor does:
+    the guide's own drawing if its name has one (guides that share an iconName,
+    such as the PE guides), else its iconName, ignoring case and underscores."""
+    t = _icon_tables()
+    name = (a.get("name") or "").lower()
+    for match, key in t["byProcedureName"]:
+        if match in name:
+            return t["icons"][key]
+    icon = a.get("iconName") or ""
+    if icon in t["icons"]:
+        return t["icons"][icon]
+    by_key = {_icon_key(k): f for k, f in t["icons"].items()}
+    by_key.update({k: t["icons"][v] for k, v in t["aliases"].items()})
+    return by_key.get(_icon_key(icon)) if icon else None
+
+
+def icon_tile(a: dict, color: str, large: bool = False) -> str:
     cls = "cat-icon lg" if large else "cat-icon"
     # Same fallback as the app: a medical-bag icon when a procedure has no SVG.
-    url = f"/assets/icons/{icon}.svg" if has_icon(icon) else "/assets/medkit.svg"
+    fname = icon_file(a)
+    url = f"/assets/icons/{fname}" if fname else "/assets/medkit.svg"
     style = f"--c:{color};--icon:url('{e(url)}')"
     return f'<span class="{cls}" style="{style}" aria-hidden="true"><span></span></span>'
 
@@ -325,7 +353,7 @@ def article_card(a: dict) -> str:
     color = cat_color(a["category"])
     search = " ".join([a["name"], a["category"], a["hy"].get("description", ""), *authors_of(a["author"])]).lower()
     return f"""<a class="card" href="/articles/{a['slug']}/" data-article-card data-cat="{e(a['category'])}" data-search="{e(search)}" style="--c:{color}">
-  <div class="card-top">{icon_tile(a['iconName'], color)}<span class="tag">{e(a['category'])}</span></div>
+  <div class="card-top">{icon_tile(a, color)}<span class="tag">{e(a['category'])}</span></div>
   <h3>{e(a['name'])}</h3>
   <p>{e(plain(a['hy'].get('description', ''), 220))}</p>
   <div class="card-meta">{len(a['references'])} references · 3 reading levels{' · <span class="interactive">Interactive walkthrough</span>' if a['slug'] in STEPWISE_FOR else ''}</div>
@@ -671,7 +699,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
   <div class="article-head" style="--c:{color}">
     <div class="crumbs"><a href="/articles/">Articles</a> / {e(a['category'])}</div>
     <div class="article-title">
-      {icon_tile(a['iconName'], color, large=True)}
+      {icon_tile(a, color, large=True)}
       <div><div class="tag">{e(a['category'])}</div><h1 style="font-size:clamp(32px,4.4vw,48px)">{e(a['name'])}</h1></div>
     </div>
     <p class="byline">By <strong>{e(', '.join(authors))}</strong></p>
@@ -858,6 +886,7 @@ def build_calculators() -> str:
   </div>
   <p class="disclaimer" style="margin-top:48px">For education only. Check every result against the source and your institution's protocols before acting on it.</p>
 </div>
+<script src="{asset('calculator_engine.js')}" defer></script>
 <script src="{asset('calculators.js')}" defer></script>
 """ + FOOT)
 
@@ -992,9 +1021,9 @@ def main() -> None:
     if APP_ICON.exists():
         shutil.copy2(APP_ICON, OUT / "assets" / "app-icon.png")
     for a in articles:
-        icon = ICONS_DIR / f"{a['iconName']}.svg"
-        if has_icon(a['iconName']):
-            shutil.copy2(icon, OUT / "assets" / "icons" / icon.name)
+        fname = icon_file(a)
+        if fname:
+            shutil.copy2(ICONS_DIR / fname, OUT / "assets" / "icons" / fname)
 
     write(OUT / "index.html", build_index(articles))
     (OUT / "articles").mkdir()
