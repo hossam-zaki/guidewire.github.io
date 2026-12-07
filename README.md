@@ -41,18 +41,60 @@ shared as "Anyone with the link".
 - `build.py`: generates everything in `public/` (Python standard library, plus
   `firebase-admin` for `--firestore`)
 - `static/`: CSS, JS, sign-up config, app screenshots (`static/screens/`, captured
-  from the iOS simulator, iPhone 16, 9:41 status bar)
-- `assets/`: procedure icons, logo and app icon, copied from the app repo
-- `static/calculators.js` + `static/calculators.json`: the calculators at
-  `/calculators/`. Inputs come from the app's `calculators_page.dart`; the
-  formulas carry the same corrections as the app (MELD 3.0, MELD-Na, BOVA, VCSS,
-  WIfI, questionnaires). Check them with `node tests/calculators.test.js`.
+  from the iOS simulator, iPhone 17 Pro Max, 9:41 status bar, resized to 786×1704)
+- `assets/`: procedure icons, Supply Room icons, logo and app icon, copied from
+  the app repo (see "Keeping in step with the app")
+- `static/calculators.js`, `static/calculators.json`, `static/calculator_engine.js`:
+  the calculators at `/calculators/`. The inputs (`calculators.json`) and the
+  scoring (`calculator_engine.js`, the app's `CalculatorEngine` compiled to
+  JavaScript) both come from the app through `sync_from_app.py`, so every score
+  and every line of result text is the app's own. `calculators.js` only draws the
+  form and results. Check them with `node tests/calculators.test.js`.
 - Supply Room pages at `/supply-room/` are built from the Firestore
   `supply_room` collection (98 items), with category icons in `assets/supply/`.
   Manufacturer product photos are not republished.
 - `stepwise/`: IR Stepwise, the interactive walkthroughs published at
   `/stepwise/`. This repo is its only home (see `stepwise/README.md`). Articles with a matching walkthrough
   link to it via `STEPWISE_PROCS` in `build.py`.
+
+## Keeping in step with the app
+
+The app ([IR-Essentials](https://github.com/hossam-zaki/IR-Essentials)) is the
+source of truth for icons and calculators. Guide text comes from the same
+Firestore collection, so content edits show up on the next build without any
+change here. After changing icons or calculators in the app, run, with both
+repos checked out side by side and the Dart SDK installed (it comes with
+Flutter):
+
+```bash
+python3 sync_from_app.py ../IR-Essentials
+python3 tests/test_icons.py
+node tests/calculators.test.js
+node tests/calculators_vs_app.test.js ../IR-Essentials
+```
+
+`sync_from_app.py`:
+
+- copies the app's procedure icons into `assets/icons/` (and deletes ones the
+  app dropped) and the Supply Room icons into `assets/supply/`;
+- writes `assets/icons/icons.json` from the app's
+  `lib/constants/procedure_icons.dart`, so `build.py` picks the same icon for
+  each guide as the app does, including the per-procedure overrides (the PE
+  procedures, HAE) and alias spellings. Each copied icon gets a small SVG filter
+  that keeps its white highlights see-through under the site's CSS-mask tint,
+  matching the app's colour filter;
+- writes `static/calculators.json` (categories, inputs, labels, options, help
+  text) from the app's `lib/pages/calculators_page.dart` and
+  `lib/utils/calculator_engine.dart`;
+- compiles `lib/utils/calculator_engine.dart` with `dart compile js` into
+  `static/calculator_engine.js`. The build doesn't need Dart: the compiled file
+  is committed.
+
+`tests/test_icons.py` checks every guide's icon against the app's choice.
+`tests/calculators.test.js` checks published examples (most confirmed on
+MDCalc), and `tests/calculators_vs_app.test.js` runs every case in the app's
+`calculator_verification/` files through the site's page code. Commit the
+result, then retake the `static/screens/` shots if the app's look changed.
 
 ## Email sign-ups
 

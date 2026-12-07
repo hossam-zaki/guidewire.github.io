@@ -262,7 +262,7 @@
    "ipss_q1_urinary_frequency",
    "ipss_q2_nocturia",
    "ipss_q3_weak_stream",
-   "ipss_q4_hesitancy",
+   "ipss_q4_intermittency",
    "ipss_q5_incomplete_emptying",
    "ipss_q6_straining",
    "ipss_q7_urgency"
@@ -644,10 +644,10 @@
     "label": "Ulcer",
     "type": "dropdown",
     "options": [
-     "0 - No ulcer",
-     "1 - Small, shallow ulcer; no exposed bone (unless limited to distal phalanx)",
-     "2 - Deeper ulcer with exposed bone, joint or tendon; or shallow heel ulcer",
-     "3 - Extensive, deep ulcer of forefoot/midfoot; or deep full-thickness heel ulcer"
+     "0 - None",
+     "1 - Small, shallow (no exposed bone unless distal phalanx)",
+     "2 - Deep (exposed bone/joint/tendon), or shallow heel ulcer",
+     "3 - Extensive deep forefoot/midfoot, or deep heel ulcer"
     ]
    },
    {
@@ -655,9 +655,10 @@
     "label": "Gangrene",
     "type": "dropdown",
     "options": [
-     "0 - No gangrene",
-     "2 - Gangrenous changes limited to digits",
-     "3 - Extensive gangrene of forefoot/midfoot; or full-thickness heel necrosis"
+     "0 - None",
+     "1 - Limited to distal phalanx",
+     "2 - Limited to digits",
+     "3 - Extensive (forefoot/midfoot, or heel necrosis)"
     ]
    },
    {
@@ -678,7 +679,7 @@
      "0 - ≥0.80",
      "1 - 0.60-0.79",
      "2 - 0.40-0.59",
-     "3 - <0.40"
+     "3 - ≤0.39"
     ]
    },
    {
@@ -1339,8 +1340,8 @@
     ]
    },
    {
-    "key": "ipss_q4_hesitancy",
-    "label": "Intermittency",
+    "key": "ipss_q4_intermittency",
+    "label": "Intermittency (stopping and starting again)",
     "type": "dropdown",
     "options": [
      "Not at all (0)",

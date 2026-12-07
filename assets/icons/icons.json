@@ -1,0 +1,62 @@
+{
+  "icons": {
+    "Adrenal_Vein": "Adrenal_Vein.svg",
+    "BAE": "BAE.svg",
+    "Biliary_Drain": "Biliary_Drain.svg",
+    "BRTO": "BRTO.svg",
+    "CVC": "CVC.svg",
+    "Dialysis": "Dialysis_Interventions.svg",
+    "DVT": "DVT.svg",
+    "EVAR_TEVAR": "EVAR_TEVAR.svg",
+    "G_Tube": "Stomach_Gastrostomy.svg",
+    "GAE": "GAE.svg",
+    "GI_Bleed": "GI_Bleed.svg",
+    "GI_System": "GI_System.svg",
+    "HAE": "HAE.svg",
+    "IVC_Filter": "IVC_Filter.svg",
+    "Kidney_Biopsy": "Kidney_Biopsy.svg",
+    "Kidney_Embolization": "Kidney_Embolization.svg",
+    "Kyphoplasty": "Kyphoplasty.svg",
+    "Liver_Ablation": "Liver_Ablation.svg",
+    "Liver_Biopsy": "Liver_Biopsy.svg",
+    "Lumbar_Puncture": "Lumbar_Puncture.svg",
+    "Lung_Biopsy": "Lung_Biopsy.svg",
+    "Lymph": "Lymph.svg",
+    "PAD": "PAD.svg",
+    "PAE": "PAE.svg",
+    "Paracentesis": "Paracentesis.svg",
+    "PE": "PE.svg",
+    "PE_Thrombectomy": "PE_Thrombectomy.svg",
+    "PE_Thrombolysis": "PE_Thrombolysis.svg",
+    "Percutaneous_Nephrostomy_Tube": "Percutaneous_Nephrostomy_Tube.svg",
+    "TACE_TARE": "TACE_TARE.svg",
+    "Thoracentesis": "Thoracentesis.svg",
+    "TIPS": "TIPS.svg",
+    "UAE": "UAE.svg"
+  },
+  "aliases": {
+    "aortoiliac": "PAD",
+    "ivc": "IVC_Filter",
+    "tace": "TACE_TARE",
+    "splenicembolization": "GI_System",
+    "gastrostomy": "G_Tube"
+  },
+  "byProcedureName": [
+    [
+      "pe thrombectomy",
+      "PE_Thrombectomy"
+    ],
+    [
+      "pe catheter-directed thrombolysis",
+      "PE_Thrombolysis"
+    ],
+    [
+      "pe systemic thrombolysis",
+      "PE_Thrombolysis"
+    ],
+    [
+      "hemorrhoid artery embolization",
+      "HAE"
+    ]
+  ]
+}

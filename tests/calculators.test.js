@@ -1,145 +1,140 @@
-// Reference checks for the web calculators. Run: node tests/calculators.test.js
-globalThis.window = globalThis;
-require(require("path").join(__dirname, "..", "static", "calculators.js"));
+// Checks for the web calculators. Run: node tests/calculators.test.js
+//
+// The scoring is the app's CalculatorEngine, compiled to static/calculator_engine.js
+// by sync_from_app.py. These are published examples it must reproduce (most
+// checked on MDCalc on 2026-12-05) and edge cases the site once got wrong. Every
+// case answers all of a calculator's inputs, as the app requires before it scores.
+// tests/calculators_vs_app.test.js checks the app's 300-case-per-calculator
+// verification files too.
+globalThis.window = globalThis.self = globalThis;
+const path = require("path");
+require(path.join(__dirname, "..", "static", "calculator_engine.js"));
+require(path.join(__dirname, "..", "static", "calculators.js"));
 const C = globalThis.GWCalculators, run = C.run;
+C.setData(require(path.join(__dirname, "..", "static", "calculators.json")));
 let fails = 0;
 function eq(label, got, want) { const ok = got === want; if (!ok) fails++; console.log((ok ? "ok  " : "FAIL") + "  " + label + ": " + JSON.stringify(got) + (ok ? "" : " (want " + JSON.stringify(want) + ")")); }
+const score = (n, v) => run(n, v).score;
 
-// MELD (original): Cr 1.9, bili 4.2, INR 1.8 -> 10*(0.6143+0.5425+0.6583+0.643) = 24.58 -> 25
-eq("MELD", run("MELD", {creatinine: "1.9", bilirubin: "4.2", inr: "1.8"}).score, 25);
-eq("MELD floors at 6", run("MELD", {creatinine: "0.7", bilirubin: "0.5", inr: "0.9"}).score, 6);
-eq("MELD dialysis -> Cr 4", run("MELD", {creatinine: "1.0", bilirubin: "1", inr: "1", dialysis: true}).score, Math.round(10*(0.957*Math.log(4)+0.643)));
+// ---- MELD family ----
+const meld = (cr, bili, inr, dialysis = false) => ({creatinine: cr, bilirubin: bili, inr, dialysis});
+eq("MELD MDCalc (Cr 2.1, bili 3.4, INR 1.8)", score("MELD", meld("2.1", "3.4", "1.8")), "25");
+eq("MELD MDCalc mortality", run("MELD", meld("2.1", "3.4", "1.8")).text, "High severity. 3-month mortality 19.6%");
+eq("MELD MDCalc (Cr 1.0, bili 13.3, INR 3.3)", score("MELD", meld("1.0", "13.3", "3.3")), "30");
+eq("MELD floors at 6", score("MELD", meld("0.7", "0.5", "0.9")), "6");
+eq("MELD dialysis -> Cr 4", score("MELD", meld("1.0", "1", "1", true)), String(Math.round(10 * (0.957 * Math.log(4) + 0.643))));
+// 9.74 displays 10 and must use the 10-19 band (MDCalc: 10 points, 6.0%).
+eq("MELD 9.74 shows 10", score("MELD", meld("0.9", "1.4", "1.2")), "10");
+eq("MELD 10 uses the 10-19 band", run("MELD", meld("0.9", "1.4", "1.2")).text, "Moderate severity. 3-month mortality 6.0%");
+eq("MELD needs dialysis answered", run("MELD", {creatinine: "1", bilirubin: "1", inr: "1"}).need.join(), "dialysis");
 
-// MELD-Na: MELD(i) <= 11 -> sodium ignored
-eq("MELD-Na, MELD<=11 ignores Na", run("MELD-Na", {creatinine: "1", bilirubin: "1", inr: "1", sodium: "125"}).score, 6);
-// MELD(i) = 23.9 (rounded to tenth = 23.9), Na 130: 23.9 + 1.32*7 - 0.033*23.9*7 = 23.9+9.24-5.52 = 27.6 -> 28
-eq("MELD-Na with Na 130", run("MELD-Na", {creatinine: "1.9", bilirubin: "4.2", inr: "1.8", sodium: "130"}).score, 28);
+const na = (cr, bili, inr, sodium, dialysis = false) => ({creatinine: cr, bilirubin: bili, inr, sodium, dialysis});
+eq("MELD-Na MDCalc (Na 130)", score("MELD-Na", na("2.1", "3.4", "1.8", "130")), "28");
+eq("MELD-Na, MELD(i) <= 11 ignores Na", score("MELD-Na", na("1", "1", "1", "125")), "6");
+eq("MELD-Na Cr 1.9 bili 4.2 INR 1.8 Na 130", score("MELD-Na", na("1.9", "4.2", "1.8", "130")), "28");
+eq("MELD-Na Cr 3.5 bili 10 INR 2.5 Na 120", score("MELD-Na", na("3.5", "10", "2.5", "120")), "38");
 
-// MELD 3.0, hand-computed from Kim 2021 equation:
-// female, bili 3, Na 130, INR 1.5, Cr 1.5, Alb 2.8
-(function () {
-  const lb = Math.log(3), lc = Math.log(1.5);
-  const v = 1.33 + 4.56*lb + 0.82*7 - 0.24*7*lb + 9.09*Math.log(1.5) + 11.14*lc + 1.85*0.7 - 1.83*0.7*lc + 6;
-  eq("MELD 3.0 female example (" + v.toFixed(2) + ")", run("MELD-3", {creatinine: "1.5", bilirubin: "3", inr: "1.5", sodium: "130", serum_albumin: "2.8", sex_at_birth: "Female"}).score, Math.round(v));
-})();
-eq("MELD 3.0 needs sodium", !!run("MELD-3", {creatinine: "1.5", bilirubin: "3", inr: "1.5", serum_albumin: "2.8", sex_at_birth: "Female"}).need, true);
-// Cr capped at 3.0: Cr 5 and Cr 3 give the same score
-eq("MELD 3.0 Cr cap 3.0", run("MELD-3", {creatinine: "5", bilirubin: "2", inr: "1.2", sodium: "135", serum_albumin: "3", sex_at_birth: "Male"}).score,
-   run("MELD-3", {creatinine: "3", bilirubin: "2", inr: "1.2", sodium: "135", serum_albumin: "3", sex_at_birth: "Male"}).score);
-// All-normal male: everything at floor: 0+0+0-0+0+0+0-0+6 = 6
-eq("MELD 3.0 all normal male", run("MELD-3", {creatinine: "0.8", bilirubin: "0.6", inr: "1.0", sodium: "140", serum_albumin: "4.2", sex_at_birth: "Male"}).score, 6);
+const m3 = (sex, cr, bili, inr, sodium, alb, dialysis = false) => ({sex_at_birth: sex, creatinine: cr, bilirubin: bili, inr, sodium, serum_albumin: alb, dialysis});
+eq("MELD 3.0 MDCalc (female)", score("MELD-3", m3("Female", "1.5", "4", "1.6", "131", "2.8")), "26");
+eq("MELD 3.0 MDCalc survival", /85\.4%/.test(run("MELD-3", m3("Female", "1.5", "4", "1.6", "131", "2.8")).text), true);
+eq("MELD 3.0 all normal male", score("MELD-3", m3("Male", "0.8", "0.6", "1.0", "140", "4.2")), "6");
+eq("MELD 3.0 Cr capped at 3.0", score("MELD-3", m3("Male", "5", "2", "1.2", "135", "3")), score("MELD-3", m3("Male", "3", "2", "1.2", "135", "3")));
+eq("MELD 3.0 dialysis -> 40", score("MELD-3", m3("Female", "1.2", "8", "2.3", "124", "2.0", true)), "40");
 
-// Child-Pugh: bili 2.5 (2), alb 3.0 (2), INR 1.5 (1), mild ascites (2), none (1) = 8 Class B
-let cp = run("Child-Pugh", {bilirubin: "2.5", serum_albumin: "3.0", inr: "1.5", ascites: "Mild/Controlled", encephalopathy: "None"});
-eq("Child-Pugh score", cp.score, 8); eq("Child-Pugh class", cp.details, "Class B");
+// ---- Liver: Child-Pugh, BCLC, Milan, SAAG ----
+const cp = run("Child-Pugh", {bilirubin: "2.5", serum_albumin: "3.0", inr: "1.5", ascites: "Mild/Controlled", encephalopathy: "None"});
+eq("Child-Pugh score", cp.score, "8"); eq("Child-Pugh class", cp.details, "Class B");
+eq("Child-Pugh 15", score("Child-Pugh", {bilirubin: "4", serum_albumin: "2.5", inr: "2.5", ascites: "Moderate/Severe", encephalopathy: "Grade 3-4"}), "15");
 
-// BOVA: SBP 95 (+2), troponin (+2), RV dysfunction no, HR 115 (+1) = 5 -> Stage III
-let b = run("BOVA Score", {systolic_bp: "95", elevated_troponin: true, rv_dysfunction: false, pulse: "115"});
-eq("BOVA score", b.score, 5); eq("BOVA stage", b.details, "High Risk (Stage III)");
-eq("BOVA text has published risk", /29%/.test(b.text), true);
+const bclc = (n, size, ecog, extra) => run("BCLC", Object.assign({ecog, tumor_count: n, largest_tumor: size, bilirubin: "1", serum_albumin: "4", inr: "1.1",
+  ascites: "None", encephalopathy: "None", vascular_invasion: false, metastasis: false}, extra || {})).details;
+eq("BCLC single 1.5 cm ECOG 0", bclc("1", "1.5", "0"), "Stage 0 (Very Early)");
+eq("BCLC MDCalc single 5 cm -> A", bclc("1", "5", "0"), "Stage A (Early)");
+eq("BCLC 2 nodules 2.5 cm", bclc("2", "2.5", "0"), "Stage A (Early)");
+eq("BCLC multinodular", bclc("5", "2", "0"), "Stage B (Intermediate)");
+eq("BCLC MDCalc single 2.5 cm ECOG 1 -> C", bclc("1", "2.5", "1"), "Stage C (Advanced)");
+eq("BCLC portal invasion", bclc("1", "2", "1", {vascular_invasion: true}), "Stage C (Advanced)");
+eq("BCLC MDCalc Child-Pugh C -> D", bclc("1", "1.5", "1", {vascular_invasion: true, bilirubin: "4", serum_albumin: "2.5", inr: "2.5", ascites: "Moderate/Severe", encephalopathy: "Grade 3-4"}), "Stage D (Terminal)");
 
-// VCSS: 3 ulcers -> 3 points
-const vcssBase = {pain: "Mild (1)", varicose_veins: "None (0)", venous_edema: "None (0)", hyperpigmentation: "None (0)",
-  inflammation: "None (0)", skin_induration: "None (0)", compressive_therapy: "Not used (0)"};
-eq("VCSS 3 ulcers", run("VCSS", Object.assign({}, vcssBase, {active_ulcer_number: "3", active_ulcer_duration: ">1 year, not healed (3)", active_ulcer_size: ">6cm (3)"})).score, 1 + 3 + 3 + 3);
-eq("VCSS no ulcer ignores duration/size", run("VCSS", Object.assign({}, vcssBase, {active_ulcer_number: "0"})).score, 1);
-eq("VCSS blank items not scored", !!run("VCSS", {pain: "Mild (1)"}).need, true);
+const milan = (n, size, vi = false, met = false) => run("Milan Criteria", {tumor_count: n, largest_tumor: size, vascular_invasion: vi, metastasis: met}).details;
+eq("Milan 2 x 2.5 cm", milan("2", "2.5"), "WITHIN CRITERIA");
+eq("Milan single 5 cm", milan("1", "5"), "WITHIN CRITERIA");
+eq("Milan vascular invasion", milan("1", "2", true), "OUTSIDE CRITERIA");
 
-// Wells PE: DVT signs (3) + HR 110 (1.5) + hemoptysis (1) + no others = 5.5 moderate
-let w = run("Wells' Criteria PE", {dvt_signs_symptoms: true, pe_likely_diagnosis: false, pulse: "110", hemoptysis: true});
-eq("Wells score", w.score, 5.5); eq("Wells tier", w.details, "Moderate Probability (Score: 5.5)");
-
-// PESI: 72yo male, cancer, HR 115, SBP 95 -> 72+10+30+20+30 = 162 Class V
-let pe = run("PESI", {age: "72", male: true, cancer_pe: true, pulse: "115", systolic_bp: "95"});
-eq("PESI score", pe.score, 162); eq("PESI class", pe.details, "Class V (Very High Risk)");
-eq("sPESI", run("sPESI", {age: "85", cancer_pe: false, heart_failure: false, chronic_lung: false, pulse: "90", systolic_bp: "120", o2_sat: "95"}).score, 1);
-
-// CHA2DS2-VASc: 76F, HTN, DM -> 2+1+1+1 = 5
-eq("CHA2DS2-VASc", run("CHA₂DS₂-VASc", {age: "76", female: true, hypertension: true, diabetes: true}).score, 5);
-
-// WIfI: grades only, no stage
-let wf = run("WIfI Classification", {wifi_ulcer: "2 - Deep, bone exposed", wifi_gangrene: "1 - Digits only", wifi_foot_infection: "1 - Mild (skin/subcut)", wifi_ischemia_method: "Toe Pressure", wifi_toe_pressure: "2 - 30-39"});
-eq("WIfI stage (W2 I2 fI1 = 4)", wf.score, 4);
-
-// Questionnaires: blank -> needs answers, not "Excellent"
-eq("KOOS blank needs answers", !!run("KOOS", {}).need, true);
-eq("WOMAC blank needs answers", !!run("WOMAC", {}).need, true);
-eq("IPSS blank needs answers", !!run("IPSS", {}).need, true);
-const ipss = {}; ["ipss_q1_urinary_frequency","ipss_q2_nocturia","ipss_q3_weak_stream","ipss_q4_hesitancy","ipss_q5_incomplete_emptying","ipss_q6_straining","ipss_q7_urgency"].forEach(k => ipss[k] = "x (3)");
-let ip = run("IPSS", ipss); eq("IPSS all 3s", ip.score, 21); eq("IPSS band", ip.text, "Severe symptoms");
-
-// SAAG, Milan, BCLC, Villalta smoke
-eq("SAAG", run("SAAG", {serum_albumin: "3.2", ascites_albumin: "1.0"}).details, "SAAG: 2.2 g/dL");
-eq("Milan", run("Milan Criteria", {tumor_count: "2", largest_tumor: "2.5"}).details, "WITHIN CRITERIA");
-eq("BCLC", run("BCLC", {ecog: "0", tumor_count: "1", largest_tumor: "1.5", bilirubin: "1", serum_albumin: "4", inr: "1.1", ascites: "None", encephalopathy: "None"}).details, "Stage 0 (Very Early)");
-const vil = {}; ["pain","cramps","heaviness","paresthesia","pruritus","venous_edema"].forEach(k => vil[k] = "Mild (1)");
-eq("Villalta 6 mild", run("Villalta Score", vil).details, "Mild PTS");
-
-// ---- Cases checked against MDCalc on 2026-12-05 (same inputs, same results) ----
-const md = [
-  ["MELD-3", {sex_at_birth:"Female",creatinine:"1.5",bilirubin:"3",inr:"1.5",sodium:"130",serum_albumin:"2.8",dialysis:false}, 25, /87\.7%/],
-  ["MELD-3", {sex_at_birth:"Male",creatinine:"0.8",bilirubin:"0.6",inr:"1.0",sodium:"140",serum_albumin:"4.2",dialysis:false}, 6, /99\.5%/],
-  ["MELD-3", {sex_at_birth:"Male",creatinine:"5",bilirubin:"2",inr:"1.2",sodium:"135",serum_albumin:"3",dialysis:false}, 24, /89\.5%/],
-  ["MELD-3", {sex_at_birth:"Female",creatinine:"1.2",bilirubin:"8",inr:"2.3",sodium:"124",serum_albumin:"2.0",dialysis:true}, 40, /15\.4%/],
-  ["MELD-3", {sex_at_birth:"Male",creatinine:"2.0",bilirubin:"1.5",inr:"1.4",sodium:"133",serum_albumin:"3.8",dialysis:false}, 22, /92\.5%/],
-  ["MELD-Na", {creatinine:"1.9",bilirubin:"4.2",inr:"1.8",sodium:"130",dialysis:false}, 28],
-  ["MELD-Na", {creatinine:"1",bilirubin:"1.2",inr:"1.1",sodium:"128",dialysis:false}, 8],
-  ["MELD-Na", {creatinine:"3.5",bilirubin:"10",inr:"2.5",sodium:"120",dialysis:false}, 38],
-  ["MELD-Na", {creatinine:"1.3",bilirubin:"2.1",inr:"1.3",sodium:"131",dialysis:true}, 28],
-  ["MELD", {creatinine:"1.9",bilirubin:"4.2",inr:"1.8",dialysis:false}, 25],
-  ["MELD", {creatinine:"1.0",bilirubin:"1.5",inr:"1.2",dialysis:true}, 23],
-  ["Child-Pugh", {bilirubin:"1.5",serum_albumin:"3.8",inr:"1.2",ascites:"None",encephalopathy:"None"}, 5],
-  ["Child-Pugh", {bilirubin:"2.5",serum_albumin:"3.0",inr:"1.5",ascites:"Mild/Controlled",encephalopathy:"None"}, 8],
-  ["Child-Pugh", {bilirubin:"4",serum_albumin:"2.5",inr:"2.5",ascites:"Moderate/Severe",encephalopathy:"Grade 3-4"}, 15],
-  ["Child-Pugh", {bilirubin:"2",serum_albumin:"3.5",inr:"1.7",ascites:"None",encephalopathy:"Grade 1-2"}, 9],
-  ["BOVA Score", {systolic_bp:"120",elevated_troponin:false,rv_dysfunction:false,pulse:"90"}, 0],
-  ["BOVA Score", {systolic_bp:"95",elevated_troponin:true,rv_dysfunction:false,pulse:"100"}, 4],
-  ["BOVA Score", {systolic_bp:"95",elevated_troponin:true,rv_dysfunction:true,pulse:"115"}, 7],
-  ["BOVA Score", {systolic_bp:"130",elevated_troponin:false,rv_dysfunction:true,pulse:"112"}, 3],
-  ["PESI", {age:"45",male:false,cancer_pe:false,heart_failure:false,chronic_lung:false,pulse:"90",systolic_bp:"120",respiratory_rate:"16",temperature:"37",altered_mental:false,o2_sat:"97"}, 45],
-  ["PESI", {age:"66",male:true,cancer_pe:false,heart_failure:true,chronic_lung:false,pulse:"100",systolic_bp:"110",respiratory_rate:"18",temperature:"36.5",altered_mental:false,o2_sat:"92"}, 86],
-  ["PESI", {age:"58",male:false,cancer_pe:false,heart_failure:false,chronic_lung:true,pulse:"112",systolic_bp:"105",respiratory_rate:"32",temperature:"35.5",altered_mental:false,o2_sat:"88"}, 148],
-  ["CHA₂DS₂-VASc", {age:"68",female:true,hypertension:true}, 3, /3\.2%.*4\.6%/s],
-  ["CHA₂DS₂-VASc", {age:"50",female:false}, 0, /0\.2%.*0\.3%/s],
-];
-md.forEach(([n, v, score, re], k) => { const r = run(n, v); eq(`MDCalc ${n} #${k+1}`, r.score, score); if (re) eq(`MDCalc ${n} #${k+1} text`, re.test(r.text), true); });
-const vilCase = (a, ul) => { const K = ["pain","cramps","heaviness","paresthesia","pruritus","venous_edema","skin_induration","hyperpigmentation","inflammation","venous_ectasia","pain_calf_compression"], O = ["None (0)","Mild (1)","Moderate (2)","Severe (3)"]; const o = {active_ulcer_number: String(ul)}; K.forEach((k, i) => o[k] = O[a[i]]); return o; };
-eq("MDCalc Villalta mild", run("Villalta Score", vilCase([1,1,2,1,0,1,0,1,0,0,0], 0)).score, 7);
-eq("MDCalc Villalta ulcer -> 15", run("Villalta Score", vilCase([1,1,2,1,0,1,0,1,0,0,0], 1)).score, 15);
-const bclc = (n, s, ecog, extra) => run("BCLC", Object.assign({ecog, tumor_count:n, largest_tumor:s, bilirubin:"1", serum_albumin:"4", inr:"1.1", ascites:"None", encephalopathy:"None"}, extra || {})).details;
-eq("MDCalc BCLC single 1.5cm ECOG0", bclc("1","1.5","0"), "Stage 0 (Very Early)");
-eq("MDCalc BCLC 2 nodules 2.5cm", bclc("2","2.5","0"), "Stage A (Early)");
-eq("MDCalc BCLC single 4cm -> A", bclc("1","4","0"), "Stage A (Early)");
-eq("MDCalc BCLC multinodular", bclc("5","2","0"), "Stage B (Intermediate)");
-eq("MDCalc BCLC portal invasion", bclc("1","2","1",{vascular_invasion:true}), "Stage C (Advanced)");
-eq("MDCalc BCLC ECOG 1 -> C", bclc("1","1.5","1"), "Stage C (Advanced)");
-eq("MDCalc BCLC Child-Pugh C -> D", run("BCLC", {ecog:"0",tumor_count:"1",largest_tumor:"1.5",bilirubin:"4",serum_albumin:"2.5",inr:"2.5",ascites:"Moderate/Severe",encephalopathy:"Grade 3-4"}).details, "Stage D (Terminal)");
-eq("BOVA not applicable below SBP 90", run("BOVA Score", {systolic_bp:"85",elevated_troponin:true,rv_dysfunction:true,pulse:"120"}).details, "Not applicable");
-// WIfI: all 64 stages as MDCalc returned them, except W0 I1 fI2 (not confirmed -> no stage)
-const WIFI_MDCALC = {"W0 I0 fI0": 1, "W0 I0 fI1": 1, "W0 I0 fI2": 2, "W0 I0 fI3": 3, "W0 I1 fI0": 1, "W0 I1 fI1": 2, "W0 I1 fI2": 1, "W0 I1 fI3": 4, "W0 I2 fI0": 2, "W0 I2 fI1": 2, "W0 I2 fI2": 3, "W0 I2 fI3": 4, "W0 I3 fI0": 2, "W0 I3 fI1": 3, "W0 I3 fI2": 3, "W0 I3 fI3": 4, "W1 I0 fI0": 1, "W1 I0 fI1": 1, "W1 I0 fI2": 2, "W1 I0 fI3": 3, "W1 I1 fI0": 1, "W1 I1 fI1": 2, "W1 I1 fI2": 3, "W1 I1 fI3": 4, "W1 I2 fI0": 2, "W1 I2 fI1": 3, "W1 I2 fI2": 4, "W1 I2 fI3": 4, "W1 I3 fI0": 3, "W1 I3 fI1": 3, "W1 I3 fI2": 4, "W1 I3 fI3": 4, "W2 I0 fI0": 2, "W2 I0 fI1": 2, "W2 I0 fI2": 3, "W2 I0 fI3": 4, "W2 I1 fI0": 3, "W2 I1 fI1": 3, "W2 I1 fI2": 4, "W2 I1 fI3": 4, "W2 I2 fI0": 3, "W2 I2 fI1": 4, "W2 I2 fI2": 4, "W2 I2 fI3": 4, "W2 I3 fI0": 4, "W2 I3 fI1": 4, "W2 I3 fI2": 4, "W2 I3 fI3": 4, "W3 I0 fI0": 3, "W3 I0 fI1": 3, "W3 I0 fI2": 4, "W3 I0 fI3": 4, "W3 I1 fI0": 4, "W3 I1 fI1": 4, "W3 I1 fI2": 4, "W3 I1 fI3": 4, "W3 I2 fI0": 4, "W3 I2 fI1": 4, "W3 I2 fI2": 4, "W3 I2 fI3": 4, "W3 I3 fI0": 4, "W3 I3 fI1": 4, "W3 I3 fI2": 4, "W3 I3 fI3": 4};
-const opt = (n) => `${n} - x`;
-let wifiOk = 0;
-for (const [k, st] of Object.entries(WIFI_MDCALC)) {
-  const [w, i, f] = k.match(/\d/g).map(Number);
-  const r = run("WIfI Classification", {wifi_ulcer: opt(w), wifi_gangrene: opt(0), wifi_foot_infection: opt(f), wifi_ischemia_method: "ABI", wifi_abi: opt(i)});
-  const want = k === "W0 I1 fI2" ? undefined : st;
-  if (r.score === want) wifiOk++; else eq("WIfI " + k, r.score, want);
-}
-eq("WIfI stages matching MDCalc (63 + 1 unconfirmed)", wifiOk, 64);
-
-// Regressions from the Dec 2026 MDCalc comparison.
-// SAAG 2.9 - 1.8 is 1.0999... in floating point; it shows as 1.1 and must read high.
-let sg = run("SAAG", {serum_albumin: "2.9", ascites_albumin: "1.8"});
-eq("SAAG 2.9-1.8 shows 1.1", sg.details, "SAAG: 1.1 g/dL"); eq("SAAG 2.9-1.8 is high gradient", /^High gradient/.test(sg.text), true);
+eq("SAAG", run("SAAG", {serum_albumin: "3.2", ascites_albumin: "1.0"}).score, "2.2");
+// 2.9 - 1.8 is 1.0999... in floating point; it shows as 1.1 and must read high.
+const sg = run("SAAG", {serum_albumin: "2.9", ascites_albumin: "1.8"});
+eq("SAAG 2.9-1.8 shows 1.1", sg.score, "1.1"); eq("SAAG 2.9-1.8 is high gradient", /^High gradient/.test(sg.text), true);
 eq("SAAG 3.2-2.3 is low gradient", /^Low gradient/.test(run("SAAG", {serum_albumin: "3.2", ascites_albumin: "2.3"}).text), true);
-// MELD 9.74 displays 10 and must use the 10-19 band (MDCalc: 10 points, 6.0%).
-let ml = run("MELD", {creatinine: "0.9", bilirubin: "1.4", inr: "1.2"});
-eq("MELD 9.74 shows 10", ml.score, 10); eq("MELD 10 uses the 10-19 band", /~6%/.test(ml.text), true);
-// MDCalc cases: Cr 1.5 bili 2.5 INR 1.6 -> MELD 19; + Na 130 -> MELD-Na 24.
-eq("MELD MDCalc case", run("MELD", {creatinine: "1.5", bilirubin: "2.5", inr: "1.6"}).score, 19);
-eq("MELD-Na MDCalc case", run("MELD-Na", {creatinine: "1.5", bilirubin: "2.5", inr: "1.6", sodium: "130"}).score, 24);
-// Wells half points stay as 4.5.
-eq("Wells 4.5", run("Wells' Criteria PE", {dvt_signs_symptoms: true, pe_likely_diagnosis: false, pulse: "105", immobilization_surgery_pe: false, previous_pe_dvt: false, hemoptysis: false, cancer_pe: false}).score, 4.5);
 
-console.log(fails ? "\n" + fails + " FAILED" : "\nall passed (" + C.names.length + " calculators loaded)");
+// ---- Venous ----
+const VIL = ["pain", "cramps", "heaviness", "paresthesia", "pruritus", "venous_edema", "skin_induration", "hyperpigmentation", "inflammation", "venous_ectasia", "pain_calf_compression"];
+const LEVEL = ["None (0)", "Mild (1)", "Moderate (2)", "Severe (3)"];
+const vil = (a, ulcers) => { const o = {active_ulcer_number: String(ulcers)}; VIL.forEach((k, i) => o[k] = LEVEL[a[i]]); return o; };
+const v7 = [1, 1, 2, 1, 0, 1, 0, 1, 0, 0, 0];
+eq("Villalta mild", score("Villalta Score", vil(v7, 0)), "7");
+eq("Villalta mild class", run("Villalta Score", vil(v7, 0)).details, "Mild PTS");
+eq("Villalta ulcer -> 15", score("Villalta Score", vil(v7, 1)), "15");
+eq("Villalta MDCalc (pain mild, cramps moderate, ulcer)", run("Villalta Score", vil([1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], 1)).details, "Severe PTS");
+
+const vcss = {pain: "Mild (1)", varicose_veins: "None (0)", venous_edema: "None (0)", hyperpigmentation: "None (0)",
+  inflammation: "None (0)", skin_induration: "None (0)", compressive_therapy: "Not used (0)"};
+eq("VCSS 3 ulcers", score("VCSS", Object.assign({}, vcss, {active_ulcer_number: "3", active_ulcer_duration: ">1 year, not healed (3)", active_ulcer_size: ">6cm (3)"})), "10");
+eq("VCSS no ulcer ignores duration/size", score("VCSS", Object.assign({}, vcss, {active_ulcer_number: "0"})), "1");
+eq("VCSS waits for every item", run("VCSS", {pain: "Mild (1)"}).score, undefined);
+
+// ---- Pulmonary ----
+const wells = (o) => Object.assign({dvt_signs_symptoms: false, pe_likely_diagnosis: false, pulse: "80", immobilization_surgery_pe: false, previous_pe_dvt: false, hemoptysis: false, cancer_pe: false}, o);
+const w = run("Wells' Criteria PE", wells({dvt_signs_symptoms: true, pulse: "110", hemoptysis: true}));
+eq("Wells score", w.score, "5.5"); eq("Wells tier", w.details, "Moderate Probability (Score: 5.5)");
+eq("Wells two-tier", /PE likely \(>4\)/.test(w.text), true);
+eq("Wells 4.5", score("Wells' Criteria PE", wells({dvt_signs_symptoms: true, pulse: "105"})), "4.5");
+
+const bova = (sbp, trop, rv, hr) => ({systolic_bp: sbp, elevated_troponin: trop, rv_dysfunction: rv, pulse: hr});
+eq("BOVA 0", score("BOVA Score", bova("120", false, false, "90")), "0");
+eq("BOVA 4", score("BOVA Score", bova("95", true, false, "100")), "4");
+eq("BOVA 7", score("BOVA Score", bova("95", true, true, "115")), "7");
+eq("BOVA stage III", run("BOVA Score", bova("95", true, true, "115")).details, "High Risk (Stage III)");
+eq("BOVA not applicable below SBP 90", run("BOVA Score", bova("85", true, true, "120")).details, "Not applicable");
+
+const pesi = (o) => Object.assign({age: "45", male: false, cancer_pe: false, heart_failure: false, chronic_lung: false, pulse: "90", systolic_bp: "120",
+  respiratory_rate: "16", temperature: "37", altered_mental: false, o2_sat: "97"}, o);
+eq("PESI 45", score("PESI", pesi({})), "45");
+eq("PESI 86", score("PESI", pesi({age: "66", male: true, heart_failure: true, pulse: "100", systolic_bp: "110", respiratory_rate: "18", temperature: "36.5", o2_sat: "92"})), "86");
+eq("PESI 148", score("PESI", pesi({age: "58", chronic_lung: true, pulse: "112", systolic_bp: "105", respiratory_rate: "32", temperature: "35.5", o2_sat: "88"})), "148");
+eq("PESI class V", run("PESI", pesi({age: "72", male: true, cancer_pe: true, pulse: "115", systolic_bp: "95"})).details, "Class V (Very High Risk)");
+eq("sPESI age >80", score("sPESI", {age: "85", cancer_pe: false, heart_failure: false, chronic_lung: false, pulse: "90", systolic_bp: "120", o2_sat: "95"}), "1");
+
+// ---- Arterial ----
+const chads = (o) => Object.assign({age: "50", female: false, chf: false, hypertension: false, diabetes: false, stroke_tia: false, vascular_disease: false}, o);
+eq("CHA2DS2-VASc 76F HTN DM", score("CHA₂DS₂-VASc", chads({age: "76", female: true, hypertension: true, diabetes: true})), "5");
+eq("CHA2DS2-VASc 68F HTN", score("CHA₂DS₂-VASc", chads({age: "68", female: true, hypertension: true})), "3");
+eq("CHA2DS2-VASc 68F HTN risks", /3\.2%.*4\.6%/s.test(run("CHA₂DS₂-VASc", chads({age: "68", female: true, hypertension: true})).text), true);
+eq("CHA2DS2-VASc 0", score("CHA₂DS₂-VASc", chads({})), "0");
+
+const wifi = (u, g, i, f, method = "ABI") => run("WIfI Classification", {wifi_ulcer: u + " - x", wifi_gangrene: g + " - x", wifi_foot_infection: f + " - x",
+  wifi_ischemia_method: method, [{"ABI": "wifi_abi", "Toe Pressure": "wifi_toe_pressure"}[method]]: i + " - x"});
+eq("WIfI MDCalc W0 I0 fI3", wifi(0, 0, 0, 3).details, "W0 - I0 - fI3, Stage 3");
+eq("WIfI MDCalc W2 I2 fI2", wifi(2, 0, 2, 2).details, "W2 - I2 - fI2, Stage 4");
+eq("WIfI wound = worse of ulcer and gangrene", wifi(0, 2, 2, 1, "Toe Pressure").details, "W2 - I2 - fI1, Stage 4");
+eq("WIfI waits for the method's measurement", run("WIfI Classification", {wifi_ulcer: "0 - x", wifi_gangrene: "0 - x", wifi_foot_infection: "0 - x", wifi_ischemia_method: "ABI"}).need.join(), "wifi_abi");
+// The SVS table (all 64 cells as MDCalc returned them, except W0 I1 fI2, where
+// MDCalc shows 1 while labelling it moderate risk; the SVS table and the app give 3).
+const WIFI = [[[1, 1, 2, 3], [1, 2, 3, 4], [2, 2, 3, 4], [2, 3, 3, 4]], [[1, 1, 2, 3], [1, 2, 3, 4], [2, 3, 4, 4], [3, 3, 4, 4]],
+              [[2, 2, 3, 4], [3, 3, 4, 4], [3, 4, 4, 4], [4, 4, 4, 4]], [[3, 3, 4, 4], [4, 4, 4, 4], [4, 4, 4, 4], [4, 4, 4, 4]]];
+let wifiOk = 0;
+for (let wd = 0; wd < 4; wd++) for (let i = 0; i < 4; i++) for (let f = 0; f < 4; f++) {
+  const got = wifi(wd, 0, i, f).score; if (got === String(WIFI[wd][i][f])) wifiOk++; else eq(`WIfI W${wd} I${i} fI${f}`, got, String(WIFI[wd][i][f]));
+}
+eq("WIfI stages (64 cells)", wifiOk, 64);
+
+// ---- Questionnaires ----
+const IPSS = ["ipss_q1_urinary_frequency", "ipss_q2_nocturia", "ipss_q3_weak_stream", "ipss_q4_intermittency", "ipss_q5_incomplete_emptying", "ipss_q6_straining", "ipss_q7_urgency"];
+const ipss = {}; IPSS.forEach(k => ipss[k] = "x (3)");
+const ip = run("IPSS", ipss); eq("IPSS all 3s", ip.score, "21"); eq("IPSS band", ip.text, "Severe symptoms");
+eq("IPSS blank needs answers", run("IPSS", {}).need.length, 7);
+eq("KOOS blank needs answers", run("KOOS", {}).score, undefined);
+eq("WOMAC blank needs answers", run("WOMAC", {}).score, undefined);
+
+console.log(fails ? "\n" + fails + " FAILED" : "\nall passed (" + C.names.length + " calculators)");
 process.exit(fails ? 1 : 0);
