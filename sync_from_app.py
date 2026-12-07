@@ -11,6 +11,9 @@ The app (IR-Essentials, Flutter) is the source of truth. This script:
   * reads lib/constants/procedure_icons.dart and writes assets/icons/icons.json:
     the icon-name -> file map, the alias spellings, and the procedure-name
     overrides, so build.py picks the same icon for each guide as the app does;
+  * reads lib/constants/procedure_categories.dart and writes
+    static/categories.json: the seven guide categories and which guide goes
+    in which, so the site files each guide where the app does;
   * reads the calculator categories, inputs and fields from the app's
     lib/pages/calculators_page.dart and lib/utils/calculator_engine.dart and
     writes static/calculators.json, the form the /calculators/ page shows.
@@ -42,6 +45,7 @@ SUPPLY = SITE / "assets" / "supply"
 MANIFEST = ICONS / "icons.json"
 CALCULATORS = SITE / "static" / "calculators.json"
 ENGINE_JS = SITE / "static" / "calculator_engine.js"
+CATEGORIES = SITE / "static" / "categories.json"
 
 # Entry point compiled with the app's CalculatorEngine into static/calculator_engine.js.
 # It defines one global, GWEngine(name, valuesJson) -> resultJson, so the site
@@ -254,6 +258,21 @@ def dart_const(src: str, name: str):
     return _DartReader(src, m.end()).value()
 
 
+def procedure_categories(dart: str) -> dict:
+    """The category tables from the app's procedure_categories.dart."""
+    names = dict(re.findall(r"static const (\w+) = '([^']*)';", dart))
+    order = re.search(r"static const all = \[(.*?)\];", dart, re.S)
+    if not order:
+        raise ValueError("ProcedureCategories.all not found")
+    all_ = [names[n] for n in re.findall(r"\w+", order.group(1))]
+    by_procedure = dart_const(dart, "byProcedure")
+    from_old = dart_const(dart, "fromOld")
+    for cat in [*by_procedure.values(), *from_old.values()]:
+        if cat not in all_:
+            raise ValueError(f"procedure_categories.dart uses unknown category {cat!r}")
+    return {"all": all_, "byProcedure": by_procedure, "fromOld": from_old}
+
+
 def calculator_tables(page: str, engine: str) -> dict:
     """calculators.json, built the way the app's Calculators page builds its form."""
     cats = []
@@ -338,6 +357,12 @@ def main() -> None:
             print(f"updated  {name}")
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"wrote    {MANIFEST.relative_to(SITE)} ({len(wanted)} icons)")
+
+    cats = procedure_categories((app / "lib" / "constants" / "procedure_categories.dart").read_text(encoding="utf-8"))
+    out = json.dumps(cats, indent=1, ensure_ascii=False) + "\n"
+    if not CATEGORIES.exists() or CATEGORIES.read_text(encoding="utf-8") != out:
+        CATEGORIES.write_text(out, encoding="utf-8")
+        print(f"wrote    {CATEGORIES.relative_to(SITE)} ({len(cats['byProcedure'])} guides in {len(cats['all'])} categories)")
 
     page = app / "lib" / "pages" / "calculators_page.dart"
     engine = app / "lib" / "utils" / "calculator_engine.dart"

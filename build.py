@@ -73,24 +73,34 @@ FIREBASE_COLLECTION = "procedures_test"  # same collection lib/services/procedur
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
-    "Pulmonary": "#7A96AD",
-    "Lymphatic": "#7FA08A",
-    "Aortic": "#B2685C",
-    "Lower Extremity": "#7481A6",
-    "Upper Extremity": "#B98A63",
-    "Hepatobiliary": "#8E7699",
-    "Hepatobiliary/Portal": "#8E7699",
-    "Endocrine": "#B07E8E",
-    "GU/Pelvic": "#BE9A5E",
-    "Trauma": "#9E5F57",
-    "MSK": "#5F8F8C",
-    "Pain": "#97A25E",
-    "Vascular/Multisystem": "#8A8296",
+    "Cardiovascular": "#B5574B",
+    "Abdominal/GI": "#6E9B76",
+    "GU": "#CFAE55",
+    "MSK": "#C47A45",
+    "Endocrine": "#C07A93",
+    "Pulmonary": "#7FAFCB",
+    "Venous": "#4F6A99",
 }
 NEUTRAL = "#8C8A85"
 
-# Category names that mean the same thing, shown under one label on the site.
-CATEGORY_ALIASES = {"Hepatobiliary/Portal": "Hepatobiliary"}
+# The app's seven guide categories and where each guide goes
+# (lib/constants/procedure_categories.dart, copied by sync_from_app.py).
+CATEGORIES = json.loads((STATIC / "categories.json").read_text(encoding="utf-8"))
+
+
+def category_for(name: str, category: str) -> str:
+    """One of the seven categories, as the app's ProcedureCategories.resolve."""
+    by_name = CATEGORIES["byProcedure"].get(name.strip())
+    if by_name:
+        return by_name
+    if category in CATEGORIES["all"]:
+        return category
+    return CATEGORIES["fromOld"].get(category, CATEGORIES["all"][0])
+
+
+def category_rank(category: str) -> int:
+    return CATEGORIES["all"].index(category) if category in CATEGORIES["all"] else len(CATEGORIES["all"])
+
 
 LEVELS = [
     ("hy", "High Yield", "The essentials, fast"),
@@ -565,7 +575,7 @@ def build_index(articles: list[dict]) -> str:
 
 
 def build_library(articles: list[dict]) -> str:
-    cats = sorted({a["category"] for a in articles})
+    cats = sorted({a["category"] for a in articles}, key=category_rank)
     chips = '<button class="chip" type="button" data-cat-chip="all" aria-pressed="true">All</button>' + "".join(
         f'<button class="chip" type="button" data-cat-chip="{e(c)}" aria-pressed="false">{e(c)}</button>' for c in cats
     )
@@ -1005,7 +1015,7 @@ def main() -> None:
         for lvl, _, _ in LEVELS:
             if not isinstance(data.get(lvl), dict):
                 data[lvl] = {}
-        data["category"] = CATEGORY_ALIASES.get(data["category"], data["category"])
+        data["category"] = category_for(data["name"], data["category"])
         has_content = any(data[lvl].get("description") or data[lvl].get("steps") for lvl, _, _ in LEVELS)
         if not data["name"] or not has_content or data.get("published") is False:
             skipped.append(stem)
@@ -1014,7 +1024,7 @@ def main() -> None:
         data["_stem"] = stem
         articles.append(data)
     # Group by category, then name — same feel as the app's procedure list.
-    articles.sort(key=lambda a: (a["category"], a["name"]))
+    articles.sort(key=lambda a: (category_rank(a["category"]), a["name"]))
 
     if OUT.exists():
         shutil.rmtree(OUT)
