@@ -370,17 +370,17 @@ def article_card(a: dict) -> str:
 
 # Mirrors lib/pages/meet_the_team_page.dart in the app; photos live in static/team/.
 FOUNDERS = [
-    ("hossam_zaki", "Hossam Zaki, MD", "Co-Founder", "Duke VIR"),
-    ("faisal_al_qawasmi", "Faisal Al-Qawasmi, MD", "Co-Founder", "Wash U MIR VIR"),
-    ("layth_alkhani", "Layth Alkhani", "Co-Founder", "Northwestern Feinberg Medical School"),
+    ("hossam_zaki", "Hossam Zaki, MD", "Co-Founder", "Duke IR/DR"),
+    ("faisal_al_qawasmi", "Faisal Al-Qawasmi, MD", "Co-Founder", "Mallinckrodt Institute of Radiology IR/DR"),
+    ("layth_alkhani", "Layth Alkhani", "Co-Founder", "Northwestern University Feinberg School of Medicine"),
 ]
 EDITORS = [
-    ("osman_ahmed", "Dr. Osman Ahmed", "FSIR FCIRSE", "JVI, University of Utah"),
-    ("sun_ho_ahn", "Dr. Sun Ho Ahn", "FSIR", "Brown University"),
-    ("justin_mcwilliams", "Dr. Justin McWilliams", "FSIR", "UCLA"),
-    ("marwan_moussa", "Dr. Marwan Moussa", "", "BIDMC"),
-    ("matthew_ramsey", "Dr. Matthew Ramsey", "", "Mayo Clinic Jacksonville"),
-    ("michael_tanious", "Michael Tanious MD", "", "UIHealth"),
+    ("osman_ahmed", "Osman Ahmed, MD", "FSIR FCIRSE", "JVI, University of Utah"),
+    ("sun_ho_ahn", "Sun Ho Ahn, MD", "FSIR", "Brown University"),
+    ("justin_mcwilliams", "Justin McWilliams, MD", "FSIR", "UCLA"),
+    ("marwan_moussa", "Marwan Moussa, MD", "", "BIDMC"),
+    ("matthew_ramsey", "Matthew Ramsey, MD", "", "Mayo Clinic Jacksonville"),
+    ("michael_tanious", "Michael Tanious, MD", "", "UIHealth"),
 ]
 
 
