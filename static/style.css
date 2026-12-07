@@ -138,18 +138,19 @@ h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.
   .duo .device { max-width: 44vw; }
 }
 
-/* Category icon tile: SVG used as a mask so it takes the category color */
+/* Category icon tile: SVG used as a mask so it takes the category color.
+   Same proportions as the app's IconContainer: the icon is half the tile. */
 .cat-icon {
-  flex: none; width: 44px; height: 44px; border-radius: var(--r);
+  flex: none; width: 52px; height: 52px; border-radius: 14px;
   background: color-mix(in srgb, var(--c) 15%, transparent);
   display: grid; place-items: center;
 }
 .cat-icon span {
-  width: 28px; height: 28px; background: var(--c);
+  width: 26px; height: 26px; background: var(--c);
   -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
 }
 .cat-icon.lg { width: 56px; height: 56px; border-radius: 14px; }
-.cat-icon.lg span { width: 36px; height: 36px; }
+.cat-icon.lg span { width: 28px; height: 28px; }
 
 /* ---------- Sections ---------- */
 section.block { padding: 88px 0; border-top: 1px solid var(--divider); }
