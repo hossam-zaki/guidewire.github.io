@@ -60,7 +60,7 @@ shared as "Anyone with the link".
 ## Keeping in step with the app
 
 The app ([IR-Essentials](https://github.com/hossam-zaki/IR-Essentials)) is the
-source of truth for icons and calculators. Guide text comes from the same
+source of truth for icons, guide categories and calculators. Guide text comes from the same
 Firestore collection, so content edits show up on the next build without any
 change here. After changing icons or calculators in the app, run, with both
 repos checked out side by side and the Dart SDK installed (it comes with
@@ -69,6 +69,7 @@ Flutter):
 ```bash
 python3 sync_from_app.py ../IR-Essentials
 python3 tests/test_icons.py
+python3 tests/test_categories.py
 node tests/calculators.test.js
 node tests/calculators_vs_app.test.js ../IR-Essentials
 ```
@@ -83,6 +84,11 @@ node tests/calculators_vs_app.test.js ../IR-Essentials
   procedures, HAE) and alias spellings. Each copied icon gets a small SVG filter
   that keeps its white highlights see-through under the site's CSS-mask tint,
   matching the app's colour filter;
+- writes `static/categories.json` from the app's
+  `lib/constants/procedure_categories.dart`: the seven guide categories
+  (Cardiovascular, Abdominal/GI, GU, MSK, Endocrine, Pulmonary, Venous) and
+  which guide goes in which. Firestore still holds older, finer categories;
+  `build.py` maps them the same way the app does;
 - writes `static/calculators.json` (categories, inputs, labels, options, help
   text) from the app's `lib/pages/calculators_page.dart` and
   `lib/utils/calculator_engine.dart`;

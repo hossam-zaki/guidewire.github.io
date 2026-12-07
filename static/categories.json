@@ -1,0 +1,52 @@
+{
+ "all": [
+  "Cardiovascular",
+  "Abdominal/GI",
+  "GU",
+  "MSK",
+  "Endocrine",
+  "Pulmonary",
+  "Venous"
+ ],
+ "byProcedure": {
+  "Aortoiliac Disease": "Cardiovascular",
+  "Peripheral Arterial Disease": "Cardiovascular",
+  "Biliary Drainage": "Abdominal/GI",
+  "Gastrostomy Tube Placement": "Abdominal/GI",
+  "Hemorrhoid Artery Embolization": "Abdominal/GI",
+  "Liver Ablation": "Abdominal/GI",
+  "Paracentesis": "Abdominal/GI",
+  "Percutaneous Transesophageal Gastrostomy": "Abdominal/GI",
+  "Splenic Artery Embolization": "Abdominal/GI",
+  "Transarterial Chemoembolization": "Abdominal/GI",
+  "Kidney Biopsy": "GU",
+  "Prostate Artery Embolization": "GU",
+  "Uterine Artery Embolization": "GU",
+  "Genicular Artery Embolization": "MSK",
+  "Adrenal Vein Sampling": "Endocrine",
+  "PE Catheter-Directed Thrombolysis": "Pulmonary",
+  "PE Systemic Thrombolysis": "Pulmonary",
+  "PE Thrombectomy: Inari FlowTriever": "Pulmonary",
+  "PE Thrombectomy: Penumbra Indigo": "Pulmonary",
+  "Acute Deep Venous Thrombosis": "Venous",
+  "Dialysis Interventions": "Venous",
+  "Inferior Vena Cava (IVC) Filter Placement": "Venous",
+  "Inferior Vena Cava (IVC) Filter Removal": "Venous"
+ },
+ "fromOld": {
+  "Aortic": "Cardiovascular",
+  "Lower Extremity": "Cardiovascular",
+  "Upper Extremity": "Cardiovascular",
+  "Vascular/Multisystem": "Cardiovascular",
+  "Trauma": "Cardiovascular",
+  "Hepatobiliary": "Abdominal/GI",
+  "Hepatobiliary/Portal": "Abdominal/GI",
+  "GI": "Abdominal/GI",
+  "GU/Pelvic": "GU",
+  "Genitourinary": "GU",
+  "Pain": "MSK",
+  "Musculoskeletal": "MSK",
+  "Lymphatic": "Venous",
+  "Venous Interventions": "Venous"
+ }
+}
