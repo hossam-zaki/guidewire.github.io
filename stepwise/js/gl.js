@@ -83,7 +83,7 @@
   }
 
   /* ---------- a closed, tapering tube around a centreline ---------- */
-  function tubeGeometry(T, pts, radii, seg) {
+  function tubeRings(pts, radii, seg) {
     var N = pts.length, i, j;
     var tan = [], nor = [], bin = [];
     for (i = 0; i < N; i++) {
@@ -108,7 +108,7 @@
       bin[i] = nrm(cross(tan[i], n));
     }
 
-    var pos = [], idx = [];
+    var pos = [];
     for (i = 0; i < N; i++) {
       for (j = 0; j <= seg; j++) {
         var th = j / seg * Math.PI * 2;
@@ -118,6 +118,12 @@
                  pts[i][2] + (nor[i][2] * c + bin[i][2] * s) * r);
       }
     }
+    return pos;
+  }
+
+  function tubeGeometry(T, pts, radii, seg) {
+    var N = pts.length, i, j;
+    var pos = tubeRings(pts, radii, seg), idx = [];
     for (i = 0; i < N - 1; i++) {
       for (j = 0; j < seg; j++) {
         var a0 = i * (seg + 1) + j, b0 = a0 + 1, c0 = a0 + seg + 1, d0 = c0 + 1;
@@ -151,6 +157,50 @@
     return g;
   }
 
+  /* The same tube cut into closed pieces between the given point indices.
+     Adjacent pieces share their boundary ring exactly, so their caps cancel
+     and the pieces sum to the whole tube. Used for veins: a long thick tube
+     whose fill varies along it reads its path length badly far from the
+     mesh's reference depth, and a vein that fills from a junction partway
+     along has to change from empty to full exactly at a cut. */
+  function tubePieces(T, pts, radii, seg, cuts) {
+    var N = pts.length, all = tubeRings(pts, radii, seg), out = [];
+    var along = [0];
+    for (var i = 1; i < N; i++) {
+      along.push(along[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1],
+                                           pts[i][2] - pts[i - 1][2]));
+    }
+    var ks = cuts.filter(function (k) { return k > 0 && k < N - 1; });
+    ks = [0].concat(ks, [N - 1]).sort(function (a, b) { return a - b; })
+      .filter(function (k, i, a) { return i === 0 || k !== a[i - 1]; });
+    for (var p = 0; p < ks.length - 1; p++) {
+      var i0 = ks[p], i1 = ks[p + 1], n = i1 - i0 + 1, j, r;
+      var pos = all.slice(i0 * (seg + 1) * 3, (i1 + 1) * (seg + 1) * 3), idx = [], al = [];
+      for (r = 0; r < n - 1; r++) {
+        for (j = 0; j < seg; j++) {
+          var a0 = r * (seg + 1) + j, b0 = a0 + 1, c0 = a0 + seg + 1, d0 = c0 + 1;
+          idx.push(a0, b0, c0, b0, d0, c0);
+        }
+      }
+      var ca = pos.length / 3;
+      pos.push(pts[i0][0], pts[i0][1], pts[i0][2]);
+      for (j = 0; j < seg; j++) idx.push(ca, j + 1, j);
+      var cb = pos.length / 3;
+      pos.push(pts[i1][0], pts[i1][1], pts[i1][2]);
+      var base = (n - 1) * (seg + 1);
+      for (j = 0; j < seg; j++) idx.push(cb, base + j, base + j + 1);
+      for (r = 0; r < n; r++) for (j = 0; j <= seg; j++) al.push(along[i0 + r]);
+      al.push(along[i0], along[i1]);
+      var g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      g.setAttribute('aAlong', new T.Float32BufferAttribute(al, 1));
+      g.setAttribute('aArrive', new T.Float32BufferAttribute(new Float32Array(al.length), 1));
+      g.setIndex(idx);
+      out.push({ geometry: g, s0: along[i0], s1: along[i1] });
+    }
+    return out;
+  }
+
   /* a closed prism from a flat polygon, for the bony plates */
   function prismGeometry(T, poly, thick) {
     var n = poly.length, i;
@@ -172,6 +222,25 @@
     var g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     g.setIndex(idx);
+    return g;
+  }
+
+  /* A closed mesh from patient-gi-organs.js (tools/patient_gi/meshes.py
+     encode()): vertices are per-axis deltas in half-millimetres, in the order
+     the faces first use them; each face index is (high-water mark - index),
+     so 0 means the next new vertex. */
+  function decodeMesh(T, m) {
+    var pos = new Float32Array(m.nv * 3), x = 0, y = 0, z = 0, i;
+    for (i = 0; i < m.nv; i++) {
+      x += m.v[i * 3]; y += m.v[i * 3 + 1]; z += m.v[i * 3 + 2];
+      pos[i * 3] = x * 0.5; pos[i * 3 + 1] = y * 0.5; pos[i * 3 + 2] = z * 0.5;
+    }
+    var idx = new (m.nv > 65535 ? Uint32Array : Uint16Array)(m.f.length), hwm = 0;
+    for (i = 0; i < m.f.length; i++) idx[i] = m.f[i] === 0 ? hwm++ : hwm - m.f[i];
+    var g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    g.setAttribute('aArrive', new T.Float32BufferAttribute(new Float32Array(m.nv), 1));
+    g.setIndex(new T.BufferAttribute(idx, 1));
     return g;
   }
 
@@ -201,13 +270,20 @@
        curve: 1 an artery (fast rise, hold, washout), 2 a tumour blush (later
        and slower, the capillary phase), 3 extravasation, which arrives and
        then KEEPS accumulating after the arteries have cleared -- the sign
-       that separates a bleed from a blush. */
+       that separates a bleed from a blush. 4 is an organ's parenchymal
+       (capillary) phase, which builds after its arteries have filled and
+       outlasts them; 5 is a draining vein, which fills last and fainter.
+       The filled still is the arterial phase: the parenchyma shows only as a
+       faint haze in it, and the veins not at all. */
     'float conc(){',
-    '  if (uKind < 0.5 || uTime < 0.0) return 1.0;',
+    '  if (uKind < 0.5) return 1.0;',
+    '  if (uTime < 0.0) return uKind > 4.5 ? 0.0 : uKind > 3.5 ? 0.3 : 1.0;',
     '  float t = uTime - vArrive;',
     '  if (uKind < 1.5) return smoothstep(0.0, 0.32, t) * (1.0 - smoothstep(1.8, 3.6, t));',
     '  if (uKind < 2.5) return smoothstep(0.35, 1.6, t) * (1.0 - smoothstep(3.4, 6.2, t));',
-    '  return smoothstep(0.25, 2.8, t);',
+    '  if (uKind < 3.5) return smoothstep(0.25, 2.8, t);',
+    '  if (uKind < 4.5) return smoothstep(0.1, 2.2, t) * (1.0 - smoothstep(3.0, 8.5, t));',
+    '  return smoothstep(0.0, 1.5, t) * (1.0 - smoothstep(3.0, 7.5, t));',
     '}',
     'void main(){',
     '  float s = gl_FrontFacing ? -1.0 : 1.0;',
@@ -492,9 +568,26 @@
        disagree about where a bone is. Every part is a closed mesh, which
        is what the thickness pass needs to read a path length from it. */
     var SK = global.UAESkeleton;
+    this.skCommon = new T.Group();
     (SK ? SK.common(T) : []).forEach(function (b) {
-      self.scenes.bone.add(new T.Mesh(b.geometry, self.mats.bone));
+      self.skCommon.add(new T.Mesh(b.geometry, self.mats.bone));
     });
+    this.scenes.bone.add(this.skCommon);
+
+    /* The GI patient's own skeleton, segmented from the same CT as its
+       arteries. It replaces the authored bones in that case only. */
+    this.patientBones = new T.Group();
+    (M.PATIENT_BONES || []).forEach(function (b) {
+      self.patientBones.add(new T.Mesh(decodeMesh(T, b.mesh), self.mats.bone));
+    });
+    this.patientBones.visible = false;
+    this.scenes.bone.add(this.patientBones);
+    this.patientSoft = new T.Group();
+    (M.PATIENT_SOFT || []).forEach(function (o) {
+      self.patientSoft.add(new T.Mesh(decodeMesh(T, o.mesh), o.soft === 1 ? self.mats.soft : self._thickMat(o.soft)));
+    });
+    this.patientSoft.visible = false;
+    this.scenes.soft.add(this.patientSoft);
 
     /* Both pelvises are built once and the live one is shown, as the organs
        are. Only one may be visible at a time: the thickness pass sums every
@@ -544,15 +637,53 @@
        faint parenchymal stain in the iodine pass that arrives after its
        feeding arteries and washes out with them. That stain is what draws
        the organ's outline on a real hepatic or celiac run. */
+    var softMats = {};
     this.stains = (M.STAINS || []).map(function (st) {
-      var soft = new T.Mesh(prismGeometry(T, st.outline, st.depth), self.mats.soft);
+      var g;
+      if (st.mesh) {
+        /* a segmented organ territory: its real shape, so the stain is
+           densest where the organ is thickest along the beam */
+        g = decodeMesh(T, st.mesh);
+      } else {
+        g = prismGeometry(T, st.outline, st.depth);
+        g.setAttribute('aArrive', new T.Float32BufferAttribute(
+          new Float32Array(g.attributes.position.count), 1));
+      }
+      var sm = st.soft === undefined || st.soft === 1 ? self.mats.soft :
+        (softMats[st.soft] = softMats[st.soft] || self._thickMat(st.soft));
+      var soft = new T.Mesh(g, sm);
       self.scenes.soft.add(soft);
-      var g = prismGeometry(T, st.outline, st.depth);
-      g.setAttribute('aArrive', new T.Float32BufferAttribute(
-        new Float32Array(g.attributes.position.count), 1));
-      var stain = new T.Mesh(g, self._thickMat(st.scale, groupTint(st.tint), 2));
+      var stain = new T.Mesh(g, self._thickMat(st.scale, groupTint(st.tint), st.parenchyma ? 4 : 2));
       self.scenes.iodine.add(stain);
-      return { st: st, soft: soft, stain: stain };
+      /* the liver's second, portal-venous stain needs its own arrival times */
+      var portal = null;
+      if (st.portal) {
+        var pg = decodeMesh(T, st.mesh);
+        portal = new T.Mesh(pg, self._thickMat(st.scale * st.portal, groupTint(st.tint), 4));
+        portal.visible = false;
+        self.scenes.iodine.add(portal);
+      }
+      return { st: st, soft: soft, stain: stain, portal: portal };
+    });
+
+    /* Draining veins (portal venous phase): tubes like the arteries, filled
+       per vertex from where contrast enters them. */
+    this.veins = (M.VEINS || []).map(function (v) {
+      var radii = v.dw.map(function (d) { return Math.max(0.3, d * 0.5); });
+      /* cut where other veins join, and every ten points (~30 mm) */
+      var cuts = [];
+      v.links.forEach(function (l) {
+        for (var k = 0; k < v.along.length; k++) if (Math.abs(v.along[k] - l.at) < 0.01) cuts.push(k);
+      });
+      for (var k = 10; k < v.pts.length - 4; k += 10) cuts.push(k);
+      var mat = self._thickMat(v.scale, groupTint('cava'), 5);
+      var pieces = tubePieces(T, v.pts, radii, v.dw[0] > 6 ? 16 : 10, cuts).map(function (pc) {
+        var m = new T.Mesh(pc.geometry, mat);
+        m.visible = false;
+        self.scenes.iodine.add(m);
+        return { mesh: m, s0: pc.s0, s1: pc.s1 };
+      });
+      return { v: v, mat: mat, pieces: pieces };
     });
 
     this.fibroids = M.FIBROIDS.map(function (f, fi) {
@@ -701,10 +832,14 @@
     });
     /* IVC filter placement is not sex-specific and has no pelvis of its
        own; fall back rather than showing none at all. */
+    var ownBones = proc === 'gi' && this.patientBones.children.length > 0;
     var pelvisKey = this.pelvises[proc] ? proc : 'uae';
     Object.keys(this.pelvises).forEach(function (k) {
-      self.pelvises[k].visible = (k === pelvisKey);
+      self.pelvises[k].visible = !ownBones && (k === pelvisKey);
     }, this);
+    this.skCommon.visible = !ownBones;
+    this.patientBones.visible = ownBones;
+    this.patientSoft.visible = proc === 'gi';
     /* Transit times depend on where the catheter is, so they are rebuilt
        whenever the run, the procedure or the anatomical variant changes,
        and never per frame: playback only moves the clock. */
@@ -727,6 +862,34 @@
         ar.array.fill(t === null ? 1e4 : t);
         ar.needsUpdate = true;
       });
+      var flow = M.veinFlow ? M.veinFlow(run.roots) : { entries: {}, load: {} };
+      var ent = flow.entries;
+      var pa = M.portalArrival ? M.portalArrival(ent) : null;
+      (this.stains || []).forEach(function (o) {
+        if (!o.portal) return;
+        o.portalFed = pa !== null;
+        var ar = o.portal.geometry.getAttribute('aArrive');
+        ar.array.fill(pa === null ? 1e4 : pa);
+        ar.needsUpdate = true;
+      });
+      (this.veins || []).forEach(function (o) {
+        var e = ent[o.v.id] || [];
+        o.fed = e.length > 0;
+        o.mat.uniforms.uScale.value = o.v.scale * (run.venous || 1) *
+          Math.max(0.22, Math.min(1, (flow.load[o.v.id] || 0) / M.VEIN_FULL_LOAD));
+        o.pieces.forEach(function (pc) {
+          var g = pc.mesh.geometry, al = g.getAttribute('aAlong').array, out = g.getAttribute('aArrive').array;
+          pc.fed = false;
+          for (var k = 0; k < out.length; k++) {
+            /* read each piece from its own interior, so a junction at its
+               boundary fills this piece wholly or not at all */
+            var t = M.veinTime(e, Math.max(pc.s0 + 0.02, Math.min(pc.s1 - 0.02, al[k])));
+            out[k] = isFinite(t) ? t : 1e4;
+            if (isFinite(t)) pc.fed = true;
+          }
+          g.getAttribute('aArrive').needsUpdate = true;
+        });
+      });
       this.fibroids.forEach(function (grp) {
         var t = M.noduleArrival(grp.userData.node, start);
         var tv = t === null ? 1e4 : t;
@@ -736,6 +899,14 @@
         });
       });
     }
+    (this.veins || []).forEach(function (o) {
+      o.pieces.forEach(function (pc) { pc.mesh.visible = !!o.fed && !!pc.fed && M.veinsLive(); });
+    });
+    /* the portal hepatogram belongs to the run, not to the arterial still */
+    var playing = typeof state.time === 'number' && state.time >= 0;
+    (this.stains || []).forEach(function (o) {
+      if (o.portal) o.portal.visible = playing && M.stainLive(o.st) && !!state.uterus && !!o.portalFed;
+    });
     var clock = (typeof state.time === 'number') ? state.time : -1;
     (this._timed || []).forEach(function (m) { m.uniforms.uTime.value = clock; });
 

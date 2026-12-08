@@ -397,6 +397,7 @@
     var ORGAN = { uae: 'Uterus', pae: 'Prostate', ivc: 'Organs', gi: 'Spleen', y90: 'Liver', sae: 'Spleen', pe: 'Lungs' };
     var BLUSH = { uae: 'Fibroids', pae: 'Adenomas', ivc: 'Blush', gi: 'Bleed', y90: 'Tumour', sae: 'Injury', pe: 'Blush' };
     var ot = document.querySelector('[data-toggle="uterus"]'), bt = document.querySelector('[data-toggle="blush"]');
+    if (M.STAINS.some(function (st) { return st.parenchyma; })) ORGAN.gi = 'Organs';
     if (ot) ot.textContent = ORGAN[state.proc] || 'Organ';
     if (bt) bt.textContent = BLUSH[state.proc] || 'Blush';
     document.querySelectorAll('[data-preset]').forEach(function (b) {
@@ -892,8 +893,31 @@
       end = Math.max(end, start[id] + v.len3 / M.velocity(v));
     });
     /* time for the last vessel to wash out; a bleed is watched for longer,
-       because persisting extravasation is the finding */
-    return end + (state.proc === 'gi' ? 5.5 : 3.8);
+       because persisting extravasation is the finding. Where the run has a
+       parenchymal and venous phase, it is filmed until those have cleared. */
+    var tail = end + (state.proc === 'gi' ? 5.5 : 3.8);
+    var ph = phaseInfo();
+    return ph ? Math.max(tail, ph.end) : tail;
+  }
+
+  /* the phases of the current run, or null where the model has none */
+  var phaseCache = { key: null, value: null };
+  function phaseInfo() {
+    if (!M.phases || !M.veinsLive || state.proc !== 'gi') return null;
+    var key = state.run + '|' + state.proc + '|' + M.activeVariant() + '|' + M.activeOrigin();
+    if (phaseCache.key !== key) {
+      phaseCache.key = key;
+      var ph = M.phases(M.RUNS[state.run].roots);
+      phaseCache.value = ph.parenchymal === null && ph.venous === null ? null : ph;
+    }
+    return phaseCache.value;
+  }
+  function phaseName(t) {
+    var ph = phaseInfo();
+    if (!ph || t < 0) return '';
+    if (ph.venous !== null && t >= ph.venous) return 'Venous';
+    if (ph.parenchymal !== null && t >= ph.parenchymal) return 'Parenchymal';
+    return 'Arterial';
   }
 
   function syncPlaybar() {
@@ -903,8 +927,11 @@
     $('pbPlay').innerHTML = play.raf ? '&#10073;&#10073;' : '&#9654;';
     $('pbPlay').setAttribute('aria-label', play.raf ? 'Pause' : 'Play');
     var fr = Math.min(Math.ceil(len * FPS_ACQ), Math.floor(Math.max(0, state.time) * FPS_ACQ) + 1);
+    var pn = filled ? '' : phaseName(state.time);
     $('pbRead').textContent = filled ? 'Filled' :
-      state.time.toFixed(1) + ' s \u00b7 F ' + fr + '/' + Math.ceil(len * FPS_ACQ);
+      state.time.toFixed(1) + ' s \u00b7 F ' + fr + '/' + Math.ceil(len * FPS_ACQ) +
+      (pn ? ' \u00b7 ' + pn : '');
+    $('pbRead').classList.toggle('phased', !!phaseInfo());
     $('pbFilled').classList.toggle('on', filled);
     $('pbFilled').setAttribute('aria-pressed', filled ? 'true' : 'false');
   }

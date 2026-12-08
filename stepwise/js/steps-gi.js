@@ -118,6 +118,7 @@
       ],
       specs: [
         ['Technique', 'Full-strength injection, long acquisition, watch the venous phase'],
+        ['Phases', 'Arterial · parenchymal blush of the organs the run feeds · venous return, here the splenic vein, SMV and IMV filling the portal vein — scrub through them in the viewer'],
         ['Definite sign', 'Contrast extravasating and persisting outside the lumen'],
         ['Indirect signs', 'Pseudoaneurysm · vascular tuft with early draining vein · abrupt cut-off'],
         ['If negative', 'Go to the next territory before concluding anything'],

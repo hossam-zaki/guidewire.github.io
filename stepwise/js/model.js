@@ -21,6 +21,9 @@
      that patient's arteries instead of the authored visceral tree below;
      every other procedure is unchanged. See tools/patient_gi/README.md. */
   var PATIENT = global.PatientGI || null;
+  /* Organs, bones and portal venous return segmented from the same CT
+     (patient-gi-organs.js). Only used with the patient's arteries. */
+  var PATIENT_ORG = PATIENT ? (global.PatientGIOrgans || null) : null;
 
   /* ---------- small vector helpers ---------- */
 
@@ -1923,6 +1926,49 @@
       }));
     });
   }
+  /* With the patient's organ meshes, the GI stains are those meshes, one per
+     arterial territory, so a selective run blushes only the part of an organ
+     its catheter position feeds. They replace the flat outlines above. */
+  if (PATIENT_ORG) {
+    for (var si = STAINS.length - 1; si >= 0; si--) if (STAINS[si].patient) STAINS.splice(si, 1);
+    (PATIENT_ORG.organs || []).forEach(function (o) {
+      STAINS.push({ id: o.id, name: o.name, organ: o.organ, procs: ['gi'],
+        feeders: o.feeders.slice(), scale: o.scale, tint: o.tint, delay: o.delay || 0,
+        drain: o.drain || null, soft: o.soft === undefined ? 1 : o.soft, mesh: o.mesh,
+        portal: o.portal || 0, flow: o.flow || 0,
+        outline: [], depth: 0, patient: true, parenchyma: true });
+    });
+  }
+  var PATIENT_BONES = PATIENT_ORG ? (PATIENT_ORG.bones || []) : [];
+  /* organs that never stain (gallbladder, bladder, heart) and the lungs as
+     air: soft tissue on the native image only */
+  var PATIENT_SOFT = PATIENT_ORG ? (PATIENT_ORG.soft || []) : [];
+
+  /* Portal venous return. Each vein is listed upstream first, with its points
+     in the direction of flow. Contrast enters a vein from the organs that
+     drain into it (at its start) and from other veins at the point where they
+     join it; it then travels at venous speed. */
+  var VEINS_RAW = PATIENT_ORG ? PATIENT_ORG.veins || [] : [];
+  var VEINS = VEINS_RAW.map(function (v) {
+    var pts = v.pts.map(function (p) { return p.slice(); }), along = [0];
+    for (var i = 1; i < pts.length; i++) {
+      along.push(along[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0],
+        pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]));
+    }
+    /* junctions are given as point indices (at_i on this vein, from_i on the
+       one it comes from) so they land exactly on a point, where gl.js cuts */
+    var links = (v.links || []).map(function (l) {
+      var o = { src: l.src, at: l.at_i !== undefined ? along[l.at_i] : (l.at || 0) };
+      if (l.from_i !== undefined) o.from_i = l.from_i;
+      return o;
+    });
+    return { id: v.id, name: v.name, pts: pts, dw: v.dw.slice(), along: along,
+             len: along[along.length - 1], drains: (v.drains || []).slice(),
+             links: links,
+             feeds: (v.feeds || []).map(function (f) { return Object.assign({}, f); }),
+             hilum: !!v.hilum, scale: v.scale || 0.32, procs: ['gi'] };
+  });
+
   BONES.forEach(function (b) {
     if (b.pts) b.pts = b.pts.map(tx);
     if (b.c) b.c = tx(b.c);
@@ -2381,7 +2427,116 @@
       var t = start[id] + v.len3 / velocity(v);
       if (hit === null || t < hit) hit = t;
     });
-    return hit;
+    return hit === null ? null : hit + (st.delay || 0);
+  }
+
+  /* ---------- phases: arterial, parenchymal, venous ----------
+
+     After the arteries a run shows the capillary (parenchymal) phase, the
+     organs it feeds blushing as a haze, then the venous phase: from the
+     spleen and bowel that is the splenic vein, SMV and IMV filling the portal
+     vein (indirect portography). Transit is how long contrast takes from the
+     organ's arteries to its draining vein; teaching numbers, like velocity().
+     A vein fills from the arteries it accompanies (feeds: the end of each
+     opacified artery plus the transit through its bed), from organs that
+     drain into it, and from the veins that join it (links). */
+  var V_VEIN = 85;                 /* mm/s */
+  var TRANSIT = { spleen: 3.0, stomach: 4.0, pancreas: 4.0, duodenum: 4.0, small_bowel: 4.5,
+                  colon: 5.0, kidney: 3.0, liver: 6.0 };
+
+  function veinsLive() { return VEINS.length && ACTIVE_PROC === 'gi'; }
+
+  /* {vein id: [{at, t}]}: where contrast enters each vein and when */
+  function veinEntries(rootIds) { return veinFlow(rootIds).entries; }
+
+  /* The same, with how much contrast each vein carries: a small territory
+     returns a faint vein, a whole spleen or small bowel a dense one. The
+     load is in units of a 1 mm artery's flow, summed downstream. */
+  var VEIN_FULL_LOAD = 30;
+  function veinFlow(rootIds) {
+    var out = {}, load = {};
+    if (!veinsLive()) return { entries: out, load: load };
+    var open = opacified(rootIds), start = arrivals(rootIds), drainT = {}, drainW = {};
+    STAINS.forEach(function (st) {
+      if (!st.drain || !stainLive(st) || !stainFed(st, open)) return;
+      var t = stainArrival(st, start);
+      if (t === null) return;
+      t += TRANSIT[st.organ] || 3;
+      if (drainT[st.drain] === undefined || t < drainT[st.drain]) drainT[st.drain] = t;
+      drainW[st.drain] = (drainW[st.drain] || 0) + (st.flow || 0);
+    });
+    VEINS.forEach(function (v) {
+      var e = [], w = 0;
+      v.drains.concat([v.id]).forEach(function (k) {
+        if (drainT[k] === undefined) return;
+        e.push({ at: 0, t: drainT[k] }); w += drainW[k] || 0;
+      });
+      v.feeds.forEach(function (f) {
+        var a = BY_ID[f.artery];
+        if (!a || !open[f.artery] || start[f.artery] === undefined) return;
+        e.push({ at: 0, t: start[f.artery] + a.len3 / velocity(a) + (f.transit || 3) });
+        w += a.w[1] * a.w[1];
+      });
+      v.links.forEach(function (l) {
+        var up = VEIN_BY_ID[l.src];
+        var t = up ? veinTime(out[up.id] || [], l.from_at === undefined ? up.len : l.from_at) : Infinity;
+        if (isFinite(t)) { e.push({ at: l.at || 0, t: t }); w += load[up.id] || 0; }
+      });
+      out[v.id] = e;
+      load[v.id] = w;
+    });
+    return { entries: out, load: load };
+  }
+  function veinTime(entries, s) {
+    var best = Infinity;
+    entries.forEach(function (e) {
+      if (s >= e.at - 0.01) best = Math.min(best, e.t + (s - e.at) / V_VEIN);
+    });
+    return best;
+  }
+  var VEIN_BY_ID = {};
+  VEINS.forEach(function (v) { VEIN_BY_ID[v.id] = v; });
+  VEINS.forEach(function (v) {
+    v.links.forEach(function (l) {
+      var up = VEIN_BY_ID[l.src];
+      l.from_at = up && l.from_i !== undefined ? up.along[l.from_i] : undefined;
+    });
+  });
+
+  /* Portal flow also opacifies the liver: the hepatogram of the late portal
+     phase, fainter than an arterial stain. When contrast reaches the porta. */
+  function portalArrival(entries) {
+    var t = null;
+    VEINS.forEach(function (v) {
+      if (!v.hilum) return;
+      var x = veinTime(entries[v.id] || [], v.len);
+      if (isFinite(x) && (t === null || x < t)) t = x;
+    });
+    return t === null ? null : t + 1.2;
+  }
+
+  /* when each phase begins on this run, and when the last of it has washed
+     out; null phases do not happen on it */
+  function phases(rootIds) {
+    var open = opacified(rootIds), start = arrivals(rootIds);
+    var par = null, parEnd = 0, ven = null, venEnd = 0;
+    STAINS.forEach(function (st) {
+      if (!st.parenchyma || !stainLive(st) || !stainFed(st, open)) return;
+      var t = stainArrival(st, start);
+      if (t === null) return;
+      if (par === null || t < par) par = t;
+      parEnd = Math.max(parEnd, t + 8.5);
+    });
+    var ent = veinEntries(rootIds), pa = portalArrival(ent);
+    if (pa !== null) parEnd = Math.max(parEnd, pa + 8.5);
+    VEINS.forEach(function (v) {
+      (ent[v.id] || []).forEach(function (e) {
+        if (ven === null || e.t < ven) ven = e.t;
+        venEnd = Math.max(venEnd, e.t + (v.len - e.at) / V_VEIN + 7.5);
+      });
+    });
+    return { parenchymal: par === null ? null : par + 0.9, venous: ven === null ? null : ven + 0.6,
+             end: Math.max(parEnd, venEnd) };
   }
 
   function nodules() {
@@ -2763,6 +2918,19 @@
       r.roots = [PROOT[k]];
       if (pr) { r.center = pr.center.slice(); r.fov = pr.fov; }
     });
+    /* A flush aortogram spreads its bolus over every branch, so the veins it
+       returns are fainter than after a selective injection. */
+    RUNS.gi_aorto.venous = 0.5;
+    /* With organs and portal return modelled, say what the late frames show. */
+    if (VEINS.length) {
+      var LATE = {
+        gi_celiac: ' Keep filming: the spleen and liver blush, then the splenic vein carries contrast into the portal vein.',
+        gi_cha: ' The liver blushes after the hepatic arteries; only the gastroduodenal territory returns, faintly, to the portal vein.',
+        gi_sma: ' Film into the venous phase: the mesenteric veins gather into the SMV and fill the portal vein.',
+        gi_ima: ' Late on, the inferior mesenteric vein climbs to the left of the aorta to the splenic vein.'
+      };
+      Object.keys(LATE).forEach(function (k) { if (RUNS[k]) RUNS[k].caption += LATE[k]; });
+    }
     RUNS.gi_aorto.caption = 'Flush aortogram from just above the celiac. This patient\u2019s three visceral origins, the renals and the iliac inflow. A lateral is what opens the origins; on an AP run they sit on the aorta.';
     (PATIENT.bleeds || []).forEach(function (b) {
       var src = BLEED_SOURCES[b.n - 1];
@@ -2868,6 +3036,9 @@
     opacified: opacified, arrivals: arrivals, velocity: velocity,
     noduleArrival: noduleArrival,
     STAINS: STAINS, stainLive: stainLive, stainFed: stainFed, stainArrival: stainArrival,
+    VEINS: VEINS, V_VEIN: V_VEIN, veinsLive: veinsLive, veinEntries: veinEntries, veinTime: veinTime,
+    portalArrival: portalArrival, veinFlow: veinFlow, VEIN_FULL_LOAD: VEIN_FULL_LOAD,
+    phases: phases, PATIENT_BONES: PATIENT_BONES, PATIENT_SOFT: PATIENT_SOFT,
     PATIENT: PATIENT ? PATIENT.meta : null,
     smooth: smooth, sub: sub, add: add, mul: mul, norm: norm, cross: cross, lerp3: lerp3
   };

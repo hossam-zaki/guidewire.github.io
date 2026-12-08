@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 /* the patient-derived GI anatomy loads first, exactly as in index.html */
-const source = fs.readFileSync(path.join(__dirname, '../js/patient-gi.js'), 'utf8') + '\n' +
-  fs.readFileSync(path.join(__dirname, '../js/model.js'), 'utf8');
+const source = ['patient-gi.js', 'patient-gi-organs.js', 'model.js']
+  .map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8')).join('\n');
 function load() {
   const sandbox = { window: {} };
   vm.runInNewContext(source, sandbox);
@@ -401,7 +401,10 @@ test('the GI case draws the patient and nothing else, and no other case draws th
     assert.equal(M.VESSELS.filter(v => v.patient && M.drawable(v)).length, 0, proc);
   }
   M.setProcedure('gi');
-  for (const id of ['p_liver', 'p_spleen']) assert.ok(M.stainLive(M.STAINS.find(s => s.id === id)), id);
+  for (const organ of ['liver', 'spleen']) {
+    const st = M.STAINS.filter(s => s.organ === organ);
+    assert.ok(st.length && st.every(s => s.patient && s.parenchyma && s.mesh && M.stainLive(s)), organ);
+  }
   assert.ok(!M.STAINS.filter(s => !s.patient).some(s => M.stainLive(s)), 'an authored organ stain is still live in GI');
 });
 
@@ -455,4 +458,100 @@ test('every patient bleeding point sits on the territory that feeds it', () => {
     assert.equal(M.RUNS.gi_super.roots.length, 1);
     assert.equal(M.RUNS.gi_super.roots[0], node.feeder);
   }
+});
+
+/* ---------- patient organs, bones and portal return (patient-gi-organs.js) ---------- */
+
+/* the same decoding gl.js does */
+function decodeMesh(m) {
+  const pos = [];
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < m.nv; i++) {
+    x += m.v[i * 3]; y += m.v[i * 3 + 1]; z += m.v[i * 3 + 2];
+    pos.push([x / 2, y / 2, z / 2]);
+  }
+  const idx = [];
+  let hwm = 0;
+  for (const c of m.f) idx.push(c === 0 ? hwm++ : hwm - c);
+  return { pos, idx };
+}
+
+test('every organ and bone mesh is closed and wound outward', () => {
+  const M = load();
+  const meshes = M.STAINS.filter(s => s.mesh).map(s => [s.id, s.mesh])
+    .concat(M.PATIENT_BONES.map(b => [b.id, b.mesh]));
+  assert.ok(meshes.length >= 2);
+  for (const [id, m] of meshes) {
+    const { pos, idx } = decodeMesh(m);
+    assert.equal(idx.length, m.nf * 3, id);
+    assert.ok(idx.every(i => i >= 0 && i < pos.length), id + ': index out of range');
+    /* closed: every edge is used once in each direction */
+    const edges = new Map();
+    let vol = 0;
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+      for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+        const k = p + ',' + q;
+        edges.set(k, (edges.get(k) || 0) + 1);
+      }
+      const A = pos[a], B = pos[b], C = pos[c];
+      vol += (A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) +
+              A[2] * (B[0] * C[1] - B[1] * C[0])) / 6;
+    }
+    let open = 0;
+    for (const [k, n] of edges) {
+      const [p, q] = k.split(',');
+      if (n !== 1 || edges.get(q + ',' + p) !== 1) open++;
+    }
+    assert.equal(open, 0, id + ': ' + open + ' unmatched edges');
+    assert.ok(vol > 0, id + ': inside out');
+  }
+});
+
+test('the patient organs sit where the patient arteries feed them', () => {
+  const M = load();
+  M.setProcedure('gi');
+  for (const st of M.STAINS.filter(s => s.parenchyma)) {
+    const { pos } = decodeMesh(st.mesh);
+    const c = [0, 1, 2].map(k => pos.reduce((s, p) => s + p[k], 0) / pos.length);
+    const r = Math.max(...pos.map(p => distance(p, c)));
+    /* each territory has at least one feeding artery reaching into it */
+    const d = Math.min(...st.feeders.map(id => pathDistance(c, M.BY_ID[id].dense)));
+    assert.ok(d < r + 10, st.id + ': feeders ' + d.toFixed(0) + ' mm from an organ of radius ' + r.toFixed(0));
+  }
+});
+
+test('a run goes arterial, then parenchymal, then venous', () => {
+  const M = load();
+  M.setProcedure('gi');
+  const ph = M.phases(M.RUNS.gi_celiac.roots);
+  assert.ok(ph.parenchymal > 1.5, 'parenchymal phase starts before the arteries have filled');
+  assert.ok(ph.venous > ph.parenchymal, 'veins before the parenchyma');
+  assert.ok(ph.end > ph.venous + 4);
+  /* contrast reaches the porta after it enters the splenic vein */
+  const ent = M.veinEntries(M.RUNS.gi_celiac.roots);
+  const spl = Math.min(...ent.v_splenic.map(e => e.t));
+  assert.ok(M.portalArrival(ent) > spl);
+  /* the SMA returns through the SMV; the IMA through the IMV, not the SMV */
+  const sma = M.veinEntries(M.RUNS.gi_sma.roots), ima = M.veinEntries(M.RUNS.gi_ima.roots);
+  assert.ok(sma.v_smv.length && sma.v_portal.length);
+  assert.ok(ima.v_imv.length && !ima.v_smv.length);
+  /* no veins outside the patient GI case */
+  M.setProcedure('uae');
+  assert.equal(Object.keys(M.veinEntries(['l_iia'])).length, 0);
+});
+
+test('veins are listed upstream first and carry what drains into them', () => {
+  const M = load();
+  M.setProcedure('gi');
+  const seen = new Set();
+  for (const v of M.VEINS) {
+    for (const l of v.links) assert.ok(seen.has(l.src), v.id + ' is listed before ' + l.src);
+    assert.ok(v.pts.length === v.dw.length && v.len > 5, v.id);
+    seen.add(v.id);
+  }
+  /* a hepatic injection returns only the gastroduodenal territory: a faint portal vein */
+  const cel = M.veinFlow(M.RUNS.gi_celiac.roots).load.v_portal;
+  const cha = M.veinFlow(M.RUNS.gi_cha.roots).load.v_portal || 0;
+  assert.ok(cel > 2 * cha, 'celiac ' + cel + ' vs CHA ' + cha);
 });

@@ -30,6 +30,33 @@ authored GI anatomy.
 - **Bone** is still the authored skeleton. A TotalSegmentator bone mask from the
   same CT can replace it later.
 
+## Organs, bones and the phases of a run
+
+`js/patient-gi-organs.js` (from `export_organs.py`) adds what a run shows after
+its arteries:
+
+- **Parenchymal phase.** Each organ is a closed mesh from the CT masks, split
+  into arterial territories (every voxel goes to the nearest feeding artery),
+  so a selective run blushes only the part of the organ it feeds. `gl.js`
+  reads the mesh's thickness along the beam, so the blush is densest where the
+  organ is thickest. The liver also takes a fainter portal-phase stain once
+  contrast reaches the porta.
+- **Venous phase.** The arterial-phase CTA does not opacify the portal system
+  well enough to segment, so `veins.py` lays the portal venous return out from
+  this patient's arteries: mesenteric, colic, gastric and intrahepatic portal
+  veins accompany their arteries; the splenic vein, SMV, IMV and portal vein
+  are placed from landmarks on them. These are extrapolated, like the fine
+  arterial branches.
+- **Bones and other organs.** With a TotalSegmentator result for the same CT
+  (`python3 export_organs.py D1_TS_fast.seg.nrrd`), `organs_ts.py` adds the
+  kidneys, stomach, duodenum, pancreas, small bowel and colon (each by
+  territory), the gallbladder, bladder, heart and lungs as soft tissue only, and
+  the patient's own skeleton, which then replaces the authored one in the GI
+  case.
+
+The playbar names the phase as a run plays (arterial, parenchymal, venous), and
+a run is filmed until its venous phase has cleared.
+
 ## Data source and publishing
 
 The CT comes from the research dataset used for segmentation work. Confirm that
@@ -49,7 +76,8 @@ python3 find_axis.py   # aorta and both iliac limbs -> aorta.json
 python3 assemble.py    # names the branches -> named.pkl
 python3 extend.py      # adds the extrapolated branches -> extended.pkl
 python3 export_js.py   # -> patient-gi.js (model frame, per-point calibre, runs, bleeds, stains)
-cp patient-gi.js ../path/to/repo/stepwise/js/
+python3 export_organs.py [D1_TS_fast.seg.nrrd]   # -> patient-gi-organs.js (organs, bones, veins)
+cp patient-gi.js patient-gi-organs.js ../path/to/repo/stepwise/js/
 cd ../path/to/repo/stepwise && node --test tests/*.test.js
 ```
 
