@@ -1,5 +1,38 @@
 # Accepted angiogram orientation
 
+## Update, 7 December 2026: wide aortograms intermittently read as PA
+
+A reviewer, then the user, saw the GI visceral aortogram (and the Y90
+aortogram) read as PA, "sometimes, not always", while R/L and ANT/POST were
+labelled correctly; the celiac and later selective runs looked right.
+Geometry, markers, LAO/RAO, the room view and the drag were all checked and
+correct. The cause was two depth cues disagreeing, which makes a projection
+image bistable (a Necker cube):
+
+- **Magnification.** `gl.js` had the eye at the tube (`DETECTOR_SIDE = -1`),
+  so posterior structures were magnified most and read as nearest. On a
+  wide field this is large: tube-side versus detector-side perspective moves
+  structures by 16.5% of the field on the GI aortogram (superior gluteals
+  worst), 15.7% on Y90, 12.4% on the pelvic run, 4.4% on celiac, under 1%
+  on CHA and superselective.
+- **Drag.** `app.js` `DRAG_SENSE` makes the anterior surface follow the
+  cursor, which reads anterior as nearest.
+
+On selective runs the magnification is negligible and the drag wins (AP).
+On the wide runs the magnification competes with it and the percept flips.
+
+For comparison, AngioSim (angiosim.io) uses the same frame and tube-side
+perspective but drags the other way (dragging right goes to LAO, so the
+posterior surface follows the cursor): its two cues agree, on posterior.
+
+Fix: keep the approved drag and make the magnification agree with it.
+`gl.js` now uses `DETECTOR_SIDE = 1`, `DISPLAY_MIRROR = 0` (the eye at the
+detector, anterior magnified most), which also matches `render.js` and
+`room3d.js`. The orthographic layout, LAO/RAO, CRA/CAU, markers and drag
+are unchanged. If either cue is ever changed, change the other with it.
+(A first attempt the same day flattened the perspective instead; that only
+weakened the conflict and the user still saw PA, so it was dropped.)
+
 ## Update, 4 December 2026: LAO and RAO corrected (user request)
 
 The user confirmed that going RAO actually showed LAO. LAO now views from

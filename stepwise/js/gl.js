@@ -36,25 +36,33 @@
 
   /* linear attenuation, per mm. Iodine is the real thing; bone and soft
      tissue are scaled down to what survives an imperfect mask subtraction. */
-  /* Where the perspective eye sits. The camera is the X-ray tube: a
-     radiograph is a central projection from the focal spot, so whatever is
-     nearer the tube is magnified more. In this model frame (y = posterior,
+  /* Where the perspective eye sits. In this model frame (y = posterior,
      after ROLL_180) the camera sits at o - c * SOD, so
-       +1  eye in FRONT of the patient: anterior vessels magnify most. This
-           was the setting until December 2026, and it made anterior read
-           as posterior to anyone used to a real C-arm.
-       -1  eye BEHIND the patient, the tube under the table: posterior
-           vessels magnify most and the inferior epigastric, nearest the
-           detector, is the least magnified, as in a real suite.
-     -1 views from behind, so the image is read from the detector side with
-     DISPLAY_MIRROR. Orthographically the picture is unchanged; only which
-     side is magnified changes. */
-  var DETECTOR_SIDE = -1;
+       +1  eye at the DETECTOR, in front of the patient: anterior vessels
+           magnify most.
+       -1  eye at the TUBE, behind the patient: posterior vessels magnify
+           most, as on a real C-arm. Needs DISPLAY_MIRROR to keep her left
+           on the image right.
+     The image has two depth cues, and they have to agree or the picture
+     flips between AP and PA from one look to the next (a Necker cube):
+     magnification, which says the bigger side is nearer, and the drag,
+     where the eye takes whatever follows the cursor as the near surface.
+     app.js DRAG_SENSE makes the anterior surface follow the cursor, so the
+     magnification must favour anterior too: +1. With -1 (December 2026
+     to this change) the two cues disagreed. On tight selective runs the
+     magnification is too small to matter and the drag won, so they read
+     AP; on the wide visceral, Y90 and pelvic aortograms the superior
+     gluteals and the back of the pelvis swell by up to 16% of the field,
+     the magnification won, and the run intermittently read PA. Flipping
+     either cue alone fixes it; this one keeps the drag the user approved. */
+  var DETECTOR_SIDE = 1;
 
   /* Reads the image from the detector side rather than from the tube,
-     which puts the patient's left back on the image right. Required by
-     DETECTOR_SIDE -1. */
-  var DISPLAY_MIRROR = 1;
+     which puts the patient's left back on the image right. Needed only
+     with DETECTOR_SIDE -1. */
+  var DISPLAY_MIRROR = 0;
+
+  var EYE_DIST = SOD;
 
   var MU_IODINE = 0.46;      /* undiluted contrast column, selective injection */
   var MU_BONE   = 0.0024;    /* what survives an imperfect mask */
@@ -420,7 +428,7 @@
       vertexShader: THICK_VERT, fragmentShader: THICK_FRAG,
       uniforms: {
         uTime: { value: -1 }, uKind: { value: kind || 0 },
-        uOffset: { value: SOD }, uScale: { value: scale },
+        uOffset: { value: EYE_DIST }, uScale: { value: scale },
         uTint: { value: new T.Vector3(tint ? tint[0] : 1, tint ? tint[1] : 1, tint ? tint[2] : 1) }
       },
       side: T.DoubleSide, depthTest: false, depthWrite: false,
@@ -636,10 +644,10 @@
     var u = [r[1] * c[2] - r[2] * c[1], r[2] * c[0] - r[0] * c[2], r[0] * c[1] - r[1] * c[0]];
     var o = run.center;
 
-    this.camera.position.set(o[0] - c[0] * SOD, o[1] - c[1] * SOD, o[2] - c[2] * SOD);
+    this.camera.position.set(o[0] - c[0] * EYE_DIST, o[1] - c[1] * EYE_DIST, o[2] - c[2] * EYE_DIST);
     this.camera.up.set(u[0], u[1], u[2]);
     this.camera.lookAt(o[0], o[1], o[2]);
-    this.camera.fov = 2 * Math.atan((run.fov / Math.min(1, aspect) / 2) / SOD) * 180 / Math.PI;
+    this.camera.fov = 2 * Math.atan((run.fov / Math.min(1, aspect) / 2) / EYE_DIST) * 180 / Math.PI;
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
   };
