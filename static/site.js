@@ -221,20 +221,54 @@
     });
   });
 
+  // ---------- Header and section menus (phones) ----------
+  const menus = document.querySelectorAll("details.nav-menu, details.toc-menu");
+  menus.forEach(function (m) {
+    m.addEventListener("click", function (ev) { if (ev.target.closest("a")) m.open = false; });
+  });
+  document.addEventListener("click", function (ev) {
+    menus.forEach(function (m) { if (m.open && !m.contains(ev.target)) m.open = false; });
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") menus.forEach(function (m) { m.open = false; });
+  });
+
+  // ---------- In-page jumps ----------
+  // Figures load lazily, so images above a target can grow after a jump and push it down.
+  // Re-align a few times while the page settles.
+  document.addEventListener("click", function (ev) {
+    const a = ev.target.closest('a[href^="#"]');
+    if (!a || a.getAttribute("href").length < 2) return;
+    const target = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
+    if (!target) return;
+    let userMoved = false;
+    const stop = function () { userMoved = true; };
+    ["wheel", "touchstart", "keydown"].forEach(function (t) { window.addEventListener(t, stop, { once: true, passive: true }); });
+    [500, 1000, 1600, 2400].forEach(function (ms) {
+      setTimeout(function () {
+        if (userMoved) return;
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        if (Math.abs(target.getBoundingClientRect().top - margin) > 40) {
+          target.scrollIntoView({ behavior: "auto", block: "start" });
+        }
+      }, ms);
+    });
+  });
+
   // ---------- Article table of contents highlight ----------
-  const tocLinks = document.querySelectorAll(".toc a");
+  const tocLinks = document.querySelectorAll(".toc a, .toc-menu-panel a");
   if (tocLinks.length && "IntersectionObserver" in window) {
     const map = new Map();
     tocLinks.forEach(function (a) {
       const sec = document.getElementById(a.getAttribute("href").slice(1));
-      if (sec) map.set(sec, a);
+      if (sec) map.set(sec, (map.get(sec) || []).concat(a));
     });
     const obs = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (en) {
           if (en.isIntersecting) {
             tocLinks.forEach(function (l) { l.classList.remove("is-active"); });
-            map.get(en.target).classList.add("is-active");
+            map.get(en.target).forEach(function (l) { l.classList.add("is-active"); });
           }
         });
       },

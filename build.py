@@ -61,7 +61,7 @@ STEPWISE = ROOT / "stepwise"  # IR Stepwise interactive walkthrough (copied from
 # IR Stepwise procedure id -> article slugs (Firestore doc ids) that link to it.
 STEPWISE_PROCS = {
     "uae": ("Uterine Artery Embolization", ["uae"]),
-    "pae": ("Prostatic Artery Embolization", ["pae"]),
+    "pae": ("Prostate Artery Embolization", ["pae"]),
     "ivc": ("IVC Filter Placement", ["ivc-filter-placement"]),
     "sae": ("Splenic Artery Embolization", ["splenic-embolization"]),
     "pe":  ("Pulmonary Embolism Intervention", ["pe-cdt", "pe-flowtriever", "pe-indigo", "pe-systemic-lysis"]),
@@ -312,15 +312,20 @@ def site_header(path: str) -> str:
     """The floating guidewIRe header, shared by every page including IR Stepwise."""
     cur = lambda prefix: ' aria-current="page"' if path.startswith(prefix) else ""
     signup = "#signup" if not path.startswith("/stepwise") else "/#signup"
+    links = "".join(f'<a href="{href}"{cur(href)}>{label}</a>' for href, label in (
+        ("/articles/", "Articles"), ("/stepwise/", "IR Stepwise"),
+        ("/calculators/", "Calculators"), ("/supply-room/", "Supply Room")))
+    # Phones get the links in a menu (a <details>, so it works on IR Stepwise too, without site.js).
     return f"""<header class="site-header">
   <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="30" height="23"><span>guidew<b>IR</b>e</span></a>
   <nav class="nav site-nav" aria-label="Main">
-    <a href="/articles/" data-keep{cur('/articles')}>Articles</a>
-    <a href="/stepwise/"{cur('/stepwise')}>IR Stepwise</a>
-    <a href="/calculators/"{cur('/calculators')}>Calculators</a>
-    <a href="/supply-room/"{cur('/supply-room')}>Supply Room</a>
+    {links}
     <a class="nav-cta" href="{signup}">Get updates</a>
   </nav>
+  <details class="nav-menu">
+    <summary aria-label="Menu"><span class="nav-menu-icon"></span></summary>
+    <nav class="nav-menu-panel" aria-label="Main">{links}</nav>
+  </details>
 </header>
 """
 
@@ -625,6 +630,23 @@ def stepwise_callout(slug: str) -> str:
     </a>"""
 
 
+DOI_LINK = '<a href="https://doi.org/{q}" rel="noopener" target="_blank">doi:{t}</a>'
+
+
+def render_reference(pub: str, doi) -> str:
+    """A citation as HTML. If the text already prints its DOI ("doi: 10.x", "https://doi.org/10.x",
+    "doi:https://doi.org/10.x"), that spot becomes the link; otherwise the link is added at the end.
+    The app needs the DOI in the text to make it tappable, so the data keeps it."""
+    doi = (doi or "").strip().rstrip(".")
+    if not doi:
+        return e(pub)
+    link = DOI_LINK.format(q=e(doi), t=e(doi))
+    m = re.search(r"(?:doi:\s*)?(?:https?://(?:dx\.)?doi\.org/)?" + re.escape(doi), pub, re.I)
+    if m:
+        return e(pub[:m.start()]) + link + e(pub[m.end():])
+    return f"{e(pub)} {link}"
+
+
 def build_article(a: dict, figure_files: dict[int, str]) -> str:
     color = cat_color(a["category"])
     authors = authors_of(a["author"])
@@ -636,6 +658,8 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
         toc_items.append(("videos", "Videos"))
     toc_items.append(("references", "References"))
     toc = "".join(f'<a href="#{i}">{t}</a>' for i, t in toc_items)
+    toc_menu = ('<details class="toc-menu"><summary aria-label="Jump to section"><span class="toc-menu-icon"></span></summary>'
+                f'<nav class="toc-menu-panel" aria-label="Sections">{toc}</nav></details>')
 
     def by_level(fn) -> str:
         return "".join(
@@ -678,12 +702,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
 
     refs = ""
     for ri, r in enumerate(a.get("references", []), 1):
-        pub = e(r.get("pub", ""))
-        doi = (r.get("doi") or "").strip()
-        if doi:
-            refs += f'<li id="ref-{ri}">{pub} <a href="https://doi.org/{e(doi)}" rel="noopener" target="_blank">doi.org/{e(doi)}</a></li>'
-        else:
-            refs += f'<li id="ref-{ri}">{pub}</li>'
+        refs += f'<li id="ref-{ri}">{render_reference(r.get("pub", ""), r.get("doi"))}</li>'
 
     level_btns = "".join(
         f'<button type="button" role="tab" data-level-btn="{k}" aria-selected="{"true" if k == "student" else "false"}">{label}</button>'
@@ -697,7 +716,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
 <section id="technique"><h2>Technique</h2>{technique}</section>
 <section id="post"><h2>Post-procedural care</h2>{post}</section>
 {f'<section id="figures"><h2>Figures</h2>{figures}</section>' if figures else ''}
-{f'<section id="videos"><h2>Videos</h2>{videos}</section>' if videos else ''}
+{f'<section id="videos"><h2>Videos</h2><div class="video-grid">{videos}</div></section>' if videos else ''}
 <section id="references"><h2>References</h2><ol class="refs">{refs}</ol></section>
 <!--/BODY-->
 <div class="article-cta">
@@ -730,7 +749,8 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
 <div class="level-bar">
   <div class="wrap" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <div class="segmented" role="tablist" aria-label="Reading level">{level_btns}</div>
-    <span class="muted">Switch depth anytime. Your choice is remembered.</span>
+    <span class="muted level-hint">Switch depth anytime. Your choice is remembered.</span>
+    {toc_menu}
   </div>
 </div>
 <div class="wrap article-grid">

@@ -780,7 +780,33 @@ body { font-family: var(--sans); font-size: 16px; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--fg); background: rgba(255,255,255,0.06); }
 .site-nav a.nav-cta { color: #000; background: #fff; font-weight: 600; }
 .site-nav a.nav-cta:hover { background: #e5e5e5; }
-@media (max-width: 560px) { .site-nav a:not(.nav-cta):not([data-keep]) { display: none; } }
+.nav-menu { display: none; position: relative; }
+.nav-menu summary {
+  list-style: none; cursor: pointer; width: 40px; height: 40px; border-radius: 999px;
+  display: grid; place-items: center; background: rgba(255,255,255,0.08); color: var(--fg);
+}
+.nav-menu summary::-webkit-details-marker { display: none; }
+.nav-menu-icon, .nav-menu-icon::before, .nav-menu-icon::after {
+  display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .2s;
+}
+.nav-menu-icon { position: relative; }
+.nav-menu-icon::before, .nav-menu-icon::after { content: ""; position: absolute; left: 0; }
+.nav-menu-icon::before { top: -5px; } .nav-menu-icon::after { top: 5px; }
+.nav-menu[open] .nav-menu-icon { background: transparent; }
+.nav-menu[open] .nav-menu-icon::before { transform: translateY(5px) rotate(45deg); }
+.nav-menu[open] .nav-menu-icon::after { transform: translateY(-5px) rotate(-45deg); }
+.nav-menu-panel {
+  position: absolute; right: -6px; top: calc(100% + 14px); min-width: 220px; z-index: 70;
+  display: flex; flex-direction: column; gap: 2px; padding: 8px;
+  background: #1a1a1a; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+}
+.nav-menu-panel a { text-decoration: none; color: var(--fg-dim); font-size: 16px; font-weight: 500; padding: 12px 14px; border-radius: 12px; }
+.nav-menu-panel a:hover, .nav-menu-panel a[aria-current="page"] { color: var(--fg); background: rgba(255,255,255,0.06); }
+@media (max-width: 760px) {
+  .site-nav a:not(.nav-cta) { display: none; }
+  .nav-menu { display: block; }
+}
 
 /* Solid band behind the floating header so the toolbar below never shows
    content scrolling through the gap. */
