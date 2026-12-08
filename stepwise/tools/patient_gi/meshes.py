@@ -88,7 +88,7 @@ def mesh_of(mask_zyx, origin, grid, sigma=0.9, min_tris=60):
     return v, f
 
 
-def territory_meshes(mask_zyx, origin, grid, seeds, soften=4.0, sigma=0.9, min_tris=40):
+def territory_meshes(mask_zyx, origin, grid, seeds, soften=4.0, sigma=0.9, min_tris=40, reach=None):
     """seeds: {name: Nx3 array of LPS centreline points}. Returns
     {name: (v, f, voxel_fraction)} for each territory that owns voxels."""
     arr, o = resample(to_xyz(mask_zyx), origin, grid)
@@ -100,10 +100,29 @@ def territory_meshes(mask_zyx, origin, grid, seeds, soften=4.0, sigma=0.9, min_t
     P = o + idx * grid
     best = np.full(len(idx), np.inf); lab = np.full(len(idx), -1)
     from scipy.spatial import cKDTree
+    # a seed with a reach claims only voxels within it: a vessel that supplies
+    # one end of a long organ must not take the rest of it just because the
+    # vessels that really supply the rest were not resolved that far
+    reach = reach or {}
+    D = np.array([cKDTree(np.asarray(seeds[nm])).query(P)[0] for nm in names])
+    Dr = D.copy()
     for n_i, nm in enumerate(names):
-        d, _ = cKDTree(np.asarray(seeds[nm])).query(P)
-        better = d < best
-        best[better] = d[better]; lab[better] = n_i
+        if nm in reach:
+            Dr[n_i][Dr[n_i] > reach[nm]] = np.inf
+    lab = np.argmin(Dr, 0)
+    nowhere = ~np.isfinite(Dr.min(0))
+    lab[nowhere] = np.argmin(D[:, nowhere], 0)
+    # a territory of a few scattered voxels is a vessel that does not really
+    # reach this organ: give its voxels to the next nearest
+    for _ in range(len(names)):
+        share = np.bincount(lab, minlength=len(names)) / max(len(lab), 1)
+        small = [n_i for n_i in range(len(names)) if 0 < share[n_i] < 0.025]
+        if not small:
+            break
+        D[small] = np.inf; Dr[small] = np.inf
+        lab = np.argmin(Dr, 0)
+        nowhere = ~np.isfinite(Dr.min(0))
+        lab[nowhere] = np.argmin(D[:, nowhere], 0)
     hard = np.full(arr.shape, -1, np.int16)
     hard[tuple(idx.T)] = lab
     out = {}

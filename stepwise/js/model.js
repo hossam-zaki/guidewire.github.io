@@ -2452,7 +2452,7 @@
   /* The same, with how much contrast each vein carries: a small territory
      returns a faint vein, a whole spleen or small bowel a dense one. The
      load is in units of a 1 mm artery's flow, summed downstream. */
-  var VEIN_FULL_LOAD = 30;
+  var VEIN_FULL_LOAD = 35;
   function veinFlow(rootIds) {
     var out = {}, load = {};
     if (!veinsLive()) return { entries: out, load: load };
@@ -2469,20 +2469,25 @@
       var e = [], w = 0;
       v.drains.concat([v.id]).forEach(function (k) {
         if (drainT[k] === undefined) return;
-        e.push({ at: 0, t: drainT[k] }); w += drainW[k] || 0;
+        e.push({ at: 0, t: drainT[k], w: drainW[k] || 0 });
       });
       v.feeds.forEach(function (f) {
         var a = BY_ID[f.artery];
         if (!a || !open[f.artery] || start[f.artery] === undefined) return;
-        e.push({ at: 0, t: start[f.artery] + a.len3 / velocity(a) + (f.transit || 3) });
-        w += a.w[1] * a.w[1];
+        e.push({ at: 0, t: start[f.artery] + a.len3 / velocity(a) + (f.transit || 3), w: 0.5 * a.w[1] * a.w[1] });
       });
       v.links.forEach(function (l) {
         var up = VEIN_BY_ID[l.src];
         var t = up ? veinTime(out[up.id] || [], l.from_at === undefined ? up.len : l.from_at) : Infinity;
-        if (isFinite(t)) { e.push({ at: l.at || 0, t: t }); w += load[up.id] || 0; }
+        if (isFinite(t)) e.push({ at: l.at || 0, t: t, w: load[up.id] || 0 });
       });
-      out[v.id] = e;
+      e.forEach(function (x) { w += x.w; });
+      /* A trickle does not set the timing of a big vein: the portal vein on a
+         celiac run fills with the splenic return, not with the first drop
+         from the pancreatic head. Entries carrying less than a quarter of the
+         vein's load still add to its density, but not to when it fills. */
+      var top = e.reduce(function (m, x) { return Math.max(m, x.w); }, 0);
+      out[v.id] = e.filter(function (x) { return x.w >= 0.25 * w || x.w === top; });
       load[v.id] = w;
     });
     return { entries: out, load: load };
@@ -2519,14 +2524,17 @@
      out; null phases do not happen on it */
   function phases(rootIds) {
     var open = opacified(rootIds), start = arrivals(rootIds);
-    var par = null, parEnd = 0, ven = null, venEnd = 0;
+    var par = null, parEnd = 0, ven = null, venEnd = 0, ts = [];
     STAINS.forEach(function (st) {
       if (!st.parenchyma || !stainLive(st) || !stainFed(st, open)) return;
       var t = stainArrival(st, start);
       if (t === null) return;
-      if (par === null || t < par) par = t;
+      ts.push(t);
       parEnd = Math.max(parEnd, t + 8.5);
     });
+    /* the phase is named for the bulk of the organs, not the first small
+       territory near the catheter tip to blush */
+    if (ts.length) { ts.sort(function (a, b) { return a - b; }); par = ts[Math.floor(ts.length / 2)]; }
     var ent = veinEntries(rootIds), pa = portalArrival(ent);
     if (pa !== null) parEnd = Math.max(parEnd, pa + 8.5);
     VEINS.forEach(function (v) {

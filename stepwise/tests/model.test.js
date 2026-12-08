@@ -517,7 +517,9 @@ test('the patient organs sit where the patient arteries feed them', () => {
     const r = Math.max(...pos.map(p => distance(p, c)));
     /* each territory has at least one feeding artery reaching into it */
     const d = Math.min(...st.feeders.map(id => pathDistance(c, M.BY_ID[id].dense)));
-    assert.ok(d < r + 10, st.id + ': feeders ' + d.toFixed(0) + ' mm from an organ of radius ' + r.toFixed(0));
+    /* a territory can be in more than one piece (a stretch of stomach wall
+       either side of a fold), so its centroid can sit off the organ */
+    assert.ok(d < r + 25, st.id + ': feeders ' + d.toFixed(0) + ' mm from an organ of radius ' + r.toFixed(0));
   }
 });
 

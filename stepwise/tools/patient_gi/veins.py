@@ -119,11 +119,15 @@ C = np.array([-3.0, 6.0, 78.0])                         # SMV-splenic confluence
 PH = A['p_pha'][-1]                                      # hepatic artery bifurcation
 PORTA = PH + np.array([-12.0, 16.0, 11.0])               # portal bifurcation, behind and above it
 HILUM = A['p_splenic'][-1] + np.array([4.0, 8.0, -1.0])  # splenic hilum, behind the artery's division
+TRUNK = globals().get('TRUNK', {})                        # the patient's own veins, where segmented
+if TRUNK:
+    C, PORTA, HILUM = TRUNK['C'], TRUNK['PORTA'], TRUNK['HILUM']
 
 # ------------------------------------------------------------------ splenic side
 # tributaries first (they feed the trunks), trunks next, portal last
-spl_pts = catmull([HILUM, [62, 64, 92], [40, 40, 90], [22, 14, 86], [8, 6, 82], C])
-add('v_splenic', 'Splenic vein', spl_pts, 6.0, 9.5,
+spl_pts = TRUNK['splenic'] if TRUNK else catmull([HILUM, [62, 64, 92], [40, 40, 90], [22, 14, 86], [8, 6, 82], C])
+sd = TRUNK.get('splenic_d', 9.5)
+add('v_splenic', 'Splenic vein', spl_pts, sd * 0.7, sd,
     feeds=['p_spl_sup', 'p_spl_inf'], transit=3.0, scale=0.30)
 # left gastroepiploic: along the greater curve back to the splenic vein near the hilum
 lgev, s = join(follow(['p_lgea'], [0, 4, -3]), 'v_splenic')
@@ -182,8 +186,9 @@ add('v_rgev', 'Right gastroepiploic vein', rgev, 2.0, 3.6, feeds=['p_rgea'], tra
 OUT['v_smv']['links'].append(dict(src='v_rgev', at=s))
 
 # ------------------------------------------------------------------ portal vein
-pv_pts = catmull([C, C + [-8, 4, 8], (C + PORTA) / 2 + [2, 2, 2], PORTA])
-add('v_portal', 'Portal vein', pv_pts, 13.0, 12.0, scale=0.30,
+pv_pts = TRUNK['portal'] if TRUNK else catmull([C, C + [-8, 4, 8], (C + PORTA) / 2 + [2, 2, 2], PORTA])
+pd = TRUNK.get('portal_d', 13.0)
+add('v_portal', 'Portal vein', pv_pts, pd, pd * 0.92, scale=0.30,
     links=[dict(src='v_splenic', at=0.0), dict(src='v_smv', at=0.0)])
 # left gastric (coronary) vein: down the lesser curve to the portal vein
 lga = A['p_lgastric']
@@ -214,12 +219,18 @@ def smooth_keep_start(p, k):
     return resample(q)
 
 
-hepatic('v_rpv', 'Right portal vein', ['p_rha'], [0, 9, 3], (10.0, 9.0), 'v_portal', start=PORTA)
+if 'rpv' in TRUNK and along(resample(TRUNK['rpv']))[-1] > 25:
+    add('v_rpv', 'Right portal vein', TRUNK['rpv'], 10.0, 7.0, links=[dict(src='v_portal')], scale=0.30)
+else:
+    hepatic('v_rpv', 'Right portal vein', ['p_rha'], [0, 9, 3], (10.0, 9.0), 'v_portal', start=PORTA)
 hepatic('v_rpv_ant', 'Right anterior portal vein', ['p_rha_ant'], [0, 7, 0], (7.0, 3.0), 'v_rpv',
         start=OUT['v_rpv']['pts'][-1])
 hepatic('v_rpv_post', 'Right posterior portal vein', ['p_rha_post'], [0, 6, -3], (7.0, 3.0), 'v_rpv',
         start=OUT['v_rpv']['pts'][-1])
-hepatic('v_lpv', 'Left portal vein', ['p_lha'], [0, 8, -2], (8.5, 3.2), 'v_portal', start=PORTA)
+if 'lpv' in TRUNK and along(resample(TRUNK['lpv']))[-1] > 25:
+    add('v_lpv', 'Left portal vein', TRUNK['lpv'], 8.5, 4.0, links=[dict(src='v_portal')], scale=0.30)
+else:
+    hepatic('v_lpv', 'Left portal vein', ['p_lha'], [0, 8, -2], (8.5, 3.2), 'v_portal', start=PORTA)
 lpv = OUT['v_lpv']['pts']
 i4, s4 = nearest_on(lpv, A['p_seg4'][0] + [0, 8, 0])
 hepatic('v_seg4pv', 'Segment 4 portal vein', ['p_seg4'], [0, 6, 0], (4.5, 2.0), 'v_lpv', parent_at=s4,

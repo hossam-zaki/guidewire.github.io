@@ -36,7 +36,19 @@ def distal(vid, frac=0.35):
 
 
 def seeds(ids):
-    return {i: distal(i) for i in ids if i in V}
+    """territory seeds: a vessel id, or (name, [vessel ids]) for a group of
+    vessels that supply one territory together"""
+    out = {}
+    for e in ids:
+        name, vs = (e, [e]) if isinstance(e, str) else e
+        vs = [v for v in vs if v in V]
+        if vs:
+            out[name] = np.vstack([distal(v) for v in vs])
+    return out
+
+
+def group_of(ids):
+    return {(e if isinstance(e, str) else e[0]): ([e] if isinstance(e, str) else list(e[1])) for e in ids}
 
 
 ORGANS = []      # dicts for JS
@@ -45,7 +57,7 @@ SOFT = []        # soft tissue / gas only: shows on the native image, never stai
 VEINS = []
 
 
-def add_organ(organ, name, mask, grid, terr, tint, scale, delay, drain=None, soft=1.0, sigma=0.9, portal=0, flow=0):
+def add_organ(organ, name, mask, grid, terr, tint, scale, delay, drain=None, soft=0.6, sigma=0.9, portal=0, flow=0, reach=None):
     """terr: dict(feeders=[...]) for one territory, or a list of vessel ids to
     split the organ between. drain: a vein id, or {feeding artery: vein id}."""
     if mask is None or not mask.any():
@@ -62,10 +74,12 @@ def add_organ(organ, name, mask, grid, terr, tint, scale, delay, drain=None, sof
                            mesh=encode(v, f, OFF)))
         print(f'  {organ}: 1 territory, {len(f)} tris')
         return
-    parts = territory_meshes(mask, ORG, grid, seeds(terr), sigma=sigma)
+    parts = territory_meshes(mask, ORG, grid, seeds(terr), sigma=sigma, reach=reach)
+    groups = group_of(terr)
     n = 0
     for vid, (v, f, frac) in parts.items():
-        ORGANS.append(dict(id=f'o_{organ}_{vid[2:]}', name=name, organ=organ, feeders=[vid], tint=tint,
+        ORGANS.append(dict(id=f'o_{organ}_{vid[2:]}', name=name, organ=organ,
+                           feeders=[x for x in groups[vid] if x in V], tint=tint,
                            scale=scale, delay=delay, drain=drain_of(vid), soft=soft, portal=portal,
                            flow=round(flow * frac, 2), share=round(frac, 3), mesh=encode(v, f, OFF)))
         n += len(f)
@@ -104,9 +118,18 @@ add_organ('spleen', 'Spleen', SIM == 3, 3.0, dict(feeders=['p_spl_sup', 'p_spl_i
 TS = None
 if len(sys.argv) > 1:
     arr, dirs, origin, segs, h = read_nrrd(sys.argv[1], any_type=True)
-    TS = dict(arr=arr, origin=origin, segs=segs, h=h)
-    print('TS segments:', len(segs))
-    assert np.allclose(origin, ORG, atol=0.05), (origin, ORG)
+    # the same CT, but Slicer may have cropped or padded it by whole slices:
+    # bring it onto the simulator segmentation's lattice
+    assert np.allclose(origin[:2], ORG[:2], atol=0.05), (origin, ORG)
+    dz = int(round((ORG[2] - origin[2]) / 3.0))
+    if arr.ndim == 3:
+        arr = arr[..., None]
+    out = np.zeros(SIM.shape + (arr.shape[3],), arr.dtype)
+    src0, dst0 = max(dz, 0), max(-dz, 0)
+    n = min(arr.shape[0] - src0, SIM.shape[0] - dst0)
+    out[dst0:dst0 + n] = arr[src0:src0 + n]
+    TS = dict(arr=out, origin=ORG, segs=segs, h=h)
+    print('TS segments:', len(segs), '; slice offset', dz)
 
 
 def ts_mask(*names):
@@ -118,12 +141,13 @@ def ts_mask(*names):
         nm = s['Name'].lower().replace(' ', '_')
         if any(re.fullmatch(n, nm) for n in names):
             layer = int(s.get('Layer', 0)); lab = int(s['LabelValue'])
-            a = TS['arr'][..., layer] if TS['arr'].ndim == 4 else TS['arr']
+            a = TS['arr'][..., layer]
             m = a == lab
             out = m if out is None else (out | m)
     return out
 
 
+TRUNK = {}      # portal venous trunks from the TS portal/splenic vein mask, if any
 if TS is not None:
     exec(open('organs_ts.py').read())
 

@@ -66,6 +66,7 @@
 
   var MU_IODINE = 0.46;      /* undiluted contrast column, selective injection */
   var MU_BONE   = 0.0024;    /* what survives an imperfect mask */
+  var PATIENT_BONE_DENSITY = 3.2;
   var MU_SOFT   = 0.0005;
 
   /* ---------- small vector helpers ---------- */
@@ -576,9 +577,13 @@
 
     /* The GI patient's own skeleton, segmented from the same CT as its
        arteries. It replaces the authored bones in that case only. */
+    /* Denser than the authored bones: these are whole segmented bones, and
+       the native image should show the spine, ribs and pelvis the way a
+       plain film does. In DSA nearly all of it is subtracted anyway. */
+    var patientBone = this._thickMat(PATIENT_BONE_DENSITY);
     this.patientBones = new T.Group();
     (M.PATIENT_BONES || []).forEach(function (b) {
-      self.patientBones.add(new T.Mesh(decodeMesh(T, b.mesh), self.mats.bone));
+      self.patientBones.add(new T.Mesh(decodeMesh(T, b.mesh), patientBone));
     });
     this.patientBones.visible = false;
     this.scenes.bone.add(this.patientBones);
@@ -876,7 +881,7 @@
         var e = ent[o.v.id] || [];
         o.fed = e.length > 0;
         o.mat.uniforms.uScale.value = o.v.scale * (run.venous || 1) *
-          Math.max(0.22, Math.min(1, (flow.load[o.v.id] || 0) / M.VEIN_FULL_LOAD));
+          Math.max(0.08, Math.min(1, (flow.load[o.v.id] || 0) / M.VEIN_FULL_LOAD));
         o.pieces.forEach(function (pc) {
           var g = pc.mesh.geometry, al = g.getAttribute('aAlong').array, out = g.getAttribute('aArrive').array;
           pc.fed = false;
