@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 /* the patient-derived GI anatomy loads first, exactly as in index.html */
-const source = ['patient-gi.js', 'patient-gi-organs.js', 'model.js']
+const source = ['patient-gi.js', 'patient-gi-organs.js', 'patient-pe.js', 'model.js']
   .map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8')).join('\n');
 function load() {
   const sandbox = { window: {} };
@@ -351,39 +351,76 @@ test('splenic embolization: each injury shows on the runs that feed it', () => {
   assert.ok(along('dorsal_panc') < along('panc_magna'), 'dorsal pancreatic should leave before the great pancreatic');
 });
 
-test('PE: clot patterns show filling defects and cut-offs where they should', () => {
+test('PE: clot patterns show filling defects, cut-offs and perfusion defects where they should', () => {
   const M = load();
   M.setProcedure('pe');
+  const B = M.BY_ID;
   const open = () => M.opacified(M.RUNS.pe_main.roots);
+  const side = s => Object.keys(B).filter(id => B[id].proc === 'pe' && B[id].patient && !B[id].clot && !B[id].generated && B[id].lobe && B[id].lobe[0] === s);
+  const lungStains = () => M.STAINS.filter(st => M.stainLive(st) && st.organ === 'lung');
+  // this patient: saddle embolus, left pulmonary artery occluded from its origin
   M.setVariant(1);
   let o = open();
   assert.ok(o.clot_saddle_r && o.clot_saddle_l, 'saddle defect missing');
-  assert.ok(!o.r_basal_post && !o.l_basal_post, 'posterior basal cut-offs missing');
-  assert.ok(o.r_basal_ant && o.l_basal_antmed, 'unaffected basal segments should fill');
+  assert.ok(o.lpa && o.rpa && o.r_truncus && o.r_lower && o.r_middle, 'right lung and the left stump should fill');
+  assert.ok(!side('l').some(id => o[id]), 'nothing beyond the left main clot should fill');
+  assert.ok(side('r').filter(id => o[id]).length > 80, 'the right lung should fill');
+  let st = lungStains();
+  assert.ok(st.length >= 20, 'lung territories missing');
+  assert.ok(st.filter(s => s.lobe[0] === 'l').every(s => !M.stainFed(s, o)), 'the left lung should not perfuse');
+  assert.ok(st.filter(s => s.lobe[0] === 'r').every(s => M.stainFed(s, o)), 'the right lung should perfuse');
+  // both lower lobes: basal branches cut off, and wedges of lower lobe unperfused
+  M.setVariant(2);
+  o = open();
+  assert.ok(o.clot_rll && o.clot_lll && o.r_truncus && o.l_upper);
+  const cut2 = Object.keys(B).filter(id => B[id].proc === 'pe' && (B[id].occluded || []).includes(2));
+  assert.ok(cut2.length > 10 && cut2.every(id => !o[id]) && cut2.some(id => id[0] === 'r') && cut2.some(id => id[0] === 'l'));
+  st = lungStains();
+  for (const s of ['r', 'l']) {
+    const lower = st.filter(x => x.lobe === s + '_lower');
+    assert.ok(lower.some(x => !M.stainFed(x, o)) && lower.some(x => M.stainFed(x, o)), s + ' lower lobe should be partly perfused');
+  }
+  // right main: middle and lower lobes cut off, the upper lobe and the left lung fill
   M.setVariant(3);
   o = open();
-  assert.ok(o.clot_rmain && !o.r_lower && !o.r_middle && !o.r_basal_ant, 'right main occlusion should cut off the middle and lower lobes');
-  assert.ok(o.r_truncus && o.l_lower, 'the upper lobe and the left lung should still fill');
+  assert.ok(o.clot_rmain && !o.r_interlobar && !o.r_middle && !o.r_lower, 'right main occlusion should cut off the middle and lower lobes');
+  assert.ok(o.r_truncus && o.l_lower && o.l_upper, 'the upper lobe and the left lung should still fill');
+  assert.ok(lungStains().filter(x => x.lobe === 'r_middle').every(x => !M.stainFed(x, o)), 'middle lobe should not perfuse');
+  // after treatment everything refills
   M.setVariant(4);
   o = open();
-  assert.ok(!Object.keys(o).some(id => M.BY_ID[id].clot), 'no clot after treatment');
-  assert.ok(o.r_basal_post && o.r_middle && o.l_basal_post, 'everything refills after treatment');
-  for (const id of Object.keys(o)) assert.ok(M.BY_ID[id].proc === 'pe' || M.BY_ID[id].generated, 'pulmonary run lit ' + id);
+  assert.ok(!Object.keys(o).some(id => B[id].clot), 'no clot after treatment');
+  assert.ok(side('l').every(id => o[id]) && side('r').every(id => o[id]), 'everything refills after treatment');
+  assert.ok(lungStains().every(x => M.stainFed(x, o)), 'both lungs perfuse after treatment');
+  for (const id of Object.keys(o)) assert.ok(B[id].proc === 'pe' || B[id].generated, 'pulmonary run lit ' + id);
   // clot is never sprouted from, and the pulmonary tree stays out of every other procedure
-  assert.ok(!M.VESSELS.some(v => v.generated && M.BY_ID[v.parent] && M.BY_ID[v.parent].clot));
+  assert.ok(!M.VESSELS.some(v => v.generated && B[v.parent] && B[v.parent].clot));
   M.setProcedure('uae');
-  assert.ok(!Object.keys(M.opacified(M.RUNS.aortogram.roots)).some(id => M.BY_ID[id].proc === 'pe'));
+  assert.ok(!Object.keys(M.opacified(M.RUNS.aortogram.roots)).some(id => B[id].proc === 'pe'));
+  assert.ok(!M.STAINS.some(s => s.organ === 'lung' && M.stainLive(s)), 'lung territories live outside PE');
 });
 
-test('PE anatomy: right longer and lower, left arching back, lower lobes posterior', () => {
+test('PE anatomy (patient): right longer, left arching back, lower lobes posterior, both lungs in their own hemithorax', () => {
   const M = load();
-  const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
-  const mid = id => { const d = M.BY_ID[id].dense; return d[Math.floor(d.length / 2)]; };
-  assert.ok(M.BY_ID.rpa.len3 > M.BY_ID.lpa.len3 * 0.9, 'right pulmonary artery should be at least as long as the left');
+  M.setProcedure('pe');
+  const B = M.BY_ID, end = id => B[id].dense[B[id].dense.length - 1];
+  const mid = id => { const d = B[id].dense; return d[Math.floor(d.length / 2)]; };
+  assert.ok(M.PATIENT_PE && B.pa_main.patient, 'patient-pe.js did not load');
+  assert.ok(B.rpa.len3 > B.lpa.len3, 'right pulmonary artery longer than the left');
   assert.ok(mid('lpa')[1] > mid('pa_main')[1] + 10, 'left pulmonary artery should arch posteriorly');
-  assert.ok(mid('r_sup_seg')[1] > mid('r_middle')[1] + 20, 'lower lobe superior segment behind the middle lobe');
-  assert.ok(end('r_basal_post')[1] > end('r_basal_ant')[1] + 30, 'posterior basal behind anterior basal');
-  assert.ok(end('rpa')[0] < 0 && end('lpa')[0] > 0, 'right and left pulmonary arteries on the correct sides');
+  assert.ok(end('rpa')[0] < end('lpa')[0] - 60, 'right and left pulmonary arteries on the correct sides');
+  const lobe = l => M.VESSELS.filter(v => v.patient && v.lobe === l && !v.clot);
+  const meanY = vs => { const p = vs.flatMap(v => v.dense); return p.reduce((s, q) => s + q[1], 0) / p.length; };
+  const meanZ = vs => { const p = vs.flatMap(v => v.dense); return p.reduce((s, q) => s + q[2], 0) / p.length; };
+  assert.ok(meanY(lobe('r_lower')) > meanY(lobe('r_middle')) + 15, 'right lower lobe behind the middle lobe');
+  assert.ok(meanZ(lobe('r_upper')) > meanZ(lobe('r_lower')) + 20, 'right upper lobe above the lower lobe');
+  assert.ok(meanY(lobe('l_lower')) > meanY(lobe('l_upper')) + 15, 'left lower lobe behind the upper lobe');
+  // every patient artery stays on its own side: the right ones right of the
+  // bifurcation, the left ones (this heart and mediastinum sit well to the
+  // left, and the left lower lobe wraps behind them) left of the right hilum
+  const bx = B.pa_main.dense[B.pa_main.dense.length - 1][0], rh = end('rpa')[0];
+  for (const v of M.VESSELS.filter(v => v.patient && v.proc === 'pe' && v.lobe))
+    assert.ok(v.lobe[0] === 'r' ? v.dense.every(p => p[0] < bx + 5) : v.dense.every(p => p[0] > rh + 15), v.id + ' crosses the midline');
 });
 
 /* ---------- the GI case on the patient's anatomy ---------- */
@@ -392,14 +429,18 @@ test('the GI case draws the patient and nothing else, and no other case draws th
   const M = load();
   assert.ok(M.PATIENT, 'patient-gi.js did not load');
   M.setProcedure('gi');
-  const pv = M.VESSELS.filter(v => v.patient);
+  const pv = M.VESSELS.filter(v => v.patient && v.proc === 'gi');
   assert.ok(pv.length > 100);
   assert.ok(pv.every(v => M.drawable(v)));
-  assert.equal(M.VESSELS.filter(v => !v.patient && M.drawable(v)).length, 0);
+  assert.equal(M.VESSELS.filter(v => !(v.patient && v.proc === 'gi') && M.drawable(v)).length, 0);
   for (const proc of ['uae', 'pae', 'ivc', 'y90', 'sae', 'pe']) {
     M.setProcedure(proc);
-    assert.equal(M.VESSELS.filter(v => v.patient && M.drawable(v)).length, 0, proc);
+    assert.equal(M.VESSELS.filter(v => v.patient && v.proc === 'gi' && M.drawable(v)).length, 0, proc);
   }
+  // the PE case draws only its own patient's pulmonary arteries
+  M.setProcedure('pe');
+  assert.ok(M.VESSELS.filter(v => v.patient && v.proc === 'pe' && M.drawable(v)).length > 150);
+  assert.ok(!M.VESSELS.some(v => v.grp === 'pulmonary' && !v.patient && !v.generated && M.drawable(v)), 'authored pulmonary arteries still drawn');
   M.setProcedure('gi');
   for (const organ of ['liver', 'spleen']) {
     const st = M.STAINS.filter(s => s.organ === organ);
@@ -515,8 +556,10 @@ test('the patient organs sit where the patient arteries feed them', () => {
     const { pos } = decodeMesh(st.mesh);
     const c = [0, 1, 2].map(k => pos.reduce((s, p) => s + p[k], 0) / pos.length);
     const r = Math.max(...pos.map(p => distance(p, c)));
-    /* each territory has at least one feeding artery reaching into it */
-    const d = Math.min(...st.feeders.map(id => pathDistance(c, M.BY_ID[id].dense)));
+    /* each territory has at least one feeding artery, or that artery's own
+       branches, reaching into it */
+    const tree = id => [id].concat(...M.VESSELS.filter(v => v.parent === id).map(v => tree(v.id)));
+    const d = Math.min(...st.feeders.flatMap(tree).map(id => pathDistance(c, M.BY_ID[id].dense)));
     /* a territory can be in more than one piece (a stretch of stomach wall
        either side of a fold), so its centroid can sit off the organ */
     assert.ok(d < r + 25, st.id + ': feeders ' + d.toFixed(0) + ' mm from an organ of radius ' + r.toFixed(0));

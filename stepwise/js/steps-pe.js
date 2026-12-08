@@ -143,13 +143,17 @@
       lede: 'Filling defects and cut-offs. The CT has already made the diagnosis; this is for targeting.',
       body: [
         'Acute clot shows as a filling defect with contrast flowing round it, or as an abrupt cut-off with the territory beyond it unfilled. A saddle embolus straddles the bifurcation into both pulmonary arteries. Switch through the clot patterns in the picker and watch which lobes stop filling.',
+        'Play the run rather than reading the filled image. After the arteries the lung blushes in the capillary phase, and the territory beyond an occluding clot stays dark: a wedge-shaped perfusion defect that is often easier to see than the cut-off itself.',
         'The diagnosis was made on the CT pulmonary angiogram, so the catheter angiogram only has to show where to put the device. Keep the contrast and the run count down in a patient whose right ventricle is failing; selective runs of each side are often enough.'
       ],
       specs: [
         ['Filling defect', 'Clot with a rim of contrast around it'],
         ['Cut-off', 'Abrupt end to a branch, territory beyond unfilled'],
+        ['Perfusion defect', 'The capillary blush missing beyond the clot'],
         ['Runs', 'Main pulmonary, or selective right and left'],
-        ['Contrast', 'As little as targeting needs']
+        ['Contrast', 'As little as targeting needs'],
+        ['This patient', 'Saddle embolus astride the bifurcation and down the right pulmonary artery, contrast running round it · left pulmonary artery occluded from its origin, left lung unperfused · collapsed left upper lobe, heart and mediastinum shifted left'],
+        ['This case', 'The right pulmonary arteries, the clot, the bones, lung lobes and airway are a real patient\u2019s, from a CT pulmonary angiogram. The left arteries were not opacified, so they are the right ones mirrored into this patient\u2019s left chest; branches finer than the CT resolved are extrapolated']
       ],
       pearl: 'Compare the lower lobes side by side. A lobe that is simply missing is easier to overlook than a defect.',
       pitfall: 'A large-volume, high-rate main pulmonary injection into a failing right ventricle.'
@@ -210,7 +214,7 @@
         'Follow the patient up, including for persisting breathlessness months later, which raises the question of chronic thromboembolic disease.'
       ],
       specs: [
-        ['Confirm', 'Lower mean PA pressure · cut-off lobes refilling'],
+        ['Confirm', 'Lower mean PA pressure · cut-off lobes refilling and blushing again'],
         ['Then', 'Ongoing anticoagulation'],
         ['Follow up', 'Persisting breathlessness: consider chronic thromboembolic disease']
       ],

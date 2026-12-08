@@ -356,6 +356,10 @@
       fn.textContent = (p === 'gi' && M.PATIENT) ?
         'The GI arteries are segmented from one patient\u2019s CT angiogram, with branches finer than the scan resolved extrapolated from them. ' +
         'Bleeding sites, contrast timing and collaterals are simulated for teaching and must not be used for clinical decisions.' :
+        (p === 'pe' && M.PATIENT_PE) ?
+        'The right pulmonary arteries, the clot, bones and lungs are segmented from one patient\u2019s CT pulmonary angiogram; the left arteries, ' +
+        'not opacified on that scan, are mirrored from the right, and branches finer than the scan resolved are extrapolated. ' +
+        'Clot patterns other than this patient\u2019s, contrast timing and perfusion are simulated for teaching and must not be used for clinical decisions.' :
         fn.dataset.base;
     }
 
@@ -903,7 +907,8 @@
   /* the phases of the current run, or null where the model has none */
   var phaseCache = { key: null, value: null };
   function phaseInfo() {
-    if (!M.phases || !M.veinsLive || state.proc !== 'gi') return null;
+    if (!M.phases || !M.veinsLive) return null;
+    if (state.proc !== 'gi' && !(state.proc === 'pe' && M.PATIENT_PE)) return null;
     var key = state.run + '|' + state.proc + '|' + M.activeVariant() + '|' + M.activeOrigin();
     if (phaseCache.key !== key) {
       phaseCache.key = key;

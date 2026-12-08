@@ -24,6 +24,10 @@
   /* Organs, bones and portal venous return segmented from the same CT
      (patient-gi-organs.js). Only used with the patient's arteries. */
   var PATIENT_ORG = PATIENT ? (global.PatientGIOrgans || null) : null;
+  /* A patient's CT pulmonary angiogram for the PE case (patient-pe.js):
+     pulmonary arteries, thrombus, lungs and skeleton. When present it
+     replaces the authored pulmonary tree entirely. */
+  var PATIENT_PE = global.PatientPE || null;
 
   /* ---------- small vector helpers ---------- */
 
@@ -1788,7 +1792,8 @@
 
   function build() {
     var left = leftTree().concat(prostateTree())
-      .concat(venousTree()).concat(visceralTree()).concat(hepaticTree()).concat(pulmonaryTree());
+      .concat(venousTree()).concat(visceralTree()).concat(hepaticTree())
+      .concat(PATIENT_PE ? [] : pulmonaryTree());
     var out = [];
 
     left.forEach(function (v) {
@@ -1939,7 +1944,21 @@
         outline: [], depth: 0, patient: true, parenchyma: true });
     });
   }
+  /* the PE patient's lungs: the capillary phase, by lobar territory */
+  if (PATIENT_PE) {
+    (PATIENT_PE.organs || []).forEach(function (o) {
+      STAINS.push({ id: o.id, name: o.name, organ: o.organ, procs: ['pe'], lobe: o.lobe, extrap: !!o.extrap,
+        feeders: o.feeders.slice(), scale: o.scale, tint: o.tint, delay: o.delay || 0,
+        drain: null, soft: o.soft === undefined ? 0 : o.soft, mesh: o.mesh,
+        portal: 0, flow: 0, outline: [], depth: 0, patient: true, parenchyma: true });
+    });
+  }
   var PATIENT_BONES = PATIENT_ORG ? (PATIENT_ORG.bones || []) : [];
+  /* each patient case brings its own skeleton and soft tissue; the renderer
+     shows the set for the live procedure in place of the authored one */
+  var PATIENT_SKELETON = {}, PATIENT_SOFT_BY = {};
+  if (PATIENT_ORG) { PATIENT_SKELETON.gi = PATIENT_ORG.bones || []; PATIENT_SOFT_BY.gi = PATIENT_ORG.soft || []; }
+  if (PATIENT_PE) { PATIENT_SKELETON.pe = PATIENT_PE.bones || []; PATIENT_SOFT_BY.pe = PATIENT_PE.soft || []; }
   /* organs that never stain (gallbladder, bladder, heart) and the lungs as
      air: soft tissue on the native image only */
   var PATIENT_SOFT = PATIENT_ORG ? (PATIENT_ORG.soft || []) : [];
@@ -2002,6 +2021,33 @@
       v.patient = true; v.proc = 'gi'; delete v.procs;
     });
     VESSELS = VESSELS.concat(pv, tw1, tw2);
+  }
+
+  /* The PE patient's arteries and clot, likewise final and unmeandered. Fine
+     twigs hang off the vessels the CT ran out on; clot carries none. */
+  if (PATIENT_PE) {
+    var qv = PATIENT_PE.vessels.map(function (s) {
+      return Object.assign({}, s, {
+        side: 'M', proc: 'pe', patient: true, grp: 'pulmonary',
+        pts: s.pts.map(function (p) { return p.slice(); }),
+        dw: s.dw ? s.dw.slice() : null, w: s.w.slice(),
+        occluded: s.occluded ? s.occluded.slice() : undefined,
+        variants: s.variants ? s.variants.slice() : undefined
+      });
+    });
+    var qKid = {};
+    qv.forEach(function (v) { if (v.parent && !v.clot) qKid[v.parent] = true; });
+    var qt1 = [];
+    qv.forEach(function (v) {
+      if (!v.sprout || v.clot || qKid[v.id] || v.w[1] < 1.1) return;
+      qt1 = qt1.concat(sprout(v, 1));
+    });
+    var qt2 = [];
+    qt1.forEach(function (v) { qt2 = qt2.concat(sprout(v, 2)); });
+    qt1.concat(qt2).forEach(function (v) {
+      v.patient = true; v.proc = 'pe'; v.grp = 'pulmonary'; delete v.procs;
+    });
+    VESSELS = VESSELS.concat(qv, qt1, qt2);
   }
 
   /* Gastrointestinal bleeding sources sit on the patient's own vessels. */
@@ -2096,6 +2142,8 @@
   (function () {
     var hasChild = {};
     VESSELS.forEach(function (v) { if (v.parent) hasChild[v.parent] = true; });
+    var hasRealChild = {};
+    VESSELS.forEach(function (v) { if (v.parent && !v.generated) hasRealChild[v.parent] = true; });
     function finish(v) {
       if (v.dense) return;
       var parent = BY_ID[v.parent];
@@ -2112,7 +2160,9 @@
         });
         v.parentDistance = join.along;
       }
-      v.terminal = !hasChild[v.id] && !v.arcade &&
+      /* the PE patient's arteries taper out even where fine twigs hang off
+         them: those twigs are side branches, not a continuation */
+      v.terminal = !(v.proc === 'pe' && v.patient ? hasRealChild[v.id] : hasChild[v.id]) && !v.arcade &&
         !/_(ov_anast|roundlig|pa_orig\d|pa_an_[a-z]+)$/.test(v.id) &&
         !/^(sup_pancduod|inf_pancduod|marginal)$/.test(v.id);
       /* the centreline never changes, so smooth it once rather than per frame */
@@ -2286,6 +2336,15 @@
     { n: 4, name: 'After treatment', freq: 'patent',
       detail: 'The completion angiogram after thrombectomy: every lobe filling again.' }
   ];
+
+  if (PATIENT_PE) {
+    PE_PATTERNS[0].name = 'This patient';
+    PE_PATTERNS[0].freq = 'saddle';
+    PE_PATTERNS[0].detail = 'This patient\u2019s CT: a saddle embolus filling the proximal right pulmonary artery with contrast running ' +
+      'around it, and the left pulmonary artery occluded from its origin, so the left lung does not perfuse.';
+    PE_PATTERNS[3].detail = 'The completion angiogram after thrombectomy: both lungs filling. The left lung arteries are mirrored from the right, ' +
+      'since the CT never showed them.';
+  }
 
   var PROCEDURES = {
     uae: { id: 'uae', short: 'UAE', name: 'Uterine Artery Embolization',
@@ -2918,6 +2977,18 @@
   /* ---------- the GI case on a patient's anatomy ----------
      Same runs, same steps, same bleeding sources; the roots, fields of view
      and bleeding points move onto the patient's vessels. */
+  /* The PE case on the patient: same runs, centred on this patient's lungs. */
+  if (PATIENT_PE) {
+    ['pe_main', 'pe_right', 'pe_left'].forEach(function (k) {
+      var r = RUNS[k], pr = (PATIENT_PE.runs || {})[k];
+      if (r && pr) { r.center = pr.center.slice(); r.fov = pr.fov; }
+    });
+    RUNS.pe_main.caption = 'Pigtail in this patient\u2019s main pulmonary artery. The right lung fills around a large filling defect ' +
+      'at the bifurcation; the left pulmonary artery stops at its origin and the left lung stays dark.';
+    RUNS.pe_left.caption = 'Selective left pulmonary artery. On this patient only a stump fills before the occlusion; after ' +
+      'thrombectomy the left lung arteries (mirrored from the right) fill.';
+  }
+
   if (PATIENT) {
     var PROOT = { gi_aorto: 'p_aorta', gi_celiac: 'p_celiac', gi_cha: 'p_cha', gi_sma: 'p_sma', gi_ima: 'p_ima' };
     Object.keys(PROOT).forEach(function (k) {
@@ -3047,6 +3118,8 @@
     VEINS: VEINS, V_VEIN: V_VEIN, veinsLive: veinsLive, veinEntries: veinEntries, veinTime: veinTime,
     portalArrival: portalArrival, veinFlow: veinFlow, VEIN_FULL_LOAD: VEIN_FULL_LOAD,
     phases: phases, PATIENT_BONES: PATIENT_BONES, PATIENT_SOFT: PATIENT_SOFT,
+    PATIENT_SKELETON: PATIENT_SKELETON, PATIENT_SOFT_BY: PATIENT_SOFT_BY,
+    PATIENT_PE: PATIENT_PE ? PATIENT_PE.meta : null,
     PATIENT: PATIENT ? PATIENT.meta : null,
     smooth: smooth, sub: sub, add: add, mul: mul, norm: norm, cross: cross, lerp3: lerp3
   };

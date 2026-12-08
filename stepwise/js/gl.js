@@ -581,18 +581,27 @@
        the native image should show the spine, ribs and pelvis the way a
        plain film does. In DSA nearly all of it is subtracted anyway. */
     var patientBone = this._thickMat(PATIENT_BONE_DENSITY);
-    this.patientBones = new T.Group();
-    (M.PATIENT_BONES || []).forEach(function (b) {
-      self.patientBones.add(new T.Mesh(decodeMesh(T, b.mesh), patientBone));
+    var skel = M.PATIENT_SKELETON || { gi: M.PATIENT_BONES || [] };
+    var softBy = M.PATIENT_SOFT_BY || { gi: M.PATIENT_SOFT || [] };
+    this.patientBones = {}; this.patientSoft = {}; this.patientBody = {};
+    Object.keys(skel).forEach(function (proc) {
+      var g = new T.Group();
+      skel[proc].forEach(function (b) { g.add(new T.Mesh(decodeMesh(T, b.mesh), patientBone)); });
+      g.visible = false;
+      self.patientBones[proc] = g;
+      self.scenes.bone.add(g);
     });
-    this.patientBones.visible = false;
-    this.scenes.bone.add(this.patientBones);
-    this.patientSoft = new T.Group();
-    (M.PATIENT_SOFT || []).forEach(function (o) {
-      self.patientSoft.add(new T.Mesh(decodeMesh(T, o.mesh), o.soft === 1 ? self.mats.soft : self._thickMat(o.soft)));
+    Object.keys(softBy).forEach(function (proc) {
+      var g = new T.Group();
+      softBy[proc].forEach(function (o) {
+        g.add(new T.Mesh(decodeMesh(T, o.mesh), o.soft === 1 ? self.mats.soft : self._thickMat(o.soft)));
+        /* a case that brings its own body outline replaces the authored one */
+        if (o.id === 'body') self.patientBody[proc] = true;
+      });
+      g.visible = false;
+      self.patientSoft[proc] = g;
+      self.scenes.soft.add(g);
     });
-    this.patientSoft.visible = false;
-    this.scenes.soft.add(this.patientSoft);
 
     /* Both pelvises are built once and the live one is shown, as the organs
        are. Only one may be visible at a time: the thickness pass sums every
@@ -613,6 +622,7 @@
     body.scale.set(275, 175, 420);
     body.position.set(0, -42, -40);
     this.scenes.soft.add(body);
+    this.authoredBody = [body];
 
     /* the chest: a soft-tissue barrel with the lungs as air inside it, so a
        native pulmonary run reads as a chest, mediastinum dense between two
@@ -621,12 +631,14 @@
     chest.scale.set(150, 110, 160);
     chest.position.set(0, 0, 500);
     this.scenes.soft.add(chest);
+    this.authoredBody.push(chest);
     var lungMat = this._thickMat(-0.8);
     [-1, 1].forEach(function (sx) {
       var lung = new T.Mesh(new T.SphereGeometry(1, 24, 18), lungMat);
       lung.scale.set(52, 70, 140);
       lung.position.set(sx * 68, 8, 470);
       self.scenes.soft.add(lung);
+      self.authoredBody.push(lung);
     });
 
     /* Both organs are built once and the live one is shown, so switching
@@ -837,14 +849,17 @@
     });
     /* IVC filter placement is not sex-specific and has no pelvis of its
        own; fall back rather than showing none at all. */
-    var ownBones = proc === 'gi' && this.patientBones.children.length > 0;
+    var pb = this.patientBones[proc];
+    var ownBones = !!pb && pb.children.length > 0;
     var pelvisKey = this.pelvises[proc] ? proc : 'uae';
     Object.keys(this.pelvises).forEach(function (k) {
       self.pelvises[k].visible = !ownBones && (k === pelvisKey);
     }, this);
     this.skCommon.visible = !ownBones;
-    this.patientBones.visible = ownBones;
-    this.patientSoft.visible = proc === 'gi';
+    Object.keys(this.patientBones).forEach(function (k) { self.patientBones[k].visible = (k === proc) && ownBones; });
+    Object.keys(this.patientSoft).forEach(function (k) { self.patientSoft[k].visible = (k === proc); });
+    var ownBody = !!this.patientBody[proc];
+    this.authoredBody.forEach(function (m) { m.visible = !ownBody; });
     /* Transit times depend on where the catheter is, so they are rebuilt
        whenever the run, the procedure or the anatomical variant changes,
        and never per frame: playback only moves the clock. */
