@@ -4,7 +4,9 @@ const test = require('node:test');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '../js/model.js'), 'utf8');
+/* the patient-derived GI anatomy loads first, exactly as in index.html */
+const source = fs.readFileSync(path.join(__dirname, '../js/patient-gi.js'), 'utf8') + '\n' +
+  fs.readFileSync(path.join(__dirname, '../js/model.js'), 'utf8');
 function load() {
   const sandbox = { window: {} };
   vm.runInNewContext(source, sandbox);
@@ -382,4 +384,75 @@ test('PE anatomy: right longer and lower, left arching back, lower lobes posteri
   assert.ok(mid('r_sup_seg')[1] > mid('r_middle')[1] + 20, 'lower lobe superior segment behind the middle lobe');
   assert.ok(end('r_basal_post')[1] > end('r_basal_ant')[1] + 30, 'posterior basal behind anterior basal');
   assert.ok(end('rpa')[0] < 0 && end('lpa')[0] > 0, 'right and left pulmonary arteries on the correct sides');
+});
+
+/* ---------- the GI case on the patient's anatomy ---------- */
+
+test('the GI case draws the patient and nothing else, and no other case draws the patient', () => {
+  const M = load();
+  assert.ok(M.PATIENT, 'patient-gi.js did not load');
+  M.setProcedure('gi');
+  const pv = M.VESSELS.filter(v => v.patient);
+  assert.ok(pv.length > 100);
+  assert.ok(pv.every(v => M.drawable(v)));
+  assert.equal(M.VESSELS.filter(v => !v.patient && M.drawable(v)).length, 0);
+  for (const proc of ['uae', 'pae', 'ivc', 'y90', 'sae', 'pe']) {
+    M.setProcedure(proc);
+    assert.equal(M.VESSELS.filter(v => v.patient && M.drawable(v)).length, 0, proc);
+  }
+  M.setProcedure('gi');
+  for (const id of ['p_liver', 'p_spleen']) assert.ok(M.stainLive(M.STAINS.find(s => s.id === id)), id);
+  assert.ok(!M.STAINS.filter(s => !s.patient).some(s => M.stainLive(s)), 'an authored organ stain is still live in GI');
+});
+
+test('the patient tree is anatomically ordered', () => {
+  const M = load();
+  const B = M.BY_ID, o = id => B[id].dense[0], e = id => B[id].dense[B[id].dense.length - 1];
+  const up = id => { let v = B[id]; while (v.parent && v.parent !== 'p_aorta') v = B[v.parent]; return v.id; };
+  // origins top to bottom: celiac, SMA, renals, IMA, then the bifurcation
+  assert.ok(o('p_celiac')[2] > o('p_sma')[2], 'celiac above SMA');
+  assert.ok(o('p_sma')[2] > o('p_ima')[2], 'SMA above IMA');
+  for (const r of ['p_renal_l', 'p_renal_r']) assert.ok(o(r)[2] < o('p_celiac')[2] && o(r)[2] > o('p_ima')[2], r);
+  assert.ok(o('p_ima')[2] > e('p_aorta')[2], 'IMA above the bifurcation');
+  // celiac and SMA run forward off the aorta; the splenic goes left, the common hepatic right
+  assert.ok(e('p_celiac')[1] < o('p_celiac')[1] - 10, 'celiac runs anteriorly');
+  assert.ok(B.p_sma.dense[30][1] < o('p_sma')[1], 'SMA runs anteriorly');
+  assert.ok(e('p_splenic')[0] > o('p_splenic')[0] + 30, 'splenic to the patient left');
+  assert.ok(e('p_cha')[0] < o('p_cha')[0] - 15, 'common hepatic to the patient right');
+  assert.ok(e('p_gda')[2] < o('p_gda')[2] - 20, 'gastroduodenal descends');
+  // territories hang off the right trunks
+  for (const id of ['p_lgastric', 'p_cha', 'p_gda', 'p_pha', 'p_rha', 'p_lha', 'p_splenic', 'p_rgea', 'p_lgea'])
+    assert.equal(up(id), 'p_celiac', id);
+  for (const id of ['p_ipda', 'p_mid_colic', 'p_right_colic', 'p_ileocolic', 'p_mca_l'])
+    assert.equal(up(id), 'p_sma', id);
+  for (const id of ['p_left_colic', 'p_marginal', 'p_sigmoid', 'p_sup_rectal'])
+    assert.equal(up(id), 'p_ima', id);
+});
+
+test('the patient arcades join the territories they bridge', () => {
+  const M = load();
+  const e = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
+  const joins = [['p_spda', 'p_ipda'], ['p_rgea', 'p_lgea'], ['p_marginal', 'p_mca_l'],
+                 ['p_rc_asc', 'p_mca_r'], ['p_rc_desc', 'p_ic_colic'], ['p_ic_ileal', 'p_sma']];
+  for (const [a, b] of joins) {
+    const d = Math.min(distance(e(a), e(b)), pathDistance(e(a), M.BY_ID[b].dense));
+    assert.ok(d < 5, a + ' does not reach ' + b + ' (' + d.toFixed(1) + ' mm)');
+  }
+});
+
+test('every patient bleeding point sits on the territory that feeds it', () => {
+  const M = load();
+  M.setProcedure('gi');
+  for (const src of M.BLEED_SOURCES) {
+    M.setVariant(src.n);
+    const node = M.nodules()[0];
+    assert.ok(node.feeder.startsWith('p_'), src.name);
+    /* on the feeder or one of its own branches, which a superselective
+       injection of the feeder fills */
+    const fed = Object.keys(M.opacified([node.feeder])).filter(id => !M.BY_ID[id].generated);
+    const d = Math.min(...fed.map(id => pathDistance(node.c, M.BY_ID[id].dense)));
+    assert.ok(d < 15, src.name + ': ' + d.toFixed(1) + ' mm from its territory');
+    assert.equal(M.RUNS.gi_super.roots.length, 1);
+    assert.equal(M.RUNS.gi_super.roots[0], node.feeder);
+  }
 });

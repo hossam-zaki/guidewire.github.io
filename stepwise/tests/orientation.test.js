@@ -15,7 +15,7 @@ const path = require('node:path');
 
 const sandbox = { window: {} };
 vm.createContext(sandbox);
-for (const f of ['model.js', 'render.js', 'viewscore.js']) {
+for (const f of ['patient-gi.js', 'model.js', 'render.js', 'viewscore.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f), 'utf8'), sandbox);
 }
 const M = sandbox.window.UAEModel, R = sandbox.window.UAERender, V = sandbox.window.UAEView;
@@ -85,6 +85,7 @@ test('anterior structures sit in front of posterior ones', () => {
   assert.ok(y('l_iea') < y('aorta') && y('r_iea') < y('aorta'), 'abdominal wall in front of the aorta');
   M.setProcedure('gi');
   assert.ok(y('sma') < y('aorta'), 'SMA in front of the aorta');
+  assert.ok(y('p_sma') < y('p_aorta'), 'patient SMA in front of the patient aorta');
 });
 
 test('pelvic arteries leave in the right anteroposterior direction', () => {
@@ -130,7 +131,12 @@ test('origins open in the obliques the literature uses', () => {
   assert.ok(score('uae', 'l_postdiv', 'l_iia', 30) > score('uae', 'l_postdiv', 'l_iia', -30) + 30);
   assert.ok(score('uae', 'r_postdiv', 'r_iia', -30) > score('uae', 'r_postdiv', 'r_iia', 30) + 30);
   /* lateral for the celiac origin */
-  assert.ok(score('gi', 'celiac', 'gi_aorto', 90) > score('gi', 'celiac', 'gi_aorto', 0) + 30);
+  assert.ok(score('y90', 'celiac', 'y90_aorto', 90) > score('y90', 'celiac', 'y90_aorto', 0) + 30);
+  /* the patient's own celiac and SMA: a lateral lays the origins out across
+     the detector far better than an AP (their scores also carry this
+     patient's crowded upper abdomen, so compare how laid out they are) */
+  const fsAt = (id, l) => { M.setProcedure('gi'); return V.score(M.BY_ID[id], 'gi_aorto', l, 0).fs; };
+  for (const id of ['p_celiac', 'p_sma']) assert.ok(fsAt(id, 90) > fsAt(id, 0) + 0.1, id + ' lateral');
   /* ipsilateral 35 for the commonest prostatic origin (de Assis IV) */
   M.setProcedure('pae'); M.setOrigin(4);
   assert.ok(score('pae', 'l_pa_orig4', 'pae_l_iia', 35) > 70);

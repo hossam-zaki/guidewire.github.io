@@ -591,7 +591,7 @@
       var n = v.dense.length;
       var radii = v.dense.map(function (_, i) {
         var t = i / (n - 1);
-        var d = v.w[0] + (v.w[1] - v.w[0]) * t;
+        var d = v.denseW ? v.denseW[i] : v.w[0] + (v.w[1] - v.w[0]) * t;
         // Do not pinch every named segment at its origin: that introduces
         // artificial stenoses where a continuous artery changes its name.
         if (v.terminal && t > 0.74) d *= Math.max(0.06, 1 - (t - 0.74) / 0.26);

@@ -16,6 +16,12 @@
 (function (global) {
   'use strict';
 
+  /* Patient-derived visceral anatomy for the GI bleed module, if
+     js/patient-gi.js was loaded first. When it is there, the GI case draws
+     that patient's arteries instead of the authored visceral tree below;
+     every other procedure is unchanged. See tools/patient_gi/README.md. */
+  var PATIENT = global.PatientGI || null;
+
   /* ---------- small vector helpers ---------- */
 
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -1904,6 +1910,19 @@
   PROSTATE.outline = PROSTATE.outline.map(tx);
   PROSTATE.depth *= SY;
   STAINS.forEach(function (st) { st.outline = st.outline.map(tx); st.depth *= SY; });
+  /* With a patient model, the GI case stains that patient's liver and
+     spleen (already in the final frame) rather than the authored ones. */
+  if (PATIENT) {
+    STAINS.forEach(function (st) {
+      st.procs = st.procs.filter(function (p) { return p !== 'gi'; });
+    });
+    (PATIENT.stains || []).forEach(function (st) {
+      STAINS.push(Object.assign({}, st, {
+        outline: st.outline.map(function (p) { return p.slice(); }),
+        procs: st.procs.slice(), feeders: st.feeders.slice(), patient: true
+      }));
+    });
+  }
   BONES.forEach(function (b) {
     if (b.pts) b.pts = b.pts.map(tx);
     if (b.c) b.c = tx(b.c);
@@ -1911,6 +1930,43 @@
   });
 
   var VESSELS = build();
+
+  /* The patient's arteries go in already in the final frame (no tx, no
+     meander: the course is the patient's), then get the same two
+     generations of fine twigs every other territory carries, hung off the
+     vessels the CTA or the extrapolation ran out on. */
+  if (PATIENT) {
+    var pv = PATIENT.vessels.map(function (s) {
+      return Object.assign({}, s, {
+        side: 'M', proc: 'gi', patient: true,
+        pts: s.pts.map(function (p) { return p.slice(); }),
+        dw: s.dw ? s.dw.slice() : null, w: s.w.slice()
+      });
+    });
+    var hasKid = {};
+    pv.forEach(function (v) { if (v.parent) hasKid[v.parent] = true; });
+    var tw1 = [];
+    pv.forEach(function (v) {
+      if (!v.sprout || hasKid[v.id] || v.w[1] < 1.1) return;
+      tw1 = tw1.concat(sprout(v, 1));
+    });
+    var tw2 = [];
+    tw1.forEach(function (v) { tw2 = tw2.concat(sprout(v, 2)); });
+    tw1.concat(tw2).forEach(function (v) {
+      v.patient = true; v.proc = 'gi'; delete v.procs;
+    });
+    VESSELS = VESSELS.concat(pv, tw1, tw2);
+  }
+
+  /* Gastrointestinal bleeding sources sit on the patient's own vessels. */
+  if (PATIENT) {
+    (PATIENT.bleeds || []).forEach(function (b) {
+      FIBROIDS.forEach(function (f) {
+        if (f.proc !== 'gi' || !f.variants || f.variants.indexOf(b.n) < 0) return;
+        f.feeder = b.feeder; f.c = b.c.slice(); f.r = b.r * 1.3; f.patient = true;
+      });
+    });
+  }
 
   function closestOnPath(p, pts) {
     var best = { point: pts[0], distance: Infinity, along: 0 }, along = 0;
@@ -2010,11 +2066,20 @@
         });
         v.parentDistance = join.along;
       }
-      v.terminal = !hasChild[v.id] &&
+      v.terminal = !hasChild[v.id] && !v.arcade &&
         !/_(ov_anast|roundlig|pa_orig\d|pa_an_[a-z]+)$/.test(v.id) &&
         !/^(sup_pancduod|inf_pancduod|marginal)$/.test(v.id);
       /* the centreline never changes, so smooth it once rather than per frame */
-      v.dense = smooth(v.pts, v.w[0] < 1.5 ? 5 : 11);
+      var perSeg = v.w[0] < 1.5 ? 5 : 11;
+      v.dense = smooth(v.pts, perSeg);
+      /* A patient vessel carries its measured calibre point by point (the
+         aorta is not a straight taper); spread it over the dense points. */
+      if (v.dw && v.dw.length === v.pts.length && v.pts.length >= 3) {
+        v.denseW = v.dense.map(function (_, i) {
+          var u = Math.min(v.dw.length - 1, i / perSeg), k = Math.floor(u), f = u - k;
+          return k + 1 < v.dw.length ? v.dw[k] * (1 - f) + v.dw[k + 1] * f : v.dw[k];
+        });
+      }
       v.len3 = polyLen(v.dense);
     }
     VESSELS.forEach(finish);
@@ -2222,7 +2287,8 @@
     if (ACTIVE_PROC === 'gi' && src && src.feeder && RUNS.gi_super) {
       RUNS.gi_super.roots = [src.feeder];
       RUNS.gi_super.label = src.runLabel || 'Superselective';
-      if (src.center) { RUNS.gi_super.center = tx(src.center); RUNS.gi_super.fov = src.fov; }
+      if (src.centerFinal) { RUNS.gi_super.center = src.centerFinal.slice(); RUNS.gi_super.fov = src.fov; }
+      else if (src.center) { RUNS.gi_super.center = tx(src.center); RUNS.gi_super.fov = src.fov; }
     }
     if (ACTIVE_PROC === 'sae' && src && RUNS.sae_super) {
       RUNS.sae_super.roots = [src.feeder];
@@ -2329,6 +2395,9 @@
   /* A vessel is drawable when it belongs to the live procedure and, if it
      is one of the prostatic origin variants, when it is the live one. */
   function drawable(v) {
+    /* With a patient model loaded, the GI case is that patient and nothing
+       else: the authored aorta, iliacs and visceral tree stay out of it. */
+    if (PATIENT && ACTIVE_PROC === 'gi' && !v.patient) return false;
     if (v.procs ? v.procs.indexOf(ACTIVE_PROC) < 0 : (v.proc && v.proc !== ACTIVE_PROC)) return false;
     if (v.origin && v.origin !== ACTIVE_VARIANT.pae) return false;
     if (v.variants &&
@@ -2683,6 +2752,31 @@
     }
   };
 
+  /* ---------- the GI case on a patient's anatomy ----------
+     Same runs, same steps, same bleeding sources; the roots, fields of view
+     and bleeding points move onto the patient's vessels. */
+  if (PATIENT) {
+    var PROOT = { gi_aorto: 'p_aorta', gi_celiac: 'p_celiac', gi_cha: 'p_cha', gi_sma: 'p_sma', gi_ima: 'p_ima' };
+    Object.keys(PROOT).forEach(function (k) {
+      var r = RUNS[k], pr = (PATIENT.runs || {})[k];
+      if (!r) return;
+      r.roots = [PROOT[k]];
+      if (pr) { r.center = pr.center.slice(); r.fov = pr.fov; }
+    });
+    RUNS.gi_aorto.caption = 'Flush aortogram from just above the celiac. This patient\u2019s three visceral origins, the renals and the iliac inflow. A lateral is what opens the origins; on an AP run they sit on the aorta.';
+    (PATIENT.bleeds || []).forEach(function (b) {
+      var src = BLEED_SOURCES[b.n - 1];
+      if (!src) return;
+      src.feeder = b.feeder; src.runLabel = b.runLabel || src.runLabel;
+      src.centerFinal = b.center.slice(); src.fov = b.fov;
+    });
+    var first = BLEED_SOURCES[0];
+    RUNS.gi_super.roots = [first.feeder];
+    RUNS.gi_super.label = first.runLabel;
+    RUNS.gi_super.center = first.centerFinal.slice();
+    RUNS.gi_super.fov = first.fov;
+  }
+
   /* ---------- standard working projections ---------- */
 
   var PRESETS = [
@@ -2774,6 +2868,7 @@
     opacified: opacified, arrivals: arrivals, velocity: velocity,
     noduleArrival: noduleArrival,
     STAINS: STAINS, stainLive: stainLive, stainFed: stainFed, stainArrival: stainArrival,
+    PATIENT: PATIENT ? PATIENT.meta : null,
     smooth: smooth, sub: sub, add: add, mul: mul, norm: norm, cross: cross, lerp3: lerp3
   };
 })(window);

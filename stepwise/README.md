@@ -44,7 +44,18 @@ deploys.
 and the accepted C-arm orientation conventions; keep them current when
 changing anatomy or projection code.
 
+## Patient-derived GI anatomy
+
+The GI bleed module draws a real patient's arteries, segmented from a CT
+angiogram, when `js/patient-gi.js` is loaded before `js/model.js` (it is, in
+`index.html`). Vessels whose ends the CTA could not resolve are extended with
+extrapolated branches. How it was made, what is patient and what is
+extrapolated, and how to regenerate it are in
+[`tools/patient_gi/README.md`](tools/patient_gi/README.md). `tools/` is not
+copied to the site.
+
 ## Tests
 
 Run `node --test tests/model.test.js` (and
-`orientation.test.js`, `viewscore.test.js`) from this folder.
+`orientation.test.js`, `viewscore.test.js`) from this folder. The tests load
+`js/patient-gi.js` first, as the page does.

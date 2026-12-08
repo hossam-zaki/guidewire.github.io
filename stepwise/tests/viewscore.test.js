@@ -8,7 +8,7 @@ const path = require('node:path');
 function load() {
   const sandbox = { window: {} };
   vm.createContext(sandbox);
-  for (const f of ['model.js', 'viewscore.js']) {
+  for (const f of ['patient-gi.js', 'model.js', 'viewscore.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f), 'utf8'), sandbox);
   }
   return { M: sandbox.window.UAEModel, V: sandbox.window.UAEView };
@@ -57,7 +57,7 @@ test('runFor picks the narrowest run that shows the origin', () => {
   M.setProcedure('uae');
   assert.equal(V.runFor(M.BY_ID.l_ua_desc, 'uae'), 'l_iia');
   M.setProcedure('gi');
-  const run = V.runFor(M.BY_ID.gda, 'gi');
+  const run = V.runFor(M.BY_ID.p_gda, 'gi');
   const open = M.opacified(M.RUNS[run].roots);
-  assert.ok(open.gda && open[M.BY_ID.gda.parent]);
+  assert.ok(open.p_gda && open[M.BY_ID.p_gda.parent]);
 });

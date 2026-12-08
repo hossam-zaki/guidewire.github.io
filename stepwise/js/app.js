@@ -350,6 +350,14 @@
     } catch (err) { /* ignore */ }
     $('footLine').textContent = 'IR Stepwise \u2014 ' +
       M.PROCEDURES[p].name.toLowerCase() + '. Educational model only.';
+    var fn = $('footNote');
+    if (fn) {
+      if (!fn.dataset.base) fn.dataset.base = fn.textContent;
+      fn.textContent = (p === 'gi' && M.PATIENT) ?
+        'The GI arteries are segmented from one patient\u2019s CT angiogram, with branches finer than the scan resolved extrapolated from them. ' +
+        'Bleeding sites, contrast timing and collaterals are simulated for teaching and must not be used for clinical decisions.' :
+        fn.dataset.base;
+    }
 
     state.deployed = false;
     state.filterZ = 90;

@@ -34,7 +34,8 @@
         ['Lower GI', 'CT angiography first · then catheter angiography if positive'],
         ['CTA threshold', '~0.3 mL/min · catheter angiography nearer 0.5–1.0'],
         ['Take to angio', 'A positive CTA, and a recent one — bleeding is intermittent'],
-        ['Alongside', 'Active resuscitation, transfusion, correction of coagulopathy']
+        ['Alongside', 'Active resuscitation, transfusion, correction of coagulopathy'],
+        ['This case', 'The arteries are a real patient\u2019s, segmented from a CT angiogram. Branches finer than the CTA resolved are extrapolated from them']
       ],
       pearl: 'The interval between CTA and angiogram matters more than almost anything else. Bleeding is intermittent, and a four-hour-old CTA is a different study from a forty-minute-old one.',
       pitfall: 'A negative angiogram after a positive CTA usually means the bleeding paused, not that the CTA was wrong. It does not mean you have excluded anything.'
@@ -57,6 +58,7 @@
         ['SMA colic branches', 'Middle colic (right and left branches) · right colic · ileocolic, joined along the colon by the marginal artery'],
         ['IMA branches', 'Left colic · two to four sigmoid arteries · superior rectal, dividing behind the rectum'],
         ['Also note', 'Origin stenosis · replaced or accessory hepatic anatomy · prior surgery'],
+        ['This patient', 'Conventional celiac: left gastric, splenic and common hepatic, the CHA dividing into gastroduodenal and proper hepatic · single renal arteries · IMA about 3 cm above the bifurcation'],
         ['Bring up', 'The CTA on a second monitor, at the same window, during the case']
       ],
       pearl: 'Keep the CTA on screen beside the live run. Matching the bleeding point to the same anatomy twice is far faster than searching for it once.',
