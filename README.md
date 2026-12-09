@@ -110,3 +110,36 @@ The forms write to the Firestore collection `waitlist` in `guidewire-d3be6`,
 using the public Firebase Web API key in `static/config.js`. A Firestore security
 rule (shown in that file) lets anyone add an email but nobody read or change the
 list. View sign-ups in the Firebase console under Firestore → `waitlist`.
+
+## Analytics
+
+Visitor numbers come from Google Analytics 4, through the same Firebase project
+(`guidewire-d3be6`), so the app's analytics can land in the same place once it
+ships. Every page, IR Stepwise included, gets the tag from `analytics_tag()` in
+`build.py`; it's off while `GA_MEASUREMENT_ID` there is empty.
+
+To turn it on:
+
+1. Firebase console → Project settings → **Integrations** → Google Analytics →
+   Enable (create a new Analytics account or link an existing one).
+2. Project settings → General → Your apps → the Web app → SDK setup and
+   configuration → Config. Copy `measurementId` (it looks like `G-XXXXXXXXXX`).
+3. Paste it into `GA_MEASUREMENT_ID` in `build.py` and push to `main`.
+4. To give someone access, open https://analytics.google.com → Admin →
+   Property access management → **+** → add their Google account as Viewer
+   (or Analyst).
+
+What gets recorded:
+
+- page views, visitors, countries, devices and where people came from (GA4's
+  own enhanced measurement, which also counts scrolls and outbound clicks);
+- `sign_up` when an email sign-up saves, with `method` set to the form it came
+  from (`hero`, `footer`, `library`, or `article:<slug>`);
+- `contributor_application` when the /contribute/ form saves, with its `role`.
+
+No emails or names are ever sent to Analytics. Visits from `localhost` aren't
+counted, so local builds don't skew the numbers. Where to look: **Reports →
+Realtime** for who is on the site now, **Engagement → Pages and screens** for
+the most-visited guides, **Acquisition → Traffic acquisition** for where
+visitors came from. In Admin → Events, mark `sign_up` as a key event to see the
+sign-up rate.

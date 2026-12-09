@@ -1,6 +1,15 @@
 (function () {
   "use strict";
 
+  // ---------- Analytics ----------
+  // Sends a Google Analytics event when build.py added GA (GA_MEASUREMENT_ID);
+  // otherwise does nothing. Never pass emails, names or other personal details.
+  function track(name, params) {
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+    } catch (err) { /* analytics must never break the page */ }
+  }
+
   // ---------- Email sign-up ----------
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -55,6 +64,8 @@
         form.classList.add("is-done");
         input.value = "";
         setStatus("You're on the list. We'll be in touch.", "ok");
+        // "method" is the form the sign-up came from: hero, footer, library or article:<slug>.
+        track("sign_up", { method: form.dataset.signup || "site" });
       } catch (err) {
         if (err.message === "not-configured") {
           setStatus("Sign-ups aren't connected yet. Please check back soon.", "error");
@@ -116,6 +127,7 @@
         form.reset();
         form.classList.add("is-done");
         setStatus("Thanks! We've got your details and will be in touch.", "ok");
+        track("contributor_application", { role: role });
       } catch (err) {
         setStatus(err.message === "not-configured" ? "Applications aren't connected yet. Please check back soon."
           : "Something went wrong. Please try again.", "error");

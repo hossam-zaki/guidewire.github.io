@@ -76,6 +76,16 @@ SITE_NAME = "guidewIRe"
 FIREBASE_PROJECT = "guidewire-d3be6"
 FIREBASE_COLLECTION = "procedures_test"  # same collection lib/services/procedure_service.dart reads
 
+# Google Analytics 4 measurement ID ("G-..."), from the Firebase project's Web app
+# (see "Analytics" in README.md). Public, like the Web API key in static/config.js.
+# Leave it empty to build the site without analytics.
+GA_MEASUREMENT_ID = "G-D619NYV2P1"
+
+# Shown on /privacy/ for deletion requests. While empty, the page asks people to
+# reply to any email they've had from guidewIRe instead.
+CONTACT_EMAIL = "team@guidewireapp.com"
+PRIVACY_UPDATED = "December 9, 2026"  # change when the privacy page's content changes
+
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
     "Cardiovascular": "#B5574B",
@@ -330,6 +340,33 @@ def site_header(path: str) -> str:
 """
 
 
+def analytics_tag() -> str:
+    """Google Analytics 4 for <head>, or nothing while GA_MEASUREMENT_ID is empty.
+
+    gtag.js loads only off localhost, so previewing a local build doesn't count as a
+    visit. Page views, scrolls and outbound clicks are recorded by GA4 itself; site.js
+    adds sign-up and contributor-application events through window.gtag."""
+    mid = GA_MEASUREMENT_ID.strip()
+    if not mid:
+        return ""
+    if not re.fullmatch(r"G-[A-Z0-9]+", mid):
+        raise SystemExit(f"GA_MEASUREMENT_ID should look like G-XXXXXXXXXX, not {mid!r}")
+    return f"""<script>
+(function () {{
+  if (/^(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1\\])$/.test(location.hostname)) return;
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id={mid}";
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () {{ window.dataLayer.push(arguments); }};
+  window.gtag("js", new Date());
+  window.gtag("config", "{mid}");
+}})();
+</script>
+"""
+
+
 def head(title: str, description: str, path: str) -> str:
     return f"""<!doctype html>
 <html lang="en">
@@ -345,7 +382,7 @@ def head(title: str, description: str, path: str) -> str:
 <link rel="icon" type="image/png" href="/assets/app-icon.png">
 <link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="stylesheet" href="{asset('style.css')}">
-</head>
+{analytics_tag()}</head>
 <body>
 {site_header(path)}<main>
 """
@@ -355,7 +392,7 @@ FOOT = f"""</main>
 <footer class="site-footer">
   <div class="wrap">
     <p><strong style="color:var(--text)">guidewIRe</strong> is an educational reference for medical students and residents learning interventional radiology. Content is for education only and is not a substitute for clinical judgment or institutional protocols.</p>
-    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a> · <a href="/contribute/">Contribute</a></p>
+    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a> · <a href="/contribute/">Contribute</a> · <a href="/privacy/">Privacy</a></p>
   </div>
 </footer>
 <script src="{asset('config.js')}"></script>
@@ -795,7 +832,7 @@ def build_stepwise() -> str:
 <link rel="icon" type="image/png" href="/assets/app-icon.png">
 <link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="stylesheet" href="/stepwise/css/app.css?v={ver('css/app.css')}">
-</head>
+{analytics_tag()}</head>
 <body>
 {site_header("/stepwise/")}{body.strip()}
 
@@ -993,6 +1030,50 @@ def build_contribute() -> str:
 """ + FOOT)
 
 
+def build_privacy() -> str:
+    """What the site collects, in plain language. The analytics section appears only
+    while GA_MEASUREMENT_ID is set, so the page always matches what the site does."""
+    contact = (f'email <a href="mailto:{e(CONTACT_EMAIL)}">{e(CONTACT_EMAIL)}</a>' if CONTACT_EMAIL
+               else "reply to any email you've had from us")
+    analytics = ""
+    if GA_MEASUREMENT_ID.strip():
+        analytics = """
+  <section>
+    <h2>Visitor statistics</h2>
+    <p>We use Google Analytics to count visits: which pages are read, roughly where visitors are (country or city), what device and browser they use, and how they found the site. It sets cookies in your browser to tell new visits from returning ones. We never send it your email, your name or anything you type into a form, and we only look at the totals.</p>
+    <p>Google processes this data under its own policies: see <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. To opt out, block cookies for this site or install Google's <a href="https://tools.google.com/dlpage/gaoptout">Analytics opt-out add-on</a>.</p>
+  </section>"""
+    return (head(f"Privacy · {SITE_NAME}", "What the guidewIRe website collects and why.", "/privacy/")
+            + f"""
+<div class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Privacy</p>
+    <h1>What we collect</h1>
+    <p class="lede">guidewIRe is a free educational site run by a small team of physicians and trainees. You can read everything here without an account.</p>
+  </div>
+  <article class="prose">
+  <section>
+    <h2>Email sign-ups</h2>
+    <p>If you sign up for updates, we store your email address, which form you used and when. We use it only to tell you about guidewIRe, such as the app's launch. It's kept in our Google Firebase database, which only the guidewIRe team can read.</p>
+  </section>
+  <section>
+    <h2>Contributor applications</h2>
+    <p>If you apply to write or review guides, we store what you enter on that form (name, email, training level, institution, interests, an optional link and message) in the same database, and use it to reply to you about contributing.</p>
+  </section>{analytics}
+  <section>
+    <h2>Content from other sites</h2>
+    <p>Some guides include YouTube videos (in YouTube's privacy-enhanced mode) and figures hosted on Google Drive, and IR Stepwise loads a 3D graphics library from Cloudflare's CDN. Those services receive a request from your browser when that content loads.</p>
+  </section>
+  <section>
+    <h2>Your choices</h2>
+    <p>We don't sell your information. To see or delete what you've sent us, or to stop getting updates, {contact} and we'll take care of it.</p>
+    <p class="muted">Last updated {e(PRIVACY_UPDATED)}.</p>
+  </section>
+  </article>
+</div>
+""" + FOOT)
+
+
 def build_404() -> str:
     return (head(f"Page not found · {SITE_NAME}", "This page doesn't exist.", "/404")
             + """
@@ -1106,6 +1187,8 @@ def main() -> None:
     write(OUT / "calculators" / "index.html", build_calculators())
     (OUT / "contribute").mkdir()
     write(OUT / "contribute" / "index.html", build_contribute())
+    (OUT / "privacy").mkdir()
+    write(OUT / "privacy" / "index.html", build_privacy())
     if (STEPWISE / "index.html").exists():
         (OUT / "stepwise").mkdir()
         for sub in ("css", "js"):
