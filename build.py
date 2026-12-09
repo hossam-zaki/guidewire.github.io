@@ -402,6 +402,7 @@ EDITORS = [
     ("stephanie_kim", "Stephanie Kim, MD, PhD", "", "Mallinckrodt Institute of Radiology"),
     ("matthew_ramsey", "Matthew Ramsey, MD", "", "Mayo Clinic Jacksonville"),
     ("michael_tanious", "Michael Tanious, MD", "", "UIHealth"),
+    ("patrick_tran", "Patrick Tran, MD", "", "University of Chicago"),
 ]
 
 
