@@ -83,7 +83,7 @@ GA_MEASUREMENT_ID = ""
 
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
-CONTACT_EMAIL = ""
+CONTACT_EMAIL = "team@guidewireapp.com"
 PRIVACY_UPDATED = "December 9, 2026"  # change when the privacy page's content changes
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
