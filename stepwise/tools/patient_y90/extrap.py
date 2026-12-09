@@ -4,7 +4,8 @@ Every vessel added here carries extrap: True.
 
 - The top of the scan cuts through the liver and spleen. Both are closed with
   a dome above the last slice (the cut surface drawn in, like a cap), so their
-  blush and the vessels in them do not end on a flat line.
+  blush and the vessels in them do not end on a flat line. The skin, the lungs
+  and the spine are carried up round the dome too.
 - The right hepatic is split where the cystic artery leaves it, so that a
   catheter "beyond the cystic" is a position of its own.
 - The cystic (to this patient's gallbladder), the right gastric (from the left
@@ -40,7 +41,7 @@ RNG = np.random.default_rng(90)
 G = 2.0
 NX, NY = int(lab.shape[2] * SPC[0] / G), int(lab.shape[1] * SPC[1] / G)
 NZ_CT = int(lab.shape[0] * SPC[2] / G)
-DOME = 40                                     # up to 80 mm above the last slice
+DOME = 66                                     # up to 130 mm above the last slice: the dome, and the chest round it
 NZ = NZ_CT + DOME
 gx = ORG[0] + np.arange(NX) * G; gy = ORG[1] + np.arange(NY) * G; gz = ORG[2] + np.arange(NZ) * G
 xi = np.clip(np.round((gx - ORG[0]) / SPC[0]).astype(int), 0, lab.shape[2] - 1)
@@ -173,6 +174,12 @@ add('y_mha', 'Middle hepatic artery (segment 4)', toward(LDIV, s4_c, 0.45, -2), 
 BODY2 = np.zeros((NZ, NY, NX), bool)
 ct = np.load('ct.npy', mmap_mode='r')
 BODY2[:NZ_CT] = np.asarray(ct)[zi][:, yi][:, :, xi] > -250
+# the patient only (not the table), with the air inside her filled: the lungs and
+# bowel gas are drawn as air by their own meshes, not as holes in the skin
+_cc, _n = ndi.label(BODY2[:NZ_CT])
+BODY2[:NZ_CT] = _cc == (np.argmax(ndi.sum(BODY2[:NZ_CT], _cc, range(1, _n + 1))) + 1)
+for _k in range(NZ_CT):
+    BODY2[_k] = ndi.binary_fill_holes(BODY2[_k])
 mha = BY['y_mha']['lps']
 f0 = mha[int(len(mha) * 0.55)]
 # liver's anterior surface in the falciform plane at the level of f0
@@ -317,7 +324,43 @@ for i in seeds:
     BY[i]['sprout'] = False
 print('grown intrahepatic branches:', len(GROWN))
 
+# ---------------------------------------------------------------- the chest above the scan
+# So that the top of the liver does not float on its own above the last slice:
+# the body is carried up with the last slice's outline, the spine is continued
+# with T12 to T8 (export_y90.py shapes them from L1), and the space round the
+# liver dome that is not spine or mediastinum is aerated lung, grown up from
+# the lung bases the CT does show.
+top = BODY2[NZ_CT - 1].copy()
+for k in range(NZ_CT, NZ):
+    BODY2[k] = top
+def centroid(name):
+    idx = np.argwhere(np.asarray(lab) == BYNAME[name])
+    return ORG + idx[:, ::-1].mean(0) * SPC
+c_l1, c_l2 = centroid('vertebrae_L1'), centroid('vertebrae_L2')
+SPINE = []                                         # (name, centre, scale) above L1
+c = c_l1.copy()
+for nm, step, sc in (('T12', [1.0, 7.5, 29.0], 0.95), ('T11', [0.5, 8.0, 27.5], 0.91), ('T10', [0.0, 8.0, 26.0], 0.87),
+                     ('T9', [0.0, 7.5, 25.0], 0.84), ('T8', [0.0, 7.0, 24.0], 0.81)):
+    c = c + np.array(step); SPINE.append((nm, c.copy(), sc))
+sp_z = np.array([c_l1[2]] + [x[1][2] for x in SPINE]); sp_c = np.vstack([c_l1] + [x[1] for x in SPINE])
+LUNG2 = np.isin(LAB2, [k for k, n in NAMES.items() if n.startswith('lung_')])
+inner = ndi.binary_erosion(top, iterations=7)                    # inside a 14 mm chest wall
+seed_l = LUNG2[NZ_CT - 1]
+dt_seed = ndi.distance_transform_edt(~seed_l) * G if seed_l.any() else np.zeros_like(top, float)
+X, Y = np.meshgrid(gx, gy)                                          # (NY, NX) grids of x and y
+mid_x = float(np.interp(gz[NZ_CT - 1], sp_z, sp_c[:, 0]))
+for k in range(NZ_CT, NZ):
+    z = gz[k]; dz = z - gz[NZ_CT - 1]
+    cx, cy = np.interp(z, sp_z, sp_c[:, 0]), np.interp(z, sp_z, sp_c[:, 1])
+    spine = (X - cx) ** 2 + (Y - cy) ** 2 < 30 ** 2
+    medi = ((X - (mid_x + 12)) / 48) ** 2 + ((Y - (cy - 70)) / 52) ** 2 < 1
+    grow = dt_seed <= 8 + 1.2 * dz
+    LUNG2[k] = inner & grow & ~LIVER[k] & ~SPLEEN[k] & ~spine & ~medi
+print('chest above the scan: lung %.0f mL; spine' % (LUNG2[NZ_CT:].sum() * 8e-3), [x[0] for x in SPINE])
+
 np.savez_compressed('grid.npz', liver=LIVER, liver_ct=LIVER_CT, spleen=SPLEEN, region=np.zeros(1), org=ORG, g=G,
-                    lp=LP, owner=np.array(seeds)[region], gb=GB, body=BODY2)
+                    lp=LP, owner=np.array(seeds)[region], gb=GB, body=BODY2, lung=LUNG2, nz_ct=NZ_CT,
+                    spine_names=np.array([x[0] for x in SPINE]), spine_c=np.array([x[1] for x in SPINE]),
+                    spine_s=np.array([x[2] for x in SPINE]), c_l1=c_l1)
 pickle.dump(dict(vessels=V, bif=A['bif'], cyst=CYST, ldiv=LDIV, seeds=seeds), open('extended.pkl', 'wb'))
 print(len(V), 'vessels in all')

@@ -191,6 +191,8 @@ objs = ndi.find_objects(TSA)
 BONE_LABELS = [k for k, n in NAMES.items() if n.startswith(('vertebrae', 'rib_', 'hip_', 'sacrum', 'femur', 'sternum', 'costal'))]
 tot = 0
 for k in sorted(BONE_LABELS):
+    if NAMES[k] in ['vertebrae_' + str(n) for n in GR['spine_names']]:
+        continue                               # cut by the top of the scan: rebuilt whole below
     sl = objs[k - 1] if k - 1 < len(objs) else None
     if sl is None:
         continue
@@ -206,19 +208,27 @@ for k in sorted(BONE_LABELS):
         continue
     label = nm.replace('vertebrae_', 'Vertebra ').replace('rib_', 'Rib ').replace('hip_', 'Hip ').replace('_', ' ')
     BONES.append(dict(id='b_' + nm, name=label[0].upper() + label[1:], mesh=encode(r[0], r[1], OFF))); tot += len(r[1])
+# the spine above the scan (and the T12 the scan cuts through): L1's shape,
+# a little smaller at each level, stacked up the patient's lumbar curve
+k = BYNAME['vertebrae_L1']
+sl = tuple(slice(max(s_.start - 4, 0), s_.stop + 4) for s_ in objs[k - 1])
+o_ = ORG + np.array([sl[2].start, sl[1].start, sl[0].start]) * SPC_CT
+vL1, fL1 = mesh_of(TSA[sl] == k, o_, 4.6, sigma=0.8, min_tris=30)
+for nm, c_, sc in zip(GR['spine_names'], GR['spine_c'], GR['spine_s']):
+    v_ = c_ + (vL1 - GR['c_l1']) * sc
+    BONES.append(dict(id='b_vertebrae_' + str(nm), name='Vertebra ' + str(nm), extrap=True, mesh=encode(v_, fL1, OFF)))
+    tot += len(fL1)
 print('bones', len(BONES), 'tris', tot)
 # soft tissue: body outline, gallbladder, the lung bases as air
 meshes.SPC = np.array([G, G, G])
-body = BODY.copy(); body[GR['liver_ct'].shape[0]:] = False
-rb = mesh_of(body, ORG, 10.0, sigma=1.0)
+rb = mesh_of(BODY, ORG, 10.0, sigma=1.0)          # carried up above the scan by extrap.py
 SOFT.append(dict(id='body', name='Body', soft=1.0, mesh=encode(rb[0], rb[1], OFF)))
 rg = mesh_of(GB, ORG, 3.0, sigma=0.8)
 SOFT.append(dict(id='gallbladder', name='Gallbladder', soft=1.0, mesh=encode(rg[0], rg[1], OFF)))
+if GR['lung'].any():
+    rl = mesh_of(GR['lung'], ORG, 6.0, sigma=0.8)      # the lung bases, and the lungs round the dome above the scan
+    SOFT.append(dict(id='lungs', name='Aerated lung', soft=-0.8, mesh=encode(rl[0], rl[1], OFF)))
 meshes.SPC = SPC_CT
-lung = np.isin(TSA, [k for k, n in NAMES.items() if n.startswith('lung_')])
-if lung.any():
-    rl = mesh_of(lung, ORG, 6.0, sigma=0.8)
-    SOFT.append(dict(id='lungs', name='Aerated lung bases', soft=-0.8, mesh=encode(rl[0], rl[1], OFF)))
 
 # ---------------------------------------------------------------- tumour sites
 # Candidate centres spread through the liver the CT shows (not the extrapolated
