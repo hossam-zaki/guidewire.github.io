@@ -1958,15 +1958,20 @@
     });
   }
   /* the Y90 patient's liver, one mesh per arterial territory, with the
-     spleen and kidneys; they replace the authored lobes in that case only */
+     spleen and kidneys; they replace the authored lobes in that case only.
+     The whole run is short, as a hepatic angiogram is filmed: Y90_RUN
+     seconds from injection to the last frame, the parenchyma rising soon
+     after its arteries fill and clearing by the end (gl.js fits each
+     territory's stain into what is left of the run). */
+  var Y90_PARENCHYMA = 4.5, Y90_RUN = 4.8;
   if (PATIENT_Y90) {
     STAINS.forEach(function (st) {
       if (!st.patient) st.procs = st.procs.filter(function (p) { return p !== 'y90'; });
     });
     (PATIENT_Y90.organs || []).forEach(function (o) {
       STAINS.push({ id: o.id, name: o.name, organ: o.organ, procs: ['y90'],
-        feeders: o.feeders.slice(), scale: o.scale, tint: o.tint, delay: o.delay || 0,
-        drain: null, soft: o.soft === undefined ? 1 : o.soft, mesh: o.mesh,
+        feeders: o.feeders.slice(), scale: o.scale, tint: o.tint, delay: Math.min(o.delay || 0, 0.3),
+        drain: null, soft: o.soft === undefined ? 1 : o.soft, mesh: o.mesh, dur: Y90_PARENCHYMA,
         portal: 0, flow: 0, outline: [], depth: 0, patient: true, parenchyma: true });
     });
   }
@@ -2748,7 +2753,7 @@
       var t = stainArrival(st, start);
       if (t === null) return;
       ts.push(t);
-      parEnd = Math.max(parEnd, t + 8.5);
+      parEnd = Math.max(parEnd, t + (st.dur || 8.5));
     });
     /* the phase is named for the bulk of the organs, not the first small
        territory near the catheter tip to blush */
@@ -3161,6 +3166,7 @@
       var r = RUNS[k], pr = (PATIENT_Y90.runs || {})[k];
       if (!r) return;
       r.roots = [YROOT[k]];
+      r.total = Y90_RUN;
       if (pr) { r.center = pr.center.slice(); r.fov = pr.fov; }
     });
     RUNS.y90_pha.label = 'Beyond the GDA'; RUNS.y90_pha.short = 'RHA';
