@@ -4,12 +4,19 @@ const test = require('node:test');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-/* the patient-derived GI anatomy loads first, exactly as in index.html */
-const source = ['patient-gi.js', 'patient-gi-organs.js', 'patient-pe.js', 'model.js']
-  .map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8')).join('\n');
-function load() {
-  const sandbox = { window: {} };
+/* the patient-derived anatomy loads first, exactly as in index.html */
+const read = files => files.map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8')).join('\n');
+const source = read(['patient-gi.js', 'patient-gi-organs.js', 'patient-pe.js', 'patient-y90.js', 'model.js']);
+/* the authored hepatic tree, which the Y90 patient replaces on the page */
+const authoredY90 = read(['patient-gi.js', 'patient-gi-organs.js', 'patient-pe.js', 'model.js']);
+function load(search) {
+  const sandbox = { window: search ? { location: { search } } : {} };
   vm.runInNewContext(source, sandbox);
+  return sandbox.window.UAEModel;
+}
+function loadAuthoredY90() {
+  const sandbox = { window: {} };
+  vm.runInNewContext(authoredY90, sandbox);
   return sandbox.window.UAEModel;
 }
 const M = load();
@@ -261,8 +268,8 @@ test('the visceral runs stay visceral', () => {
   }
 });
 
-test('Y90 runs stay in the liver’s territory and its shared feeders', () => {
-  const M = load();
+test('authored Y90 runs stay in the liver’s territory and its shared feeders', () => {
+  const M = loadAuthoredY90();
   M.setProcedure('y90');
   for (const key of Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === 'y90')) {
     const open = Object.keys(M.opacified(M.RUNS[key].roots));
@@ -271,8 +278,8 @@ test('Y90 runs stay in the liver’s territory and its shared feeders', () => {
   }
 });
 
-test('the hepatic variants move the right lobe and the tumour to the right trunk', () => {
-  const M = load();
+test('authored hepatic variants move the right lobe and the tumour to the right trunk', () => {
+  const M = loadAuthoredY90();
   M.setProcedure('y90');
   const h1 = M.FIBROIDS.find(f => f.id === 'h1');
   const fed = run => M.nodeFed(h1, M.opacified(M.RUNS[run].roots));
@@ -288,8 +295,8 @@ test('the hepatic variants move the right lobe and the tumour to the right trunk
   assert.ok(M.opacified(['phepatic']).lha_lat && !M.opacified(['lgastric']).lha_lat);
 });
 
-test('the hepatic trunks meet where their branches start, and sit right front to back', () => {
-  const M = load();
+test('authored hepatic trunks meet where their branches start, and sit right front to back', () => {
+  const M = loadAuthoredY90();
   const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
   assert.ok(distance(end('rha'), end('rha_repl')) < 4, 'replaced and conventional right hepatic end apart');
   assert.ok(distance(end('lha'), end('lha_repl')) < 4, 'replaced and conventional left hepatic end apart');
@@ -301,7 +308,7 @@ test('the hepatic trunks meet where their branches start, and sit right front to
 });
 
 test('the splenic artery reaches the spleen and the gastroepiploic arcade closes', () => {
-  const M = load();
+  const M = loadAuthoredY90();
   const end = id => M.BY_ID[id].dense[M.BY_ID[id].dense.length - 1];
   const spleen = M.STAINS.find(s => s.id === 'spleen');
   const cx = spleen.outline.reduce((a, p) => a + p[0], 0) / spleen.outline.length;
@@ -317,8 +324,8 @@ test('the splenic artery reaches the spleen and the gastroepiploic arcade closes
   assert.ok(cx > 60, 'spleen should be on the patient’s left');
 });
 
-test('the liver stains lobe by lobe from whichever trunk feeds it', () => {
-  const M = load();
+test('authored liver stains lobe by lobe from whichever trunk feeds it', () => {
+  const M = loadAuthoredY90();
   M.setProcedure('y90');
   const st = id => M.STAINS.find(s => s.id === id);
   const fed = (id, run) => M.stainFed(st(id), M.opacified(M.RUNS[run].roots));
@@ -443,7 +450,7 @@ test('the GI case draws the patient and nothing else, and no other case draws th
   assert.ok(!M.VESSELS.some(v => v.grp === 'pulmonary' && !v.patient && !v.generated && M.drawable(v)), 'authored pulmonary arteries still drawn');
   M.setProcedure('gi');
   for (const organ of ['liver', 'spleen']) {
-    const st = M.STAINS.filter(s => s.organ === organ);
+    const st = M.STAINS.filter(s => s.organ === organ && s.procs.includes('gi'));
     assert.ok(st.length && st.every(s => s.patient && s.parenchyma && s.mesh && M.stainLive(s)), organ);
   }
   assert.ok(!M.STAINS.filter(s => !s.patient).some(s => M.stainLive(s)), 'an authored organ stain is still live in GI');
@@ -599,4 +606,123 @@ test('veins are listed upstream first and carry what drains into them', () => {
   const cel = M.veinFlow(M.RUNS.gi_celiac.roots).load.v_portal;
   const cha = M.veinFlow(M.RUNS.gi_cha.roots).load.v_portal || 0;
   assert.ok(cel > 2 * cha, 'celiac ' + cel + ' vs CHA ' + cha);
+});
+
+/* ---------- the Y90 case on the patient's anatomy ---------- */
+
+test('Y90: the case draws its patient and nothing else, and no other case draws it', () => {
+  const M = load();
+  assert.ok(M.PATIENT_Y90, 'patient-y90.js did not load');
+  M.setProcedure('y90'); M.setVariant(1);
+  const yv = M.VESSELS.filter(v => v.patient && v.proc === 'y90');
+  assert.ok(yv.length > 200);
+  assert.equal(M.VESSELS.filter(v => !(v.patient && v.proc === 'y90') && M.drawable(v)).length, 0, 'authored or other-patient vessels drawn in Y90');
+  for (const proc of ['uae', 'pae', 'ivc', 'gi', 'sae', 'pe']) {
+    M.setProcedure(proc);
+    assert.equal(yv.filter(v => M.drawable(v)).length, 0, proc);
+    assert.ok(!M.STAINS.some(s => s.procs.includes('y90') && s.patient && M.stainLive(s)), proc + ' shows the Y90 liver');
+  }
+  M.setProcedure('y90');
+  assert.ok(!M.STAINS.filter(s => !s.patient).some(s => M.stainLive(s)), 'an authored stain is still live in Y90');
+  assert.ok(M.PATIENT_SKELETON.y90.length > 5, 'the Y90 patient brings its own bones');
+});
+
+test('Y90: every run lights only Y90 vessels, and the lobar runs stay in their lobe', () => {
+  const M = load();
+  M.setProcedure('y90'); M.setVariant(1);
+  const fed = run => M.STAINS.filter(s => M.stainLive(s) && M.stainFed(s, M.opacified(M.RUNS[run].roots))).map(s => s.id);
+  for (const key of Object.keys(M.RUNS).filter(k => M.RUNS[k].proc === 'y90')) {
+    const open = Object.keys(M.opacified(M.RUNS[key].roots));
+    assert.ok(open.length > 10, key + ' lit almost nothing');
+    for (const id of open) assert.ok(M.drawable(M.BY_ID[id]), key + ' lit a vessel Y90 does not draw: ' + id);
+  }
+  const liver = M.STAINS.filter(s => s.organ === 'liver' && s.procs.includes('y90')).map(s => s.id);
+  assert.ok(liver.length >= 4);
+  const cel = fed('y90_celiac'), right = fed('y90_right'), left = fed('y90_left');
+  assert.ok(liver.every(id => cel.includes(id)) && cel.includes('o_spleen'), 'the celiac run stains the whole liver and the spleen');
+  assert.ok(right.length && left.length && !right.some(id => left.includes(id)), 'the right and left runs overlap');
+  assert.ok(right.every(id => /rha/.test(id)) && left.every(id => /lha|mha/.test(id)));
+  assert.ok(!fed('y90_sma').some(id => liver.includes(id)), 'conventional anatomy: no liver on the SMA run');
+  assert.ok(fed('y90_aorto').includes('o_kidney_l') && fed('y90_aorto').includes('o_kidney_r'));
+  // beyond the cystic origin the gallbladder artery is no longer filled
+  assert.ok(M.opacified(M.RUNS.y90_pha.roots).y_cystic && !M.opacified(M.RUNS.y90_right.roots).y_cystic);
+});
+
+test('Y90: the variants re-root the lobes onto this patient’s SMA and left gastric', () => {
+  const M = load();
+  M.setProcedure('y90');
+  const lit = (roots, id) => !!M.opacified(roots)[id];
+  M.setVariant(2);
+  assert.ok(lit(['y_sma'], 'y_rha_d') && !lit(['y_celiac'], 'y_rha_d'), 'replaced RHA: right lobe on the SMA only');
+  assert.equal(M.BY_ID.y_cystic.parent, 'y_rha_repl', 'the cystic follows the replaced trunk');
+  assert.ok(lit(['y_chepatic'], 'y_lha_lat'), 'the left lobe stays on the common hepatic');
+  M.setVariant(3);
+  assert.ok(lit(['y_lgastric'], 'y_lha_lat') && !lit(['y_chepatic'], 'y_lha_lat'), 'replaced LHA: left lobe through the left gastric');
+  assert.ok(lit(['y_chepatic'], 'y_rha_d'));
+  M.setVariant(1);
+  assert.ok(lit(['y_chepatic'], 'y_lha_lat') && lit(['y_chepatic'], 'y_rha_d') && !lit(['y_lgastric'], 'y_lha_lat'));
+  const end = id => { const d = M.BY_ID[id].dense; return d[d.length - 1]; };
+  assert.ok(distance(end('y_rha'), end('y_rha_repl')) < 3, 'replaced and native right hepatic end apart');
+  assert.ok(distance(end('y_lha'), end('y_lha_repl')) < 3, 'replaced and native left hepatic end apart');
+});
+
+test('Y90: this patient’s hepatic anatomy is where it should be', () => {
+  const M = load();
+  const B = M.BY_ID, o = id => B[id].dense[0], e = id => B[id].dense[B[id].dense.length - 1];
+  const mid = id => B[id].dense[Math.floor(B[id].dense.length / 2)];
+  assert.ok(o('y_celiac')[2] > o('y_sma')[2], 'celiac above the SMA');
+  assert.ok(o('y_sma')[2] > o('y_renal_l')[2] && o('y_sma')[2] > o('y_renal_r')[2], 'SMA above the renals');
+  assert.ok(e('y_celiac')[1] < o('y_celiac')[1] - 8, 'the celiac runs forward');
+  assert.ok(e('y_splenic')[0] > o('y_splenic')[0] + 40, 'splenic to the patient left');
+  assert.ok(e('y_chepatic')[0] < o('y_chepatic')[0] - 15, 'common hepatic to the patient right');
+  // the trifurcation: the left hepatic leaves the common hepatic before the gastroduodenal
+  assert.ok(B.y_lha.parentDistance < B.y_gda.parentDistance, 'left hepatic should leave before the GDA');
+  assert.equal(B.y_rha.parent, 'y_chepatic');
+  assert.ok(e('y_gda')[2] < o('y_gda')[2] - 15, 'the GDA descends');
+  assert.ok(distance(e('y_rgastric'), e('y_lgastric_lc')) < 8, 'right and left gastric do not meet on the lesser curve');
+  assert.ok(mid('y_falciform')[1] < mid('y_mha')[1] - 10, 'the falciform runs forward to the abdominal wall');
+  assert.ok(mid('y_rha_repl')[1] > o('y_chepatic')[1] - 5, 'the replaced RHA runs behind the hepatic artery');
+  // the cystic ends on the gallbladder, the renals in their kidneys
+  const soft = M.PATIENT_SOFT_BY.y90.find(s => s.id === 'gallbladder');
+  const gb = decodeMesh(soft.mesh).pos, gc = [0, 1, 2].map(k => gb.reduce((s, p) => s + p[k], 0) / gb.length);
+  assert.ok(distance(e('y_cystic'), gc) < 40, 'cystic does not reach the gallbladder');
+  for (const side of ['l', 'r']) {
+    const k = M.STAINS.find(s => s.id === 'o_kidney_' + side), P = decodeMesh(k.mesh).pos;
+    const kc = [0, 1, 2].map(j => P.reduce((s, p) => s + p[j], 0) / P.length);
+    assert.ok(distance(e('y_renal_' + side), kc) < 60, side + ' renal artery does not reach its kidney');
+  }
+});
+
+test('Y90: the tumours are random per seed, inside the liver and fed by a hepatic artery', () => {
+  const a = load('?hcc=42'), b = load('?hcc=42'), c = load('?hcc=4242');
+  const sig = M_ => JSON.stringify(M_.TUMOURS.map(t => [t.c, t.r.toFixed(2)]));
+  assert.equal(sig(a), sig(b), 'the same seed should give the same case');
+  const seen = new Set([sig(a), sig(c)]);
+  for (let k = 1; k <= 12; k++) seen.add(sig(load('?hcc=' + (k * 7919))));
+  assert.ok(seen.size >= 10, 'tumours hardly change between seeds');
+  for (let k = 1; k <= 25; k++) {
+    const M = load('?hcc=' + (k * 104729));
+    M.setProcedure('y90'); M.setVariant(1);
+    const T = M.nodules();
+    assert.ok(T.length >= 1 && T.length <= 3, 'tumour count ' + T.length);
+    assert.equal(T[0].lobe, 'right', 'the first tumour is in the right lobe');
+    for (let i = 0; i < T.length; i++) {
+      const t = T[i];
+      assert.ok(t.r >= 7 && t.r <= 22, 'radius ' + t.r);
+      for (let j = 0; j < i; j++) assert.ok(distance(t.c, T[j].c) > t.r + T[j].r, 'tumours overlap');
+      // inside its lobe's liver: the territory mesh that holds it
+      const terr = M.STAINS.filter(s => s.organ === 'liver' && s.procs.includes('y90'));
+      const inside = terr.some(s => { const P = decodeMesh(s.mesh).pos; const lo = [0, 1, 2].map(q => Math.min(...P.map(p => p[q]))), hi = [0, 1, 2].map(q => Math.max(...P.map(p => p[q]))); return t.c.every((x, q) => x > lo[q] && x < hi[q]); });
+      assert.ok(inside, t.id + ' outside the liver');
+      const open = run => M.opacified(M.RUNS[run].roots);
+      assert.ok(M.nodeFed(t, open('y90_celiac')) && M.nodeFed(t, open('y90_cha')), t.id + ' not on the celiac or common hepatic run');
+      assert.ok(M.nodeFed(t, open(t.lobe === 'right' ? 'y90_right' : 'y90_left')), t.id + ' not on its lobar run');
+      assert.ok(!M.nodeFed(t, open(t.lobe === 'right' ? 'y90_left' : 'y90_right')), t.id + ' on the other lobe’s run');
+      assert.ok(!M.nodeFed(t, open('y90_sma')));
+      assert.ok(M.VESSELS.some(v => v.fibroid === t.id), t.id + ' has no tumour vessels');
+    }
+    M.setVariant(2);
+    assert.ok(M.nodeFed(T[0], M.opacified(M.RUNS.y90_sma.roots)), 'replaced RHA: the right-lobe tumour moves to the SMA run');
+    M.setVariant(1);
+  }
 });

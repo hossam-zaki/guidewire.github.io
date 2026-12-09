@@ -148,6 +148,10 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--fg-dim);
   text-wrap: pretty;
 }
+/* the Y90 patient's tumours, listed under the hepatic anatomy note */
+.originnote .hcclist { display: block; margin-top: 10px; }
+.originnote .hcclist ul { margin: 2px 0 8px; padding-left: 18px; }
+.originnote .hcclist li { margin: 1px 0; }
 .originnote b {
   display: block;
   font-family: var(--mono);

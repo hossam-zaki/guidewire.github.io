@@ -54,8 +54,21 @@ extrapolated, and how to regenerate it are in
 [`tools/patient_gi/README.md`](tools/patient_gi/README.md). `tools/` is not
 copied to the site.
 
+## Patient-derived Y90 anatomy
+
+The Y90 module draws a second patient's CT angiogram when `js/patient-y90.js`
+is loaded before `js/model.js`: the celiac, hepatic, splenic, gastric,
+superior mesenteric and renal arteries, the liver by arterial territory, the
+spleen, kidneys and bones. The intrahepatic branches, the cystic, right
+gastric and falciform arteries and the liver above the top of the scan are
+extrapolated; the replaced hepatic variants are teaching additions on this
+patient; and one to three hepatocellular carcinomas are placed at random in
+the liver on each load (`?hcc=<number>` repeats a case). Details and how to
+regenerate it are in [`tools/patient_y90/README.md`](tools/patient_y90/README.md).
+
 ## Tests
 
 Run `node --test tests/model.test.js` (and
 `orientation.test.js`, `viewscore.test.js`) from this folder. The tests load
-`js/patient-gi.js` first, as the page does.
+`js/patient-gi.js`, `js/patient-pe.js` and `js/patient-y90.js` first, as the
+page does; the authored Y90 tests load the model without the Y90 patient.

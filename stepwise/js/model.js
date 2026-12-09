@@ -28,6 +28,10 @@
      pulmonary arteries, thrombus, lungs and skeleton. When present it
      replaces the authored pulmonary tree entirely. */
   var PATIENT_PE = global.PatientPE || null;
+  /* A patient's CT angiogram for the Y90 case (patient-y90.js): hepatic,
+     celiac and aortic arteries, the liver by arterial territory, bones, and
+     candidate tumour sites. When present the Y90 case draws this patient. */
+  var PATIENT_Y90 = global.PatientY90 || null;
 
   /* ---------- small vector helpers ---------- */
 
@@ -1953,12 +1957,26 @@
         portal: 0, flow: 0, outline: [], depth: 0, patient: true, parenchyma: true });
     });
   }
+  /* the Y90 patient's liver, one mesh per arterial territory, with the
+     spleen and kidneys; they replace the authored lobes in that case only */
+  if (PATIENT_Y90) {
+    STAINS.forEach(function (st) {
+      if (!st.patient) st.procs = st.procs.filter(function (p) { return p !== 'y90'; });
+    });
+    (PATIENT_Y90.organs || []).forEach(function (o) {
+      STAINS.push({ id: o.id, name: o.name, organ: o.organ, procs: ['y90'],
+        feeders: o.feeders.slice(), scale: o.scale, tint: o.tint, delay: o.delay || 0,
+        drain: null, soft: o.soft === undefined ? 1 : o.soft, mesh: o.mesh,
+        portal: 0, flow: 0, outline: [], depth: 0, patient: true, parenchyma: true });
+    });
+  }
   var PATIENT_BONES = PATIENT_ORG ? (PATIENT_ORG.bones || []) : [];
   /* each patient case brings its own skeleton and soft tissue; the renderer
      shows the set for the live procedure in place of the authored one */
   var PATIENT_SKELETON = {}, PATIENT_SOFT_BY = {};
   if (PATIENT_ORG) { PATIENT_SKELETON.gi = PATIENT_ORG.bones || []; PATIENT_SOFT_BY.gi = PATIENT_ORG.soft || []; }
   if (PATIENT_PE) { PATIENT_SKELETON.pe = PATIENT_PE.bones || []; PATIENT_SOFT_BY.pe = PATIENT_PE.soft || []; }
+  if (PATIENT_Y90) { PATIENT_SKELETON.y90 = PATIENT_Y90.bones || []; PATIENT_SOFT_BY.y90 = PATIENT_Y90.soft || []; }
   /* organs that never stain (gallbladder, bladder, heart) and the lungs as
      air: soft tissue on the native image only */
   var PATIENT_SOFT = PATIENT_ORG ? (PATIENT_ORG.soft || []) : [];
@@ -2050,6 +2068,37 @@
     VESSELS = VESSELS.concat(qv, qt1, qt2);
   }
 
+  /* The Y90 patient's arteries, final and unmeandered like the others. The
+     intrahepatic branches beyond what the CT resolved were grown into this
+     patient's liver by the tools; fine twigs hang off their last generation
+     and off the other vessels the CT ran out on. */
+  if (PATIENT_Y90) {
+    var yv = PATIENT_Y90.vessels.map(function (s) {
+      return Object.assign({}, s, {
+        side: 'M', proc: 'y90', patient: true,
+        pts: s.pts.map(function (p) { return p.slice(); }),
+        dw: s.dw ? s.dw.slice() : null, w: s.w.slice(),
+        variants: s.variants ? s.variants.slice() : undefined
+      });
+    });
+    var yKid = {}, yBy = {};
+    yv.forEach(function (v) { yBy[v.id] = v; if (v.parent) yKid[v.parent] = true; });
+    var yt1 = [];
+    yv.forEach(function (v) {
+      if (!v.sprout || yKid[v.id] || v.w[1] < 1.1) return;
+      yt1 = yt1.concat(sprout(v, 1).map(function (t) { t.variants = v.variants; return t; }));
+    });
+    var yt2 = [];
+    yt1.forEach(function (v) {
+      yt2 = yt2.concat(sprout(v, 2).map(function (t) { t.variants = v.variants; return t; }));
+    });
+    yt1.concat(yt2).forEach(function (v) {
+      v.patient = true; v.proc = 'y90'; delete v.procs;
+      if (!v.variants) delete v.variants;
+    });
+    VESSELS = VESSELS.concat(yv, yt1, yt2);
+  }
+
   /* Gastrointestinal bleeding sources sit on the patient's own vessels. */
   if (PATIENT) {
     (PATIENT.bleeds || []).forEach(function (b) {
@@ -2072,6 +2121,100 @@
     }
     return best;
   }
+
+  /* ---------- hepatocellular carcinoma on the Y90 patient ----------
+     The tools give a set of candidate sites through the liver the CT shows,
+     each with the largest radius that stays inside the liver and the small
+     artery nearest to it. Every page load draws one to three of them at
+     random (the first in the right lobe, where most HCC is and where the
+     replaced right hepatic variant moves the blush), unless ?hcc=<seed> asks
+     for a particular case. Each tumour is hypervascular: a blush fed by its
+     nearest artery, with a few tortuous tumour vessels from the arteries
+     around it. Illustrative, not a model of any real tumour. */
+  var Y90_SEED = 1;
+  if (PATIENT_Y90) {
+    try {
+      var qs = global.location && global.location.search;
+      var mq = qs && /[?&]hcc=(\d+)/.exec(qs);
+      if (mq) Y90_SEED = +mq[1];
+      else if (global.location) Y90_SEED = 1 + Math.floor(Math.random() * 999999);
+    } catch (e) { /* no address bar: keep the fixed seed */ }
+  }
+  function mulberry(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var TUMOURS = [];
+  if (PATIENT_Y90) (function () {
+    for (var i = FIBROIDS.length - 1; i >= 0; i--) if (FIBROIDS[i].proc === 'y90') FIBROIDS.splice(i, 1);
+    var rnd = mulberry(Y90_SEED * 2654435761);
+    var sites = (PATIENT_Y90.tumours || []).filter(function (t) { return t.rmax >= 8; });
+    var want = rnd() < 0.4 ? 1 : rnd() < 0.6 ? 2 : 3;
+    var yById = {};
+    VESSELS.forEach(function (v) { if (v.proc === 'y90' && v.patient) yById[v.id] = v; });
+    var ARTERY = function (seg) {
+      return /^4/.test(seg) ? 'the segment 4 branch of the left hepatic'
+        : /^[23]$/.test(seg) ? 'the left hepatic' : 'the right hepatic';
+    };
+    for (var tries = 0; TUMOURS.length < want && tries < 400; tries++) {
+      var pool = TUMOURS.length ? sites : sites.filter(function (t) { return t.lobe === 'right'; });
+      var site = pool[Math.floor(rnd() * pool.length)];
+      if (!site) break;
+      var r = 7 + rnd() * (Math.min(site.rmax, 22) - 7);
+      if (TUMOURS.some(function (o) { return len(sub(o.c, site.c)) < o.r + r + 8; })) continue;
+      TUMOURS.push({ id: 'h' + (TUMOURS.length + 1), proc: 'y90', feeder: site.feeder, patient: true,
+        c: site.c.slice(), r: r, kind: 'Hepatocellular carcinoma', where: site.where, lobe: site.lobe, seg: site.seg,
+        note: 'Hypervascular tumour, about ' + Math.round(r * 2) + ' mm, in the ' + site.where + ', fed by a branch of ' +
+          ARTERY(site.seg) + '. Its blush shows on any run that fills that artery.' });
+    }
+    TUMOURS.forEach(function (f, k) {
+      FIBROIDS.push(f);
+      /* tumour vessels: from the nearest few hepatic arteries, sweeping over
+         the surface of the lesion, with fine branches into it */
+      var near = [];
+      Object.keys(yById).forEach(function (id) {
+        var v = yById[id];
+        if (v.grp !== 'hepatic' || v.teaching || v.danger || v.generated) return;
+        var q = closestOnPath(f.c, v.pts);
+        if (q.distance < f.r + 30) near.push({ v: v, q: q });
+      });
+      near.sort(function (a, b) { return a.q.distance - b.q.distance; });
+      var fv = yById[f.feeder];
+      near = near.filter(function (n) { return n.v.id !== f.feeder; });
+      if (fv) near.unshift({ v: fv, q: closestOnPath(f.c, fv.pts) });
+      near.slice(0, 3).forEach(function (n, j) {
+        for (var b = 0; b < 2; b++) {
+          var id = 'y_tv' + k + '_' + j + b;
+          var h = hash(id), h2 = hash(id + 'b');
+          var start = n.q.point;
+          var radial = norm(sub(start, f.c));
+          var axis = norm([Math.sin(j * 2.1 + b), 0.6 + h, Math.cos(j * 1.3 + b * 2)]);
+          var sweep = (1.0 + h * 1.4) * (b ? -1 : 1);
+          var pts = [start];
+          for (var s = 1; s <= 12; s++) {
+            var t = s / 12;
+            var dir = rotAxis(radial, axis, sweep * t);
+            var rad = f.r * (0.78 + 0.1 * Math.sin(t * 7 + h * 6));
+            var blend = Math.min(1, t / 0.35); blend = blend * blend * (3 - 2 * blend);
+            pts.push(lerp3(start, add(f.c, mul(dir, rad)), blend));
+          }
+          VESSELS.push({ id: id, name: 'Tumour vessel', abbr: null, parent: n.v.id, side: 'M', grp: 'hepatic',
+            generated: true, patient: true, proc: 'y90', fibroid: f.id, pts: pts,
+            w: [Math.min(n.v.w[1], 0.9 + h2 * 0.5), 0.3] });
+          for (var c = 0; c < 2; c++) {
+            var o = pts[5 + c * 4], e = lerp3(o, f.c, 0.5 + h2 * 0.3), m = lerp3(o, e, 0.5);
+            m[1] += (c ? -1 : 1) * f.r * 0.15;
+            VESSELS.push({ id: id + '_in' + c, name: 'Tumour vessel', abbr: null, parent: id, side: 'M', grp: 'hepatic',
+              generated: true, patient: true, proc: 'y90', fibroid: f.id, pts: [o, m, e], w: [0.5 + h * 0.2, 0.15] });
+          }
+        }
+      });
+    });
+  })();
 
   /* Synthetic perinodular vessels, for a fibroid or a prostatic adenoma
      alike. The blush must be supplied by a tree, not appear as isolated
@@ -2337,6 +2480,16 @@
       detail: 'The completion angiogram after thrombectomy: every lobe filling again.' }
   ];
 
+  if (PATIENT_Y90) {
+    HEPATIC_VARIANTS[0].name = 'This patient';
+    HEPATIC_VARIANTS[0].freq = 'trifurcation';
+    HEPATIC_VARIANTS[0].detail = 'This patient\u2019s CT: the common hepatic ends in a trifurcation, the left hepatic leaving just before the ' +
+      'gastroduodenal and the right hepatic carrying on beyond it, with no proper hepatic trunk. Both lobes fill from a celiac or common hepatic run.';
+    HEPATIC_VARIANTS[1].detail = 'Teaching variant placed on this patient: the right hepatic from the superior mesenteric. The right lobe, and any ' +
+      'tumour in it, are missing from the celiac run.';
+    HEPATIC_VARIANTS[2].detail = 'Teaching variant placed on this patient: the left hepatic from the left gastric. The left lobe fills through a gastric vessel.';
+  }
+
   if (PATIENT_PE) {
     PE_PATTERNS[0].name = 'This patient';
     PE_PATTERNS[0].freq = 'saddle';
@@ -2401,7 +2554,13 @@
       RUNS.sae_super.center = tx(src.center);
       RUNS.sae_super.fov = src.fov;
     }
-    if (ACTIVE_PROC === 'y90') {
+    if (ACTIVE_PROC === 'y90' && PATIENT_Y90) {
+      var prh = n === 2 ? 'y_rha_repl' : 'y_rha', plh = n === 3 ? 'y_lha_repl' : 'y_lha';
+      (PATIENT_Y90.reroot.right || []).forEach(function (id) { reparent(id, prh); });
+      (PATIENT_Y90.reroot.left || []).forEach(function (id) { reparent(id, plh); });
+      if (RUNS.y90_pha) RUNS.y90_pha.roots = [prh];
+      if (RUNS.y90_left) RUNS.y90_left.roots = [plh];
+    } else if (ACTIVE_PROC === 'y90') {
       var rh = n === 2 ? 'rha_repl' : 'rha', lh = n === 3 ? 'lha_repl' : 'lha';
       ['rha_ant', 'rha_post', 'cystic'].forEach(function (id) { reparent(id, rh); });
       ['lha_lat', 'mha'].forEach(function (id) { reparent(id, lh); });
@@ -2620,6 +2779,8 @@
     /* With a patient model loaded, the GI case is that patient and nothing
        else: the authored aorta, iliacs and visceral tree stay out of it. */
     if (PATIENT && ACTIVE_PROC === 'gi' && !v.patient) return false;
+    /* likewise the Y90 case with its patient: the authored hepatic tree stays out */
+    if (PATIENT_Y90 && ACTIVE_PROC === 'y90' && !v.patient) return false;
     if (v.procs ? v.procs.indexOf(ACTIVE_PROC) < 0 : (v.proc && v.proc !== ACTIVE_PROC)) return false;
     if (v.origin && v.origin !== ACTIVE_VARIANT.pae) return false;
     if (v.variants &&
@@ -2989,6 +3150,35 @@
       'thrombectomy the left lung arteries (mirrored from the right) fill.';
   }
 
+  /* The Y90 case on the patient: same runs and steps, rooted on this
+     patient's arteries and centred on what each one fills. This patient has
+     no proper hepatic artery, so the run that would sit in it sits just
+     beyond the gastroduodenal, in the right hepatic. */
+  if (PATIENT_Y90) {
+    var YROOT = { y90_aorto: 'y_aorta', y90_celiac: 'y_celiac', y90_cha: 'y_chepatic', y90_pha: 'y_rha',
+                  y90_right: 'y_rha_d', y90_left: 'y_lha', y90_sma: 'y_sma' };
+    Object.keys(YROOT).forEach(function (k) {
+      var r = RUNS[k], pr = (PATIENT_Y90.runs || {})[k];
+      if (!r) return;
+      r.roots = [YROOT[k]];
+      if (pr) { r.center = pr.center.slice(); r.fov = pr.fov; }
+    });
+    RUNS.y90_pha.label = 'Beyond the GDA'; RUNS.y90_pha.short = 'RHA';
+    RUNS.y90_right.label = 'Right hepatic, beyond cystic'; RUNS.y90_right.short = 'RHA-D';
+    RUNS.y90_aorto.caption = 'Flush aortogram from the top of this patient\u2019s scan, just above the celiac. The celiac and superior mesenteric ' +
+      'origins, the renals, then the liver, spleen and kidneys staining late. A lateral opens the origins.';
+    RUNS.y90_celiac.caption = 'The map: left gastric, splenic and common hepatic. In this patient the common hepatic ends in a trifurcation ' +
+      '(left hepatic, gastroduodenal, right hepatic). In a replaced right hepatic the right lobe, and any tumour in it, are missing from this run.';
+    RUNS.y90_cha.caption = 'Magnified common hepatic run: the left hepatic leaving just before the gastroduodenal, the right gastric off the left ' +
+      'hepatic, and the gastroduodenal itself. The vessels most likely to carry spheres to the bowel.';
+    RUNS.y90_pha.caption = 'Microcatheter just beyond the gastroduodenal origin. This patient has no proper hepatic: the left hepatic has already ' +
+      'left, so only the right lobe fills, with the cystic artery to the gallbladder.';
+    RUNS.y90_right.caption = 'Lobar right position beyond the cystic origin: the right lobe without the gallbladder.';
+    RUNS.y90_left.caption = 'Left hepatic: the lateral section and segment 4. The right gastric leaves its first centimetre and the falciform ' +
+      'leaves the segment 4 branch, so the position has to be beyond both.';
+    RUNS.y90_sma.caption = 'Superior mesenteric: no hepatic branch in this patient. In the replaced right hepatic variant the right lobe fills from here.';
+  }
+
   if (PATIENT) {
     var PROOT = { gi_aorto: 'p_aorta', gi_celiac: 'p_celiac', gi_cha: 'p_cha', gi_sma: 'p_sma', gi_ima: 'p_ima' };
     Object.keys(PROOT).forEach(function (k) {
@@ -3120,6 +3310,7 @@
     phases: phases, PATIENT_BONES: PATIENT_BONES, PATIENT_SOFT: PATIENT_SOFT,
     PATIENT_SKELETON: PATIENT_SKELETON, PATIENT_SOFT_BY: PATIENT_SOFT_BY,
     PATIENT_PE: PATIENT_PE ? PATIENT_PE.meta : null,
+    PATIENT_Y90: PATIENT_Y90 ? PATIENT_Y90.meta : null, TUMOURS: TUMOURS, Y90_SEED: Y90_SEED,
     PATIENT: PATIENT ? PATIENT.meta : null,
     smooth: smooth, sub: sub, add: add, mul: mul, norm: norm, cross: cross, lerp3: lerp3
   };

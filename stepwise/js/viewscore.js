@@ -284,6 +284,11 @@
     }
     if (proc === 'y90') {
       /* the lobar artery to the tumour, wherever it comes from */
+      if (M.PATIENT_Y90) {
+        /* the lobar artery to the first tumour, wherever this variant brings it from */
+        var tu = (M.TUMOURS || [])[0], left = tu && tu.lobe === 'left', n = M.activeVariant();
+        return M.BY_ID[left ? (n === 3 ? 'y_lha_repl' : 'y_lha') : (n === 2 ? 'y_rha_repl' : 'y_rha')];
+      }
       return M.BY_ID[M.activeVariant() === 2 ? 'rha_repl' : 'rha'];
     }
     if (proc === 'gi') {

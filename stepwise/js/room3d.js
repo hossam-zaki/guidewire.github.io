@@ -52,7 +52,8 @@
     ima: 1, left_colic: 1, marginal: 1, lc_desc: 1, sigmoid: 1, sigmoid2: 1,
     sigmoid3: 1, marginal_sig: 1, sup_rectal: 1, sup_rectal_r: 1, sup_rectal_l: 1,
     /* hepatic, for radioembolization */
-    rha: 1, rha_repl: 1, rha_ant: 1, rha_post: 1, seg5: 1, seg6: 1, cystic: 1,
+    rha: 1, rha_repl: 1, rha_ant: 1, rha_post: 1, seg5: 1, seg6: 1, cystic: 1, rha_d: 1, lha_lat: 1,
+    renal_l: 1, renal_r: 1, cia_l: 1, cia_r: 1, lgastric_lc: 1,
     lha: 1, lha_repl: 1, lha_lat: 1, seg3: 1, mha: 1, falciform: 1, rgastric: 1,
     lga_esoph: 1, dorsal_panc: 1, panc_magna: 1, spl_sup: 1, spl_inf: 1,
     short_gastric1: 1, short_gastric2: 1, lgastroepip: 1,
@@ -323,7 +324,8 @@
     this.vessels = {};
     var self = this;
     M.VESSELS.forEach(function (v) {
-      if (!SHOW[base(v.id)]) return;
+      /* the Y90 patient's named arteries, under the same names with a y_ prefix */
+      if (!SHOW[base(v.id)] && !(v.patient && v.proc === 'y90' && !v.generated && !v.grown && SHOW[v.id.replace(/^y_/, '')])) return;
       var pts = v.dense.filter(function (_, i) { return i % 2 === 0 || i === v.dense.length - 1; })
         .map(function (p) { var q = fy(p); return new T.Vector3(q[0], q[1], q[2]); });
       if (pts.length < 2) return;
