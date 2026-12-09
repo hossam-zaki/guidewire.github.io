@@ -266,6 +266,7 @@
     'uniform vec3  uTint;',
     'uniform float uTime;',
     'uniform float uKind;',
+    'uniform float uDur;',
     /* Concentration at this point, at this moment. uTime < 0 is the filled
        still every vessel shows when nothing is playing. uKind picks the
        curve: 1 an artery (fast rise, hold, washout), 2 a tumour blush (later
@@ -273,7 +274,8 @@
        then KEEPS accumulating after the arteries have cleared -- the sign
        that separates a bleed from a blush. 4 is an organ's parenchymal
        (capillary) phase, which builds after its arteries have filled and
-       outlasts them; 5 is a draining vein, which fills last and fainter.
+       outlasts them (uDur seconds from its arrival to clearing); 5 is a
+       draining vein, which fills last and fainter.
        The filled still is the arterial phase: the parenchyma shows only as a
        faint haze in it, and the veins not at all. */
     'float conc(){',
@@ -283,7 +285,7 @@
     '  if (uKind < 1.5) return smoothstep(0.0, 0.32, t) * (1.0 - smoothstep(1.8, 3.6, t));',
     '  if (uKind < 2.5) return smoothstep(0.35, 1.6, t) * (1.0 - smoothstep(3.4, 6.2, t));',
     '  if (uKind < 3.5) return smoothstep(0.25, 2.8, t);',
-    '  if (uKind < 4.5) return smoothstep(0.1, 2.2, t) * (1.0 - smoothstep(3.0, 8.5, t));',
+    '  if (uKind < 4.5) return smoothstep(0.1, 0.26 * uDur, t) * (1.0 - smoothstep(0.35 * uDur, uDur, t));',
     '  return smoothstep(0.0, 1.5, t) * (1.0 - smoothstep(3.0, 7.5, t));',
     '}',
     'void main(){',
@@ -499,12 +501,12 @@
     return this;
   }
 
-  Renderer.prototype._thickMat = function (scale, tint, kind) {
+  Renderer.prototype._thickMat = function (scale, tint, kind, dur) {
     var T = this.T;
     var mat = new T.ShaderMaterial({
       vertexShader: THICK_VERT, fragmentShader: THICK_FRAG,
       uniforms: {
-        uTime: { value: -1 }, uKind: { value: kind || 0 },
+        uTime: { value: -1 }, uKind: { value: kind || 0 }, uDur: { value: dur || 8.5 },
         uOffset: { value: EYE_DIST }, uScale: { value: scale },
         uTint: { value: new T.Vector3(tint ? tint[0] : 1, tint ? tint[1] : 1, tint ? tint[2] : 1) }
       },
@@ -670,13 +672,13 @@
         (softMats[st.soft] = softMats[st.soft] || self._thickMat(st.soft));
       var soft = new T.Mesh(g, sm);
       self.scenes.soft.add(soft);
-      var stain = new T.Mesh(g, self._thickMat(st.scale, groupTint(st.tint), st.parenchyma ? 4 : 2));
+      var stain = new T.Mesh(g, self._thickMat(st.scale, groupTint(st.tint), st.parenchyma ? 4 : 2, st.dur));
       self.scenes.iodine.add(stain);
       /* the liver's second, portal-venous stain needs its own arrival times */
       var portal = null;
       if (st.portal) {
         var pg = decodeMesh(T, st.mesh);
-        portal = new T.Mesh(pg, self._thickMat(st.scale * st.portal, groupTint(st.tint), 4));
+        portal = new T.Mesh(pg, self._thickMat(st.scale * st.portal, groupTint(st.tint), 4, st.dur));
         portal.visible = false;
         self.scenes.iodine.add(portal);
       }
@@ -881,6 +883,11 @@
         var ar = o.stain.geometry.getAttribute('aArrive');
         ar.array.fill(t === null ? 1e4 : t);
         ar.needsUpdate = true;
+        /* a run filmed for a fixed time: the stain has to rise and clear
+           within what is left of it */
+        if (o.st.dur && run.total && t !== null) {
+          o.stain.material.uniforms.uDur.value = Math.max(1.6, Math.min(o.st.dur, run.total - t + 0.3));
+        }
       });
       var flow = M.veinFlow ? M.veinFlow(run.roots) : { entries: {}, load: {} };
       var ent = flow.entries;

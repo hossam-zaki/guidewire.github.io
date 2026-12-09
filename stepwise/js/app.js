@@ -926,6 +926,8 @@
        because persisting extravasation is the finding. Where the run has a
        parenchymal and venous phase, it is filmed until those have cleared. */
     var tail = end + (state.proc === 'gi' ? 5.5 : 3.8);
+    /* a run with a fixed filming time (the Y90 patient's) is that long */
+    if (run.total) return run.total;
     var ph = phaseInfo();
     return ph ? Math.max(tail, ph.end) : tail;
   }

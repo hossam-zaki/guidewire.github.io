@@ -171,7 +171,9 @@ for sid, (vv, ff, frac) in terr.items():
                        tint='hepatic', scale=0.0032, delay=0.9, soft=0.6, share=round(frac, 3), mesh=encode(vv, ff, OFF)))
 print('liver territories', [(o['id'], o['share']) for o in ORGANS])
 rs = mesh_of(SPLEEN, ORG, 3.0, sigma=0.9)
-ORGANS.append(dict(id='o_spleen', name='Spleen', organ='spleen', feeders=['y_splenic'], tint='celiac', scale=0.016,
+# the spleen stains a little less per millimetre than the GI patient's, so that on a
+# celiac run it reads fainter than this patient's (much thicker) liver
+ORGANS.append(dict(id='o_spleen', name='Spleen', organ='spleen', feeders=['y_splenic'], tint='celiac', scale=0.0055,
                    delay=0.15, soft=0.6, mesh=encode(rs[0], rs[1], OFF)))
 meshes.SPC = SPC_CT
 for side in ('left', 'right'):
