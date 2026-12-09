@@ -79,7 +79,7 @@ FIREBASE_COLLECTION = "procedures_test"  # same collection lib/services/procedur
 # Google Analytics 4 measurement ID ("G-..."), from the Firebase project's Web app
 # (see "Analytics" in README.md). Public, like the Web API key in static/config.js.
 # Leave it empty to build the site without analytics.
-GA_MEASUREMENT_ID = ""
+GA_MEASUREMENT_ID = "G-D619NYV2P1"
 
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
