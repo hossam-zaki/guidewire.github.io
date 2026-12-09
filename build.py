@@ -76,6 +76,11 @@ SITE_NAME = "guidewIRe"
 FIREBASE_PROJECT = "guidewire-d3be6"
 FIREBASE_COLLECTION = "procedures_test"  # same collection lib/services/procedure_service.dart reads
 
+# Google Analytics 4 measurement ID ("G-..."), from the Firebase project's Web app
+# (see "Analytics" in README.md). Public, like the Web API key in static/config.js.
+# Leave it empty to build the site without analytics.
+GA_MEASUREMENT_ID = ""
+
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
     "Cardiovascular": "#B5574B",
@@ -330,6 +335,33 @@ def site_header(path: str) -> str:
 """
 
 
+def analytics_tag() -> str:
+    """Google Analytics 4 for <head>, or nothing while GA_MEASUREMENT_ID is empty.
+
+    gtag.js loads only off localhost, so previewing a local build doesn't count as a
+    visit. Page views, scrolls and outbound clicks are recorded by GA4 itself; site.js
+    adds sign-up and contributor-application events through window.gtag."""
+    mid = GA_MEASUREMENT_ID.strip()
+    if not mid:
+        return ""
+    if not re.fullmatch(r"G-[A-Z0-9]+", mid):
+        raise SystemExit(f"GA_MEASUREMENT_ID should look like G-XXXXXXXXXX, not {mid!r}")
+    return f"""<script>
+(function () {{
+  if (/^(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1\\])$/.test(location.hostname)) return;
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id={mid}";
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () {{ window.dataLayer.push(arguments); }};
+  window.gtag("js", new Date());
+  window.gtag("config", "{mid}");
+}})();
+</script>
+"""
+
+
 def head(title: str, description: str, path: str) -> str:
     return f"""<!doctype html>
 <html lang="en">
@@ -345,7 +377,7 @@ def head(title: str, description: str, path: str) -> str:
 <link rel="icon" type="image/png" href="/assets/app-icon.png">
 <link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="stylesheet" href="{asset('style.css')}">
-</head>
+{analytics_tag()}</head>
 <body>
 {site_header(path)}<main>
 """
@@ -795,7 +827,7 @@ def build_stepwise() -> str:
 <link rel="icon" type="image/png" href="/assets/app-icon.png">
 <link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="stylesheet" href="/stepwise/css/app.css?v={ver('css/app.css')}">
-</head>
+{analytics_tag()}</head>
 <body>
 {site_header("/stepwise/")}{body.strip()}
 
