@@ -298,6 +298,25 @@
     return M.variantsFor(state.proc);
   }
 
+  /* The Y90 patient's tumours are drawn at random on each load. Say where
+     they are, and offer a fresh case: a new seed in the address, so a case
+     can also be shared. */
+  function tumourNote() {
+    var t = M.TUMOURS.map(function (f) {
+      return '<li>' + esc(f.where.charAt(0).toUpperCase() + f.where.slice(1)) + ', ' + Math.round(f.r * 2) + ' mm</li>';
+    }).join('');
+    return '<span class="hcclist"><b>Tumours in this case</b><ul>' + t + '</ul>' +
+      '<button class="chip" id="hccNew" type="button">New tumours</button></span>';
+  }
+  function newTumours() {
+    try {
+      var url = new URL(location.href);
+      url.searchParams.set('proc', 'y90');
+      url.searchParams.set('hcc', String(1 + Math.floor(Math.random() * 999999)));
+      location.href = url.toString();
+    } catch (err) { location.reload(); }
+  }
+
   function buildVariants() {
     var box = $('origins'), list = variantList();
     box.innerHTML = '';
@@ -356,6 +375,10 @@
       fn.textContent = (p === 'gi' && M.PATIENT) ?
         'The GI arteries are segmented from one patient\u2019s CT angiogram, with branches finer than the scan resolved extrapolated from them. ' +
         'Bleeding sites, contrast timing and collaterals are simulated for teaching and must not be used for clinical decisions.' :
+        (p === 'y90' && M.PATIENT_Y90) ?
+        'The aorta, celiac, hepatic, superior mesenteric and renal arteries, the liver, spleen, kidneys and bones are segmented from one patient\u2019s CT angiogram. ' +
+        'The intrahepatic branches, the cystic, right gastric and falciform arteries, and the liver above the top of the scan are extrapolated; ' +
+        'the replaced hepatic variants and the tumours (placed at random on each load) are teaching additions. Not for clinical decisions.' :
         (p === 'pe' && M.PATIENT_PE) ?
         'The right pulmonary arteries, the clot, bones and lungs are segmented from one patient\u2019s CT pulmonary angiogram; the left arteries, ' +
         'not opacified on that scan, are mirrored from the right, and branches finer than the scan resolved are extrapolated. ' +
@@ -437,7 +460,10 @@
       });
       $('originNote').innerHTML = '<b>' +
         (state.proc === 'pae' ? 'de Assis ' + o.roman : esc(o.name)) +
-        ' \u00b7 ' + o.freq + '</b>' + esc(o.detail || o.name) + (/[.!?]$/.test(o.detail || o.name) ? '' : '.');
+        ' \u00b7 ' + o.freq + '</b>' + esc(o.detail || o.name) + (/[.!?]$/.test(o.detail || o.name) ? '' : '.') +
+        (state.proc === 'y90' && M.PATIENT_Y90 && M.TUMOURS ? tumourNote() : '');
+      var nb = $('hccNew');
+      if (nb) nb.onclick = newTumours;
     }
 
     var isIvc = state.proc === 'ivc';
@@ -613,7 +639,7 @@
     uae: ['l_ua_desc', 'r_ua_desc'],
     pae: ['l_pa_trunk', 'r_pa_trunk'],
     gi: ['gda', 'lgastric', 'right_colic', 'sigmoid', 'ileocolic'],
-    y90: ['gda', 'rgastric', 'cystic'],
+    y90: M.PATIENT_Y90 ? ['y_gda', 'y_rgastric', 'y_cystic'] : ['gda', 'rgastric', 'cystic'],
     sae: ['dorsal_panc', 'panc_magna', 'lgastroepip'],
     pe: ['r_truncus', 'r_middle', 'l_lingular']
   };
@@ -829,8 +855,8 @@
     if (state.selected.indexOf('fib:') === 0) {
       var f = M.FIBROIDS.find(function (x) { return x.id === state.selected.slice(4); });
       if (!f) return;
-      box.innerHTML = '<h3 class="vname">' + esc(f.kind) + ' fibroid</h3>' +
-        '<div class="vmeta">' + (f.r * 2) + ' mm · blush</div>' +
+      box.innerHTML = '<h3 class="vname">' + esc(f.kind) + (f.proc === 'uae' || f.proc === 'pae' ? ' fibroid' : '') + '</h3>' +
+        '<div class="vmeta">' + Math.round(f.r * 2) + ' mm · blush</div>' +
         '<p class="vnote">' + esc(f.note) + '</p>';
       return;
     }
@@ -908,7 +934,7 @@
   var phaseCache = { key: null, value: null };
   function phaseInfo() {
     if (!M.phases || !M.veinsLive) return null;
-    if (state.proc !== 'gi' && !(state.proc === 'pe' && M.PATIENT_PE)) return null;
+    if (state.proc !== 'gi' && !(state.proc === 'pe' && M.PATIENT_PE) && !(state.proc === 'y90' && M.PATIENT_Y90)) return null;
     var key = state.run + '|' + state.proc + '|' + M.activeVariant() + '|' + M.activeOrigin();
     if (phaseCache.key !== key) {
       phaseCache.key = key;

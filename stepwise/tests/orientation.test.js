@@ -15,7 +15,7 @@ const path = require('node:path');
 
 const sandbox = { window: {} };
 vm.createContext(sandbox);
-for (const f of ['patient-gi.js', 'patient-gi-organs.js', 'patient-pe.js', 'model.js', 'render.js', 'viewscore.js']) {
+for (const f of ['patient-gi.js', 'patient-gi-organs.js', 'patient-pe.js', 'patient-y90.js', 'model.js', 'render.js', 'viewscore.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f), 'utf8'), sandbox);
 }
 const M = sandbox.window.UAEModel, R = sandbox.window.UAERender, V = sandbox.window.UAEView;
