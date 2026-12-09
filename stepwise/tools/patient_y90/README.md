@@ -29,6 +29,12 @@ Y90 anatomy.
 - **Extrapolated** (`extrap: true`):
   - the liver and spleen above the top of the scan, which cuts through both:
     each is closed with a dome drawn in from its last section;
+  - the chest round that dome, so it does not sit on its own above the last
+    slice: the skin carried up with the last slice's outline, the spine
+    continued from T12 (which the scan cuts through) to T8 with L1's shape a
+    little smaller at each level, and aerated lung grown up from the lung
+    bases round the liver dome, outside the spine and mediastinum. There are
+    no ribs above the scan;
   - the intrahepatic arteries (`grown: true`): each terminal hepatic branch is
     given the part of the liver nearest it, and a tree is grown into that part
     by repeated halving (each branch aims at the centre of the region it
