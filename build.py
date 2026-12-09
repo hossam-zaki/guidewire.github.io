@@ -399,6 +399,7 @@ EDITORS = [
     ("sun_ho_ahn", "Sun Ho Ahn, MD", "FSIR", "Brown University"),
     ("justin_mcwilliams", "Justin McWilliams, MD", "FSIR", "UCLA"),
     ("marwan_moussa", "Marwan Moussa, MD", "", "BIDMC"),
+    ("stephanie_kim", "Stephanie Kim, MD, PhD", "", "Mallinckrodt Institute of Radiology"),
     ("matthew_ramsey", "Matthew Ramsey, MD", "", "Mayo Clinic Jacksonville"),
     ("michael_tanious", "Michael Tanious, MD", "", "UIHealth"),
 ]
