@@ -2,9 +2,8 @@
 
 Run: python3 tests/test_periprocedural.py
 
-Every value shown on the page must name the society table it came from and be
-marked verified against the published paper. CIRSE values stay out until they are
-checked. Guides must link to procedures that exist.
+Every value shown on the page, SIR or CIRSE, must name the society table it came
+from and be marked verified against the published paper. Guides must link to procedures that exist.
 """
 import json
 import sys
@@ -55,13 +54,42 @@ class Sources(unittest.TestCase):
             self.check_src(DATA["risk"][lvl], lvl)
         self.check_src(DATA["liver"], "liver")
 
-    def test_cirse_not_shown_until_checked(self):
-        # No procedure, drug or threshold may cite CIRSE until its values are checked.
-        used = {p["bleeding"]["src"]["doc"] for p in DATA["procedures"]}
-        used |= {p["antibiotics"]["src"]["doc"] for p in DATA["procedures"]}
-        used |= {d["src"]["doc"] for d in DATA["drugs"]}
-        self.assertNotIn("cirse2021", used)
-        self.assertEqual(DATA["cirse"]["status"], "pending")
+    def test_cirse_values_sourced_and_verified(self):
+        self.assertEqual(DATA["cirse"]["status"], "verified")
+        self.assertIs(DATA["cirse"]["verified"], True)
+        for p in DATA["procedures"]:
+            with self.subTest(proc=p["id"]):
+                c = p["cirse"]
+                self.assertIn(c["risk"], RISKS)
+                self.check_src(c, p["id"])
+                self.assertEqual(c["src"]["doc"], "cirse2021")
+                self.assertIs(c["verified"], True)
+        for d in DATA["drugs"]:
+            if "cirse" not in d:
+                continue
+            with self.subTest(drug=d["id"]):
+                c = d["cirse"]
+                self.check_src(c, d["id"])
+                self.assertIs(c["verified"], True)
+                for lvl in ("low", "high"):
+                    self.assertTrue(c[lvl]["hold"])
+                    self.assertTrue(c[lvl]["restart"])
+
+    def test_cirse_spot_values(self):
+        procs = {p["id"]: p["cirse"]["risk"] for p in DATA["procedures"]}
+        drugs = {d["id"]: d.get("cirse") for d in DATA["drugs"]}
+        for i in ("uae", "pae", "tace", "varicocele", "paracentesis", "tj-liver-bx"):
+            self.assertEqual(procs[i], "low", i)
+        for i in ("tips", "organ-bx", "lp", "gtube", "ablation-liver", "endograft"):
+            self.assertEqual(procs[i], "high", i)
+        self.assertEqual(procs["cdt"], "unclassified")
+        self.assertIn("1.5", DATA["cirse"]["risk"]["high"]["inr"])
+        self.assertIn("50", DATA["cirse"]["risk"]["high"]["platelets"])
+        self.assertIn("20", DATA["cirse"]["risk"]["low"]["platelets"])
+        self.assertIn("3-4 days", drugs["edoxaban"]["high"]["hold"])
+        self.assertIn("48-72", drugs["apixaban"]["high"]["restart"])
+        self.assertIn("5 days", drugs["warfarin"]["high"]["hold"])
+        self.assertIsNone(drugs["clopidogrel"])  # CIRSE 2021 covers anticoagulants only
 
 
 class Shape(unittest.TestCase):
@@ -89,7 +117,9 @@ class Shape(unittest.TestCase):
         self.assertEqual(procs["tips"]["bleeding"]["risk"], "high")
         self.assertEqual(procs["organ-bx"]["bleeding"]["risk"], "high")
         self.assertEqual(procs["ivcf-place"]["bleeding"]["risk"], "low")
-        self.assertEqual(procs["uae"]["bleeding"]["risk"], "unclassified")
+        self.assertEqual(procs["uae"]["bleeding"]["risk"], "low")
+        self.assertEqual(procs["pae"]["bleeding"]["risk"], "low")
+        self.assertEqual(procs["avs"]["bleeding"]["risk"], "unclassified")
         self.assertEqual(procs["tips"]["antibiotics"]["routine"], "yes")
         self.assertEqual(procs["ivcf-place"]["antibiotics"]["routine"], "no")
         self.assertIn("1.5-1.8", DATA["risk"]["high"]["inr"])
@@ -110,11 +140,11 @@ class Pages(unittest.TestCase):
 
     def test_guide_callout(self):
         html = build.peri_callout("Uterine Artery Embolization")
-        self.assertIn("/periprocedural/?p=uae", html)
+        self.assertIn("/guidelines/?p=uae", html)
         self.assertEqual(build.peri_callout("A guide with no mapping"), "")
 
     def test_nav_link(self):
-        self.assertIn('href="/periprocedural/"', build.site_header("/"))
+        self.assertIn('href="/guidelines/"', build.site_header("/"))
 
 
 if __name__ == "__main__":

@@ -495,7 +495,7 @@ a.cite:hover { text-decoration: underline; }
 .contribute-link { display: inline-block; margin-top: 24px; color: var(--teal-bright); font-weight: 600; text-decoration: none; }
 .contribute-link:hover { text-decoration: underline; }
 
-/* ---------- Periprocedural ---------- */
+/* ---------- Guidelines (periprocedural) ---------- */
 .peri-layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px; align-items: start; margin-top: 24px; }
 @media (max-width: 900px) { .peri-layout { grid-template-columns: 1fr; } }
 .peri-side { position: sticky; top: 96px; display: grid; gap: 12px; }
@@ -535,7 +535,11 @@ a.cite:hover { text-decoration: underline; }
 .peri-card select { margin-bottom: 4px; }
 .peri-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 600px) { .peri-two { grid-template-columns: 1fr; } }
-.peri-cirse { background: transparent; border: 1px solid var(--divider); }
+.peri-col { min-width: 0; }
+.peri-col > p:first-of-type { margin: 0 0 12px; }
+.peri-soc { margin: 0 0 8px !important; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal); }
+.peri-card .peri-two { gap: 24px; }
+.peri-card .peri-row { grid-template-columns: 80px minmax(0, 1fr); }
 .peri-sources { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--divider); }
 .peri-sources h2 { font-size: 20px; margin-bottom: 8px; }
 .peri-sources ul { padding-left: 20px; font-size: 14px; color: var(--text-2); display: grid; gap: 6px; }

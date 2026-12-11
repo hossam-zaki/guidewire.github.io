@@ -17,8 +17,12 @@ eq("case and accents ignored", ids(P.search(DATA.drugs, "LOVENOX")), ["lmwh"]);
 eq("all words must match", P.search(DATA.procedures, "port zzz").length, 0);
 eq("high risk procedure gives one answer", P.guidance(DATA, "tips", "apixaban").map((g) => g.risk), ["high"]);
 eq("low risk: apixaban continued", P.guidance(DATA, "paracentesis", "apixaban")[0].hold, "Continue.");
-eq("unclassified gives both", P.guidance(DATA, "uae", "clopidogrel").map((g) => g.risk), ["low", "high"]);
+eq("unclassified gives both", P.guidance(DATA, "avs", "clopidogrel").map((g) => g.risk), ["low", "high"]);
 eq("reversal carried", P.guidance(DATA, "organ-bx", "dabigatran")[0].reversal, "Idarucizumab, if the procedure is urgent.");
+eq("CIRSE: UAE is low risk", P.guidance(DATA, "uae", "apixaban", "cirse").map((g) => g.risk), ["low"]);
+eq("CIRSE: TIPS apixaban restart", P.guidance(DATA, "tips", "apixaban", "cirse")[0].restart, "48-72 h after.");
+eq("CIRSE: no antiplatelet guidance", P.guidance(DATA, "tips", "clopidogrel", "cirse"), null);
+eq("CIRSE: unclassified gives both", P.guidance(DATA, "cdt", "warfarin", "cirse").length, 2);
 eq("unknown ids give null", P.guidance(DATA, "nope", "apixaban"), null);
 
 // Unverified values must never be returned.

@@ -70,7 +70,7 @@ STEPWISE_PROCS = {
 }
 STEPWISE_FOR = {slug: proc for proc, (_, slugs) in STEPWISE_PROCS.items() for slug in slugs}
 
-# Periprocedural guidance (SIR, with CIRSE to follow): data restated from the society tables,
+# Guidelines page (SIR and CIRSE side by side): data restated from the society tables,
 # each value with its source table. Guides link to the matching procedures by name.
 PERI = json.loads((STATIC / "periprocedural.json").read_text(encoding="utf-8"))
 
@@ -328,7 +328,7 @@ def site_header(path: str) -> str:
     signup = "#signup" if not path.startswith("/stepwise") else "/#signup"
     links = "".join(f'<a href="{href}"{cur(href)}>{label}</a>' for href, label in (
         ("/articles/", "Articles"), ("/stepwise/", "IR Stepwise"),
-        ("/calculators/", "Calculators"), ("/periprocedural/", "Periprocedural"),
+        ("/calculators/", "Calculators"), ("/guidelines/", "Guidelines"),
         ("/supply-room/", "Supply Room")))
     # Phones get the links in a menu (a <details>, so it works on IR Stepwise too, without site.js).
     return f"""<header class="site-header">
@@ -698,10 +698,10 @@ def peri_callout(name: str) -> str:
     links = [procs[i] for i in ids if i in procs and procs[i]["bleeding"].get("verified")]
     if not links:
         return ""
-    items = "".join(f'<li><a href="/periprocedural/?p={e(p["id"])}">{e(p["name"])}</a></li>' for p in links)
+    items = "".join(f'<li><a href="/guidelines/?p={e(p["id"])}">{e(p["name"])}</a></li>' for p in links)
     return f"""<aside class="peri-cta">
-      <strong>Periprocedural guidance</strong>
-      <span class="muted">Bleeding risk, blood thinner holds and antibiotic prophylaxis from the SIR guidelines.</span>
+      <strong>Guidelines</strong>
+      <span class="muted">Bleeding risk, blood thinner holds and antibiotic prophylaxis from the SIR and CIRSE guidelines.</span>
       <ul>{items}</ul>
     </aside>"""
 
@@ -1018,15 +1018,15 @@ def build_periprocedural() -> str:
     src = PERI["sources"]
     cites = "".join(f'<li>{e(s["cite"])}. <a href="https://doi.org/{e(s["doi"])}" rel="noopener" target="_blank">doi:{e(s["doi"])}</a></li>'
                     for s in src.values())
-    return (head(f"Periprocedural guidance · {SITE_NAME}",
-                 "Bleeding risk, anticoagulant and antiplatelet holds, and antibiotic prophylaxis for IR procedures, from the SIR guidelines.",
-                 "/periprocedural/")
+    return (head(f"Guidelines · {SITE_NAME}",
+                 "Bleeding risk, anticoagulant and antiplatelet holds, and antibiotic prophylaxis for IR procedures, from the SIR and CIRSE guidelines.",
+                 "/guidelines/")
             + f"""
 <div class="wrap" data-peri="/assets/periprocedural.json">
   <div class="page-head">
-    <p class="eyebrow">Periprocedural</p>
+    <p class="eyebrow">Guidelines</p>
     <h1>Before the procedure</h1>
-    <p class="lede">Look up a procedure or a blood thinner. See the bleeding risk category, lab thresholds, when to hold and restart, and antibiotic prophylaxis, each with its source table.</p>
+    <p class="lede">Look up a procedure or a blood thinner. See the bleeding risk category, lab thresholds, when to hold and restart, and antibiotic prophylaxis from SIR and CIRSE side by side, each with its source table.</p>
   </div>
   <div class="segmented" role="tablist" aria-label="Search by">
     <button type="button" role="tab" data-peri-mode="proc" aria-selected="true">By procedure</button>
@@ -1244,8 +1244,8 @@ def main() -> None:
             write(OUT / "supply-room" / it["_id"] / "index.html", build_supply_item(it, supply))
     (OUT / "calculators").mkdir()
     write(OUT / "calculators" / "index.html", build_calculators())
-    (OUT / "periprocedural").mkdir()
-    write(OUT / "periprocedural" / "index.html", build_periprocedural())
+    (OUT / "guidelines").mkdir()
+    write(OUT / "guidelines" / "index.html", build_periprocedural())
     (OUT / "contribute").mkdir()
     write(OUT / "contribute" / "index.html", build_contribute())
     (OUT / "privacy").mkdir()

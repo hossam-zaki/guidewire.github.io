@@ -21,8 +21,35 @@
   }
  },
  "cirse": {
-  "status": "pending",
-  "note": "CIRSE 2021 recommendations are being checked against the published paper and are not shown yet. For antibiotics, CIRSE endorses the SIR 2018 practice parameter."
+  "status": "verified",
+  "screening": "Not routine. Start with a structured bleeding history (such as HEMSTOP). Check platelets, PT, aPTT and Clauss fibrinogen if the history is positive, or if the patient is on anticoagulation or has renal or liver disease.",
+  "screeningSrc": {
+   "doc": "cirse2021",
+   "loc": "Table 1"
+  },
+  "risk": {
+   "low": {
+    "label": "Low bleeding risk",
+    "hb": "Over 70 g/L if asymptomatic.",
+    "platelets": "Over 20 x10^9/L.",
+    "inr": "Under 2.0 if on a vitamin K antagonist."
+   },
+   "high": {
+    "label": "Moderate/high bleeding risk",
+    "hb": "Over 80 g/L.",
+    "platelets": "Over 50 x10^9/L.",
+    "inr": "Under 1.5 if on a vitamin K antagonist."
+   },
+   "unclassified": {
+    "label": "Not named in CIRSE 2021"
+   }
+  },
+  "src": {
+   "doc": "cirse2021",
+   "loc": "Table 5"
+  },
+  "verified": true,
+  "noDrug": "CIRSE 2021 covers anticoagulants only, not antiplatelets or NSAIDs."
  },
  "risk": {
   "low": {
@@ -98,6 +125,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE 2021 Table 5 does not name this procedure. Its catheter exchange entry names genitourinary, biliary and abscess catheters."
    }
   },
   {
@@ -131,6 +167,15 @@
      "Ampicillin 2 g IV plus gentamicin 1.5 mg/kg IV"
     ],
     "allergy": "Vancomycin or clindamycin with gentamicin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE says catheter exchanges and removal can be treated as very low risk."
    }
   },
   {
@@ -162,6 +207,15 @@
     ],
     "allergy": "Vancomycin if penicillin-allergic.",
     "note": "An indwelling ureteral stent or a ureteroileal anastomosis makes the patient high risk."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE says catheter exchanges and removal can be treated as very low risk."
    }
   },
   {
@@ -187,6 +241,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE says catheter exchanges and removal can be treated as very low risk."
    }
   },
   {
@@ -214,11 +277,20 @@
     "verified": true,
     "allergy": "Vancomycin if penicillin-allergic.",
     "note": "Cefazolin 1-2 g IV can be given to high-risk patients."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Listed as angiography with or without angioplasty (PAD, mesenteric, carotid). Neuroangiography is also low risk."
    }
   },
   {
    "id": "arterial-small",
-   "name": "Peripheral arterial intervention or embolization, sheath under 6 F",
+   "name": "Peripheral arterial intervention (sheath under 6 F) or embolotherapy",
    "terms": [
     "angioplasty",
     "stent",
@@ -244,6 +316,15 @@
     "verified": true,
     "allergy": "Vancomycin if penicillin-allergic.",
     "note": "Cefazolin 1-2 g IV can be given to high-risk patients. Endografts are different: cefazolin 1-2 g IV is recommended."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Angiography with or without angioplasty, and embolisation (fibroid, prostate, chemoembolization), are low risk."
    }
   },
   {
@@ -270,6 +351,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Venography and venoplasty are low risk."
    }
   },
   {
@@ -300,6 +390,15 @@
     "verified": true,
     "allergy": "Vancomycin if penicillin-allergic.",
     "note": "Cefazolin 1-2 g IV can be given to high-risk patients, especially with a covered stent."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Fistulogram with or without fistuloplasty."
    }
   },
   {
@@ -324,6 +423,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Standard technique."
    }
   },
   {
@@ -353,6 +461,15 @@
      "Ampicillin/sulbactam"
     ],
     "note": "The two agents are options to consider for embedded filters that penetrate bowel."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Standard technique."
    }
   },
   {
@@ -378,6 +495,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE cites a platelet count of 40 x10^9/L or more for lumbar puncture and spinal anaesthesia, and 80 x10^9/L or more for placing or removing an epidural catheter."
    }
   },
   {
@@ -403,6 +529,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Listed with other deep thoracic, pleural or retroperitoneal drainage."
    }
   },
   {
@@ -432,6 +567,15 @@
     "verified": true,
     "first": "Cefazolin 1-2 g IV",
     "allergy": "Vancomycin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "PICC insertion and uncomplicated central line insertion, exchange and removal."
    }
   },
   {
@@ -458,6 +602,15 @@
     },
     "verified": true,
     "note": "Cefazolin 1-2 g IV can be considered when placing a tunneled peritoneal catheter."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Ultrasound guided."
    }
   },
   {
@@ -483,6 +636,15 @@
     },
     "verified": true,
     "note": "Cefazolin 1-2 g IV can be considered when placing a tunneled pleural catheter."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Ultrasound guided."
    }
   },
   {
@@ -512,6 +674,15 @@
     },
     "verified": true,
     "note": "Transrectal prostate biopsy: ciprofloxacin 500 mg plus gentamicin 1.5 mg/kg, or other listed regimens."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE names biopsy or fine needle aspiration of breast, lymph node and thyroid, and musculoskeletal extremity core biopsy."
    }
   },
   {
@@ -542,6 +713,14 @@
      "Or metronidazole with ciprofloxacin, levofloxacin, ceftazidime, ampicillin/sulbactam or cefepime"
     ],
     "note": "Cover the organisms expected at the abscess site, then adjust to cultures."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true
    }
   },
   {
@@ -569,6 +748,15 @@
     },
     "verified": true,
     "note": "Transrectal prostate biopsy: ciprofloxacin 500 mg plus gentamicin 1.5 mg/kg, or other listed regimens."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "In patients presumed to have liver impairment."
    }
   },
   {
@@ -596,6 +784,15 @@
     "verified": true,
     "allergy": "Vancomycin can be considered if penicillin-allergic.",
     "note": "Cefazolin 1-2 g IV can be considered for tunneled pleural or peritoneal catheters."
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE 2021 Table 5 does not name this procedure. It lists pleural drainage as moderate/high risk and paracentesis as low risk."
    }
   },
   {
@@ -624,6 +821,15 @@
     "verified": true,
     "allergy": "Vancomycin if penicillin-allergic.",
     "note": "When given, cefazolin 1-2 g IV is the listed agent."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Tunnelled central lines and ports: insertion, exchange and removal."
    }
   },
   {
@@ -652,6 +858,15 @@
     "verified": true,
     "first": "Cefazolin 1-2 g IV",
     "allergy": "Vancomycin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Tunnelled central lines: insertion, exchange and removal."
    }
   },
   {
@@ -680,6 +895,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE names joint aspiration or injection and facet joint block. Nerve blocks, SI joint and trigger point injections are not named."
    }
   },
   {
@@ -714,6 +938,15 @@
      "Ampicillin/sulbactam 1.5 g IV",
      "Vancomycin or clindamycin for Gram-positive and gentamicin for Gram-negative cover"
     ]
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Thermal ablation."
    }
   },
   {
@@ -742,6 +975,15 @@
     "verified": true,
     "first": "Ceftriaxone 1 g IV",
     "allergy": "Clindamycin with gentamicin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Thermal ablation."
    }
   },
   {
@@ -770,6 +1012,15 @@
     "verified": true,
     "first": "Cefazolin 1-2 g IV",
     "note": "Single lung: amoxicillin/clavulanate 2 g or ofloxacin 400 mg daily for 3-7 days after ablation."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Thermal ablation."
    }
   },
   {
@@ -800,6 +1051,15 @@
     "verified": true,
     "allergy": "Vancomycin if penicillin-allergic.",
     "note": "Cefazolin 1-2 g IV can be given to high-risk patients. Endografts are different: cefazolin 1-2 g IV is recommended."
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE splits this group: aortic stent grafting and CNS interventions are moderate/high risk, while mesenteric angioplasty and neuroangiography are low risk."
    }
   },
   {
@@ -830,6 +1090,15 @@
     "verified": true,
     "first": "Cefazolin 1-2 g IV",
     "allergy": "Vancomycin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Aortic stent grafting."
    }
   },
   {
@@ -864,6 +1133,15 @@
      "Ampicillin 2 g IV plus gentamicin 1.5 mg/kg IV"
     ],
     "allergy": "Vancomycin or clindamycin with gentamicin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Percutaneous cholecystostomy, and PTC with or without biliary stenting or drainage."
    }
   },
   {
@@ -898,6 +1176,15 @@
     "verified": true,
     "allergy": "Vancomycin if penicillin-allergic.",
     "note": "Cefazolin 1-2 g IV can be given to high-risk patients."
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE 2021 Table 5 does not name this procedure."
    }
   },
   {
@@ -928,6 +1215,15 @@
      "Or metronidazole with ciprofloxacin, levofloxacin, ceftazidime, ampicillin/sulbactam or cefepime"
     ],
     "note": "Cover the organisms expected at the abscess site, then adjust to cultures."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Deep intra-abdominal, thoracic, pleural or retroperitoneal drainage."
    }
   },
   {
@@ -954,6 +1250,15 @@
     },
     "verified": true,
     "note": "Transrectal prostate biopsy: ciprofloxacin 500 mg plus gentamicin 1.5 mg/kg, or other listed regimens."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Deep intra-abdominal, thoracic chest wall, pleural or retroperitoneal biopsy. Spinal biopsy is also moderate/high risk."
    }
   },
   {
@@ -988,6 +1293,14 @@
     ],
     "allergy": "Vancomycin or clindamycin with gentamicin if penicillin-allergic.",
     "note": "Push type in head and neck cancer: cefazolin 1-2 g IV before the procedure."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true
    }
   },
   {
@@ -1020,6 +1333,15 @@
      "Ampicillin/sulbactam"
     ],
     "note": "The two agents are options to consider for embedded filters that penetrate bowel."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Advanced technique."
    }
   },
   {
@@ -1046,6 +1368,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE 2021 Table 5 does not name this procedure. TIPSS is moderate/high risk."
    }
   },
   {
@@ -1073,6 +1404,15 @@
     },
     "verified": true,
     "note": "Transrectal prostate biopsy: ciprofloxacin 500 mg plus gentamicin 1.5 mg/kg, or other listed regimens."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE names transcutaneous liver, lung and renal biopsy."
    }
   },
   {
@@ -1100,6 +1440,14 @@
     "verified": true,
     "first": "Cefazolin 1-2 g IV",
     "allergy": "Vancomycin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true
    }
   },
   {
@@ -1126,6 +1474,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists epidural injections as moderate/high risk but facet joint blocks as low risk. It cites 80 x10^9/L or more platelets for placing or removing an epidural catheter."
    }
   },
   {
@@ -1157,6 +1514,14 @@
      "Ampicillin/sulbactam 1.5-3 g IV"
     ],
     "allergy": "Vancomycin or clindamycin with gentamicin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true
    }
   },
   {
@@ -1189,6 +1554,15 @@
     ],
     "allergy": "Vancomycin if penicillin-allergic.",
     "note": "An indwelling ureteral stent or a ureteroileal anastomosis makes the patient high risk."
+   },
+   "cirse": {
+    "risk": "high",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Nephrostomy and percutaneous nephrolithotomy. Ureteral dilation is not named."
    }
   },
   {
@@ -1215,6 +1589,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists CNS interventions as moderate/high risk and venoplasty as low risk. Intrathoracic venous work is not named separately."
    }
   },
   {
@@ -1223,16 +1606,18 @@
    "terms": [
     "UAE",
     "UFE",
-    "fibroid"
+    "fibroid",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure. It places embolization with peripheral arterial work (sheath under 6 F) in low risk, and aortic, pelvic, mesenteric and large-sheath (over 7 F) arterial work in high risk. Choose the category that fits the case."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "yes",
@@ -1250,6 +1635,15 @@
      "Doxycycline 100 mg twice daily for 7 days if hydrosalpinx"
     ],
     "allergy": "Vancomycin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists embolisation as low risk, naming fibroid, prostate and chemoembolization."
    }
   },
   {
@@ -1259,16 +1653,18 @@
     "TACE",
     "TAE",
     "DEB-TACE",
-    "HCC"
+    "HCC",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure. It places embolization with peripheral arterial work (sheath under 6 F) in low risk, and aortic, pelvic, mesenteric and large-sheath (over 7 F) arterial work in high risk. Choose the category that fits the case."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "yes",
@@ -1286,6 +1682,15 @@
      "Incompetent sphincter: extended oral moxifloxacin, or levofloxacin with metronidazole, or a bowel prep with ceftriaxone, among other listed regimens"
     ],
     "allergy": "Vancomycin or clindamycin with gentamicin if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists embolisation as low risk, naming fibroid, prostate and chemoembolization."
    }
   },
   {
@@ -1294,16 +1699,18 @@
    "terms": [
     "Y-90",
     "TARE",
-    "SIRT"
+    "SIRT",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure. It places embolization with peripheral arterial work (sheath under 6 F) in low risk, and aortic, pelvic, mesenteric and large-sheath (over 7 F) arterial work in high risk. Choose the category that fits the case."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "no-consensus",
@@ -1319,6 +1726,15 @@
      "Incompetent sphincter: extended oral moxifloxacin before and after"
     ],
     "note": "Amoxicillin/clavulanate 875 mg twice daily if allergic to moxifloxacin."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists embolisation as low risk, naming fibroid, prostate and chemoembolization. Radioembolization is not named."
    }
   },
   {
@@ -1327,16 +1743,18 @@
    "terms": [
     "partial splenic embolization",
     "PSE",
-    "splenic trauma"
+    "splenic trauma",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure. It places embolization with peripheral arterial work (sheath under 6 F) in low risk, and aortic, pelvic, mesenteric and large-sheath (over 7 F) arterial work in high risk. Choose the category that fits the case."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "conditional",
@@ -1347,6 +1765,15 @@
     },
     "verified": true,
     "note": "SIR lists several regimens with no consensus first choice, including gentamicin and cefoxitin, and antibiotic-soaked embolic particles."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists embolisation as low risk, naming fibroid, prostate and chemoembolization."
    }
   },
   {
@@ -1355,16 +1782,18 @@
    "terms": [
     "GI bleed",
     "mesenteric embolization",
-    "hemobilia"
+    "hemobilia",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure. It places embolization with peripheral arterial work (sheath under 6 F) in low risk, and aortic, pelvic, mesenteric and large-sheath (over 7 F) arterial work in high risk. Choose the category that fits the case."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "conditional",
@@ -1381,6 +1810,15 @@
      "Ampicillin 2 g IV plus gentamicin 1.5 mg/kg IV"
     ],
     "allergy": "Vancomycin or clindamycin with an aminoglycoside if penicillin-allergic."
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists embolisation as low risk, naming fibroid, prostate and chemoembolization."
    }
   },
   {
@@ -1388,16 +1826,18 @@
    "name": "Prostate artery embolization",
    "terms": [
     "PAE",
-    "BPH"
+    "BPH",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure. It places embolization with peripheral arterial work (sheath under 6 F) in low risk, and aortic, pelvic, mesenteric and large-sheath (over 7 F) arterial work in high risk. Choose the category that fits the case."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "not-addressed",
@@ -1407,6 +1847,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists embolisation as low risk, naming fibroid, prostate and chemoembolization."
    }
   },
   {
@@ -1414,16 +1863,18 @@
    "name": "Genicular artery embolization",
    "terms": [
     "GAE",
-    "knee"
+    "knee",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure. It places embolization with peripheral arterial work (sheath under 6 F) in low risk, and aortic, pelvic, mesenteric and large-sheath (over 7 F) arterial work in high risk. Choose the category that fits the case."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "not-addressed",
@@ -1433,6 +1884,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists embolisation as low risk, naming fibroid, prostate and chemoembolization."
    }
   },
   {
@@ -1440,16 +1900,18 @@
    "name": "Hemorrhoid artery embolization",
    "terms": [
     "hemorrhoidal",
-    "superior rectal"
+    "superior rectal",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure. It places embolization with peripheral arterial work (sheath under 6 F) in low risk, and aortic, pelvic, mesenteric and large-sheath (over 7 F) arterial work in high risk. Choose the category that fits the case."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "not-addressed",
@@ -1459,6 +1921,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE lists embolisation as low risk, naming fibroid, prostate and chemoembolization."
    }
   },
   {
@@ -1485,6 +1956,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE 2021 Table 5 does not name this procedure."
    }
   },
   {
@@ -1492,16 +1972,18 @@
    "name": "Varicocele embolization",
    "terms": [
     "gonadal vein",
-    "testicular vein"
+    "testicular vein",
+    "embolization",
+    "embolotherapy"
    ],
    "bleeding": {
-    "risk": "unclassified",
+    "risk": "low",
     "src": {
      "doc": "sir2019",
      "loc": "Table 3"
     },
     "verified": true,
-    "note": "SIR 2019 Table 3 does not name this procedure."
+    "note": "SIR 2019 Table 3 lists embolotherapy as low bleeding risk, with diagnostic arteriography and peripheral arterial interventions."
    },
    "antibiotics": {
     "routine": "no",
@@ -1511,6 +1993,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "low",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "Gonadal vein embolisation."
    }
   },
   {
@@ -1543,6 +2034,15 @@
      "Children: cefazolin 25 mg/kg",
      "Oral lesions: clindamycin 10 mg/kg"
     ]
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE 2021 Table 5 does not name this procedure."
    }
   },
   {
@@ -1570,6 +2070,15 @@
     "verified": true,
     "first": "Cefoxitin 30 mg/kg single dose",
     "note": "SIR lists other regimens too."
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE 2021 Table 5 does not name this procedure. Gastrostomy is moderate/high risk."
    }
   },
   {
@@ -1595,6 +2104,15 @@
      "loc": "Table 2"
     },
     "verified": true
+   },
+   "cirse": {
+    "risk": "unclassified",
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Table 5"
+    },
+    "verified": true,
+    "note": "CIRSE 2021 Table 5 does not name this procedure. Gastrostomy is moderate/high risk."
    }
   }
  ],
@@ -1620,7 +2138,28 @@
     "doc": "sir2019",
     "loc": "Table 6"
    },
-   "verified": true
+   "verified": true,
+   "cirse": {
+    "low": {
+     "hold": "Stop 4 h before.",
+     "restart": "6 h after."
+    },
+    "high": {
+     "hold": "Stop 4 h before.",
+     "restart": "24 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Protamine sulphate (maximum 50 mg).",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "lmwh",
@@ -1645,7 +2184,28 @@
     "doc": "sir2019",
     "loc": "Table 6"
    },
-   "verified": true
+   "verified": true,
+   "cirse": {
+    "low": {
+     "hold": "Prophylactic: can continue, or hold 12 h. Therapeutic: stop 24 h before.",
+     "restart": "Prophylactic: 6 h after. Therapeutic: 6-12 h after."
+    },
+    "high": {
+     "hold": "Prophylactic: stop 6-12 h before. Therapeutic: stop 24 h before.",
+     "restart": "Prophylactic: 6-12 h after. Therapeutic: 24-72 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Protamine reverses LMWH partially. Use a lower dose if LMWH was given more than 8 h before.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "fondaparinux",
@@ -1667,7 +2227,28 @@
     "loc": "Table 6"
    },
    "verified": true,
-   "note": "The table prints the first interval as 2/3 d."
+   "note": "The table prints the first interval as 2/3 d.",
+   "cirse": {
+    "low": {
+     "hold": "Prophylactic: can continue, or hold 36 h. Therapeutic: stop 48 h before.",
+     "restart": "6-12 h after."
+    },
+    "high": {
+     "hold": "Prophylactic: stop 36 h before. Therapeutic: stop 48 h before.",
+     "restart": "6-12 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Discuss with a specialist in anticoagulant reversal.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "argatroban",
@@ -1688,7 +2269,28 @@
     "doc": "sir2019",
     "loc": "Table 6"
    },
-   "verified": true
+   "verified": true,
+   "cirse": {
+    "low": {
+     "hold": "Stop 4 h before.",
+     "restart": "6 h after."
+    },
+    "high": {
+     "hold": "Stop 4 h before.",
+     "restart": "48-72 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Discuss with a specialist in anticoagulant reversal.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "bivalirudin",
@@ -1709,7 +2311,28 @@
     "doc": "sir2019",
     "loc": "Table 6"
    },
-   "verified": true
+   "verified": true,
+   "cirse": {
+    "low": {
+     "hold": "Stop 4 h before.",
+     "restart": "6 h after."
+    },
+    "high": {
+     "hold": "Stop 4 h before.",
+     "restart": "48-72 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Discuss with a specialist in anticoagulant reversal.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "warfarin",
@@ -1732,7 +2355,28 @@
     "loc": "Table 6"
    },
    "verified": true,
-   "note": "Mechanical heart valves with a target INR over 3 need team discussion. For low-risk arterial access, aim for INR under 1.8 femoral or under 2.2 radial."
+   "note": "Mechanical heart valves with a target INR over 3 need team discussion. For low-risk arterial access, aim for INR under 1.8 femoral or under 2.2 radial.",
+   "cirse": {
+    "low": {
+     "hold": "Either continue, checking INR a week before (adjusting the dose to keep it in range) and on the day; or stop 3-5 days before and check on the day that INR is under 2.",
+     "restart": "12-24 h after."
+    },
+    "high": {
+     "hold": "Stop 5 days before. On the day, check INR is under 1.5 before starting.",
+     "restart": "12-24 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "IV vitamin K 5-10 mg and 4-factor PCC. FFP only if PCC is not available.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "For elective procedures, CIRSE prefers stopping warfarin over reversal with vitamin K. Phenprocoumon (15-20 days) and acenocoumarol (2-3 days low risk, 3 days high risk) have their own hold times. Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "apixaban",
@@ -1755,7 +2399,28 @@
     "loc": "Table 6"
    },
    "verified": true,
-   "reversal": "Andexanet alfa, if the procedure is urgent."
+   "reversal": "Andexanet alfa, if the procedure is urgent.",
+   "cirse": {
+    "low": {
+     "hold": "Either continue, or omit the dose before the procedure at the operator's discretion. Hold 1-2 days.",
+     "restart": "6 h after."
+    },
+    "high": {
+     "hold": "Stop 1-2 days before if CrCl is over 50; 3-5 days if under 50.",
+     "restart": "48-72 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Tranexamic acid or 4-factor PCC. Andexanet alfa is licensed in Europe for life-threatening bleeding, not for emergency procedures.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "betrixaban",
@@ -1801,7 +2466,28 @@
     "loc": "Table 6"
    },
    "verified": true,
-   "reversal": "Idarucizumab, if the procedure is urgent."
+   "reversal": "Idarucizumab, if the procedure is urgent.",
+   "cirse": {
+    "low": {
+     "hold": "Either continue, or omit the dose before the procedure at the operator's discretion. Hold 1-2 days.",
+     "restart": "6 h after."
+    },
+    "high": {
+     "hold": "Stop 2-3 days before if CrCl is over 50; 3-5 days if under 50.",
+     "restart": "48-72 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Idarucizumab if thrombin time is prolonged. Otherwise consider tranexamic acid or 4-factor PCC. Haemodialysis can be considered.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "edoxaban",
@@ -1824,7 +2510,28 @@
     "loc": "Table 6"
    },
    "verified": true,
-   "reversal": "Andexanet alfa, if the procedure is urgent."
+   "reversal": "Andexanet alfa, if the procedure is urgent.",
+   "cirse": {
+    "low": {
+     "hold": "Hold 1-2 days.",
+     "restart": "6 h after."
+    },
+    "high": {
+     "hold": "Stop 3-4 days before.",
+     "restart": "48-72 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Tranexamic acid or 4-factor PCC.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "rivaroxaban",
@@ -1847,7 +2554,28 @@
     "loc": "Table 6"
    },
    "verified": true,
-   "reversal": "Andexanet alfa, if the procedure is urgent."
+   "reversal": "Andexanet alfa, if the procedure is urgent.",
+   "cirse": {
+    "low": {
+     "hold": "Either continue, or omit the dose before the procedure at the operator's discretion. Hold 2 days if CrCl is over 50; 2-4 days if under 50.",
+     "restart": "6 h after."
+    },
+    "high": {
+     "hold": "Stop 1-2 days before if CrCl is over 50; 3-5 days if under 50.",
+     "restart": "48-72 h after."
+    },
+    "src": {
+     "doc": "cirse2021",
+     "loc": "Tables 7 and 8"
+    },
+    "verified": true,
+    "reversal": "Tranexamic acid or 4-factor PCC. Andexanet alfa is licensed in Europe for life-threatening bleeding, not for emergency procedures.",
+    "reversalSrc": {
+     "doc": "cirse2021",
+     "loc": "Table 9"
+    },
+    "note": "Restart times assume haemostasis has been achieved."
+   }
   },
   {
    "id": "clopidogrel",

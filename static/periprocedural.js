@@ -1,5 +1,5 @@
-/* guidewIRe periprocedural lookup: bleeding risk, anticoagulant holds and
-   antibiotic prophylaxis by procedure or by medication.
+/* guidewIRe guidelines lookup: bleeding risk, anticoagulant holds and
+   antibiotic prophylaxis by procedure or by medication, from SIR and CIRSE.
 
    The data is static/periprocedural.json. Every value there is restated from a
    society guideline and carries the table it came from ("src") and whether it
@@ -39,19 +39,29 @@
     return null;
   }
 
-  // What to do with one medication for one procedure. For a procedure SIR doesn't
-  // classify, both categories come back so the reader can pick.
-  function guidance(data, procId, drugId) {
+  // One society's view of a procedure or drug: SIR lives at the top level of each
+  // item, CIRSE under "cirse".
+  function part(item, soc) {
+    if (!item) return null;
+    if (soc === "cirse") return item.cirse || null;
+    return item.bleeding || item;
+  }
+
+  // What to do with one medication for one procedure, by one society (default SIR).
+  // For a procedure the society doesn't classify, both categories come back so the
+  // reader can pick.
+  function guidance(data, procId, drugId, soc) {
     var p = byId(data.procedures, procId), d = byId(data.drugs, drugId);
     if (!p || !d || !shown(p.bleeding) || !shown(d)) return null;
-    var risk = p.bleeding.risk;
-    var levels = risk === "low" || risk === "high" ? [risk] : ["low", "high"];
+    var pb = soc === "cirse" ? p.cirse : p.bleeding, dd = soc === "cirse" ? d.cirse : d;
+    if (!shown(pb) || !shown(dd)) return null;
+    var levels = pb.risk === "low" || pb.risk === "high" ? [pb.risk] : ["low", "high"];
     return levels.map(function (lvl) {
-      return { risk: lvl, hold: d[lvl].hold, restart: d[lvl].restart, reversal: d.reversal || "", note: d.note || "" };
+      return { risk: lvl, hold: dd[lvl].hold, restart: dd[lvl].restart, reversal: dd.reversal || "", note: dd.note || "" };
     });
   }
 
-  G.GWPeri = { norm: norm, search: search, byId: byId, guidance: guidance };
+  G.GWPeri = { norm: norm, search: search, byId: byId, guidance: guidance, part: part };
 
   if (!root) return;
 
@@ -82,6 +92,22 @@
     "no-consensus": ["No consensus", "warn"], "not-addressed": ["Not addressed", "neutral"]
   };
 
+  function soc(name) { return '<p class="peri-soc">' + esc(name) + "</p>"; }
+
+  function cirseBleeding(p) {
+    var c = p.cirse, C = DATA.cirse;
+    if (!shown(c) || !shown(C)) return "";
+    var r = C.risk[c.risk] || C.risk.unclassified;
+    var lv = function (k) { var x = C.risk[k]; return "INR " + x.inr.charAt(0).toLowerCase() + x.inr.slice(1) + " Platelets: " + x.platelets.toLowerCase() + " Hb: " + x.hb.toLowerCase(); };
+    var body = c.risk === "unclassified" ?
+      row("If low risk", lv("low")) + row("If moderate or high", lv("high")) :
+      row("INR", r.inr) + row("Platelets", r.platelets) + row("Hb", r.hb);
+    return '<div class="peri-col">' + soc("CIRSE 2021") +
+      '<p><span class="peri-badge" data-risk="' + esc(c.risk) + '">' + esc(r.label) + "</span></p>" +
+      '<dl class="peri-dl">' + row("Labs", C.screening) + body + "</dl>" +
+      (c.note ? '<p class="peri-note">' + esc(c.note) + "</p>" : "") + source(c.src) + source(C.screeningSrc) + "</div>";
+  }
+
   function bleedingCard(p) {
     var b = p.bleeding, r = DATA.risk[b.risk] || DATA.risk.unclassified;
     var body = '<dl class="peri-dl">' + row("Labs", r.screening) + row("INR", r.inr) + row("Platelets", r.platelets) + "</dl>";
@@ -95,8 +121,10 @@
       row("Low risk", "INR: " + lv.low.inr + " Platelets: " + lv.low.platelets + " Fibrinogen: " + lv.low.fibrinogen) +
       row("High risk", "INR: " + lv.high.inr + " Platelets: " + lv.high.platelets + " Fibrinogen: " + lv.high.fibrinogen) +
       "</dl><p class=\"muted peri-note\">" + esc(lv.note) + "</p>" + source(lv.src) + "</details>" : "";
-    return '<section class="peri-card"><h3>Bleeding risk <span class="peri-badge" data-risk="' + esc(b.risk) + '">' + esc(r.label) + "</span></h3>" +
-      body + (b.note ? '<p class="peri-note">' + esc(b.note) + "</p>" : "") + liver + source(b.src) + "</section>";
+    return '<section class="peri-card"><h3>Bleeding risk</h3><div class="peri-two">' +
+      '<div class="peri-col">' + soc("SIR 2019") + '<p><span class="peri-badge" data-risk="' + esc(b.risk) + '">' + esc(r.label) + "</span></p>" +
+      body + (b.note ? '<p class="peri-note">' + esc(b.note) + "</p>" : "") + liver + source(b.src) + "</div>" +
+      cirseBleeding(p) + "</div></section>";
   }
 
   function drugOptions() {
@@ -114,15 +142,27 @@
     }).join("");
   }
 
+  function holds(g) {
+    return g.map(function (x) {
+      var lbl = x.risk === "low" ? "low" : "high";
+      return '<dl class="peri-dl">' + (g.length > 1 ? '<div class="peri-row"><dt></dt><dd class="peri-sub">If ' + lbl + " bleeding risk</dd></div>" : "") +
+        row("Before", x.hold) + row("Restart", x.restart) + "</dl>";
+    }).join("");
+  }
+
   function drugAnswer(p) {
     if (!state.drug) return "";
     var g = guidance(DATA, p.id, state.drug), d = byId(DATA.drugs, state.drug);
     if (!g) return "";
-    return g.map(function (x) {
-      return '<dl class="peri-dl">' + (g.length > 1 ? '<div class="peri-row"><dt></dt><dd class="peri-sub">If ' + x.risk + " bleeding risk</dd></div>" : "") +
-        row("Before", x.hold) + row("Restart", x.restart) + "</dl>";
-    }).join("") + (d.reversal ? '<p class="peri-note">Reversal: ' + esc(d.reversal) + "</p>" : "") +
-      (d.note ? '<p class="peri-note">' + esc(d.note) + "</p>" : "") + source(d.src);
+    var sir = '<div class="peri-col">' + soc("SIR 2019") + holds(g) +
+      (d.reversal ? '<p class="peri-note">Reversal: ' + esc(d.reversal) + "</p>" : "") +
+      (d.note ? '<p class="peri-note">' + esc(d.note) + "</p>" : "") + source(d.src) + "</div>";
+    var cg = guidance(DATA, p.id, state.drug, "cirse"), c = d.cirse;
+    var cirse = '<div class="peri-col">' + soc("CIRSE 2021") + (cg ? holds(cg) +
+      (c.reversal ? '<p class="peri-note">Reversal: ' + esc(c.reversal) + "</p>" : "") +
+      (c.note ? '<p class="peri-note">' + esc(c.note) + "</p>" : "") + source(c.src) + source(c.reversalSrc) :
+      '<p class="peri-note">' + esc(DATA.cirse.noDrug) + "</p>") + "</div>";
+    return '<div class="peri-two">' + sir + cirse + "</div>";
   }
 
   function drugCard(p) {
@@ -145,27 +185,27 @@
       (a.note ? '<p class="peri-note">' + esc(a.note) + "</p>" : "") + source(a.src) + "</section>";
   }
 
-  function cirseCard() {
-    var s = DATA.sources.cirse2021;
-    return '<section class="peri-card peri-cirse"><h3>CIRSE</h3><p class="peri-note">' + esc(DATA.cirse.note) + '</p>' +
-      '<p class="peri-src"><a href="https://doi.org/' + esc(s.doi) + '" target="_blank" rel="noopener">' + esc(s.short) + "</a>. " + esc(s.cite) + ".</p></section>";
-  }
-
   function procDetail(p) {
-    return '<h2 class="peri-title">' + esc(p.name) + "</h2>" + bleedingCard(p) + drugCard(p) + abxCard(p) + cirseCard();
+    return '<h2 class="peri-title">' + esc(p.name) + "</h2>" + bleedingCard(p) + drugCard(p) + abxCard(p);
   }
 
   function drugDetail(d) {
-    var col = function (lvl) {
-      return '<section class="peri-card"><h3><span class="peri-badge" data-risk="' + lvl + '">' + esc(DATA.risk[lvl].label) + "</span></h3>" +
-        '<dl class="peri-dl">' + row("Before", d[lvl].hold) + row("Restart", d[lvl].restart) + "</dl></section>";
+    var col = function (x, labels, lvl) {
+      return '<div class="peri-col"><p><span class="peri-badge" data-risk="' + lvl + '">' + esc(labels[lvl].label) + "</span></p>" +
+        '<dl class="peri-dl">' + row("Before", x[lvl].hold) + row("Restart", x[lvl].restart) + "</dl></div>";
     };
-    return '<h2 class="peri-title">' + esc(d.name) + '</h2><p class="muted">' + esc(d["class"]) +
-      (d.terms.length ? " · " + esc(d.terms.join(", ")) : "") + "</p>" +
-      '<div class="peri-two">' + col("low") + col("high") + "</div>" +
+    var c = d.cirse;
+    var sir = '<section class="peri-card"><h3>SIR 2019</h3><div class="peri-two">' + col(d, DATA.risk, "low") + col(d, DATA.risk, "high") + "</div>" +
       (d.reversal ? '<p class="peri-note">Reversal: ' + esc(d.reversal) + "</p>" : "") +
-      (d.note ? '<p class="peri-note">' + esc(d.note) + "</p>" : "") + source(d.src) +
-      '<p class="peri-note">Pick a procedure to see its bleeding risk category.</p>' + cirseCard();
+      (d.note ? '<p class="peri-note">' + esc(d.note) + "</p>" : "") + source(d.src) + "</section>";
+    var cirse = '<section class="peri-card"><h3>CIRSE 2021</h3>' + (shown(c) ?
+      '<div class="peri-two">' + col(c, DATA.cirse.risk, "low") + col(c, DATA.cirse.risk, "high") + "</div>" +
+      (c.reversal ? '<p class="peri-note">Reversal: ' + esc(c.reversal) + "</p>" : "") +
+      (c.note ? '<p class="peri-note">' + esc(c.note) + "</p>" : "") + source(c.src) + source(c.reversalSrc) :
+      '<p class="peri-note">' + esc(DATA.cirse.noDrug) + "</p>") + "</section>";
+    return '<h2 class="peri-title">' + esc(d.name) + '</h2><p class="muted">' + esc(d["class"]) +
+      (d.terms.length ? " · " + esc(d.terms.join(", ")) : "") + "</p>" + sir + cirse +
+      '<p class="peri-note">Pick a procedure to see its bleeding risk category.</p>';
   }
 
   function items() { return state.mode === "proc" ? DATA.procedures : DATA.drugs; }
