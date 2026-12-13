@@ -70,6 +70,10 @@ STEPWISE_PROCS = {
 }
 STEPWISE_FOR = {slug: proc for proc, (_, slugs) in STEPWISE_PROCS.items() for slug in slugs}
 
+# Guidelines page (SIR and CIRSE side by side): data restated from the society tables,
+# each value with its source table. Guides link to the matching procedures by name.
+PERI = json.loads((STATIC / "periprocedural.json").read_text(encoding="utf-8"))
+
 BASE = ""  # URL prefix when the site is served from a subfolder, e.g. "/guidewire.github.io"
 
 SITE_NAME = "guidewIRe"
@@ -324,7 +328,8 @@ def site_header(path: str) -> str:
     signup = "#signup" if not path.startswith("/stepwise") else "/#signup"
     links = "".join(f'<a href="{href}"{cur(href)}>{label}</a>' for href, label in (
         ("/articles/", "Articles"), ("/stepwise/", "IR Stepwise"),
-        ("/calculators/", "Calculators"), ("/supply-room/", "Supply Room")))
+        ("/calculators/", "Calculators"), ("/guidelines/", "Guidelines"),
+        ("/supply-room/", "Supply Room")))
     # Phones get the links in a menu (a <details>, so it works on IR Stepwise too, without site.js).
     return f"""<header class="site-header">
   <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="30" height="23"><span>guidew<b>IR</b>e</span></a>
@@ -686,6 +691,21 @@ def render_reference(pub: str, doi) -> str:
     return f"{e(pub)} {link}"
 
 
+def peri_callout(name: str) -> str:
+    """Link from a guide to its bleeding risk, blood thinner and antibiotic guidance."""
+    ids = PERI["guides"].get(name) or []
+    procs = {p["id"]: p for p in PERI["procedures"]}
+    links = [procs[i] for i in ids if i in procs and procs[i]["bleeding"].get("verified")]
+    if not links:
+        return ""
+    items = "".join(f'<li><a href="/guidelines/?p={e(p["id"])}">{e(p["name"])}</a></li>' for p in links)
+    return f"""<aside class="peri-cta">
+      <strong>Guidelines</strong>
+      <span class="muted">Bleeding risk, blood thinner holds and antibiotic prophylaxis from the SIR and CIRSE guidelines.</span>
+      <ul>{items}</ul>
+    </aside>"""
+
+
 def build_article(a: dict, figure_files: dict[int, str]) -> str:
     color = cat_color(a["category"])
     authors = authors_of(a["author"])
@@ -783,6 +803,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
     </div>
     <p class="byline">By <strong>{e(', '.join(authors))}</strong></p>
     {stepwise_callout(a['slug'])}
+    {peri_callout(a['name'])}
   </div>
 </div>
 <div class="level-bar">
@@ -991,6 +1012,44 @@ def build_calculators() -> str:
 """ + FOOT)
 
 
+# ---------------------------------------------------------------- periprocedural
+
+def build_periprocedural() -> str:
+    src = PERI["sources"]
+    cites = "".join(f'<li>{e(s["cite"])}. <a href="https://doi.org/{e(s["doi"])}" rel="noopener" target="_blank">doi:{e(s["doi"])}</a></li>'
+                    for s in src.values())
+    return (head(f"Guidelines · {SITE_NAME}",
+                 "Bleeding risk, anticoagulant and antiplatelet holds, and antibiotic prophylaxis for IR procedures, from the SIR and CIRSE guidelines.",
+                 "/guidelines/")
+            + f"""
+<div class="wrap" data-peri="/assets/periprocedural.json">
+  <div class="page-head">
+    <p class="eyebrow">Guidelines</p>
+    <h1>Before the procedure</h1>
+    <p class="lede">Look up a procedure or a blood thinner. See the bleeding risk category, lab thresholds, when to hold and restart, and antibiotic prophylaxis from SIR and CIRSE side by side, each with its source table.</p>
+  </div>
+  <div class="segmented" role="tablist" aria-label="Search by">
+    <button type="button" role="tab" data-peri-mode="proc" aria-selected="true">By procedure</button>
+    <button type="button" role="tab" data-peri-mode="drug" aria-selected="false">By medication</button>
+  </div>
+  <div class="peri-layout">
+    <div class="peri-side">
+      <input class="search peri-search" type="search" data-peri-search aria-label="Search" autocomplete="off">
+      <div class="peri-items" data-peri-list></div>
+    </div>
+    <div class="peri-detail" data-peri-detail aria-live="polite"></div>
+  </div>
+  <section class="peri-sources">
+    <h2>Sources</h2>
+    <p class="muted">Restated in our own words from the society documents. Read the original tables before acting.</p>
+    <ul>{cites}</ul>
+  </section>
+  <p class="disclaimer" style="margin-top:32px">For education only. These are general recommendations for adults that assume no other bleeding problem. Patient factors, urgency and your institution's protocols can change the right answer. Check the source and discuss with the team before acting.</p>
+</div>
+<script src="{asset('periprocedural.js')}" defer></script>
+""" + FOOT)
+
+
 TRAINING_LEVELS = ["Medical student", "Resident", "Fellow", "Attending", "Other"]
 
 
@@ -1089,7 +1148,7 @@ def build_404() -> str:
 def write(path: Path, page: str) -> None:
     """Write a page, prefixing root-relative URLs with BASE for subfolder hosting."""
     if BASE:
-        page = re.sub(r'((?:href|src|data-calculators)=")/(?!/)', rf"\1{BASE}/", page)
+        page = re.sub(r'((?:href|src|data-calculators|data-peri)=")/(?!/)', rf"\1{BASE}/", page)
         page = page.replace("url('/assets/", f"url('{BASE}/assets/")
     path.write_text(page, encoding="utf-8")
 
@@ -1185,6 +1244,8 @@ def main() -> None:
             write(OUT / "supply-room" / it["_id"] / "index.html", build_supply_item(it, supply))
     (OUT / "calculators").mkdir()
     write(OUT / "calculators" / "index.html", build_calculators())
+    (OUT / "guidelines").mkdir()
+    write(OUT / "guidelines" / "index.html", build_periprocedural())
     (OUT / "contribute").mkdir()
     write(OUT / "contribute" / "index.html", build_contribute())
     (OUT / "privacy").mkdir()

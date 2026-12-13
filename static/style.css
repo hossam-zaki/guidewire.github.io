@@ -95,7 +95,7 @@ h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.
 }
 .nav-menu-panel a { text-decoration: none; color: var(--text-2); font-size: 16px; font-weight: 500; padding: 12px 14px; border-radius: 12px; }
 .nav-menu-panel a:hover, .nav-menu-panel a[aria-current="page"] { color: var(--text); background: rgba(255,255,255,0.06); }
-@media (max-width: 760px) {
+@media (max-width: 940px) {
   .site-header { top: 8px; margin-top: 8px; width: calc(100% - 20px); padding: 6px 6px 6px 14px; gap: 8px; }
   .nav a:not(.nav-cta) { display: none; }
   .nav-menu { display: block; }
@@ -494,3 +494,58 @@ a.cite:hover { text-decoration: underline; }
 .apply .signup-status { margin: 0; }
 .contribute-link { display: inline-block; margin-top: 24px; color: var(--teal-bright); font-weight: 600; text-decoration: none; }
 .contribute-link:hover { text-decoration: underline; }
+
+/* ---------- Guidelines (periprocedural) ---------- */
+.peri-layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px; align-items: start; margin-top: 24px; }
+@media (max-width: 900px) { .peri-layout { grid-template-columns: 1fr; } }
+.peri-side { position: sticky; top: 96px; display: grid; gap: 12px; }
+@media (max-width: 900px) { .peri-side { position: static; } }
+.peri-search { width: 100%; }
+.peri-items { max-height: 62vh; overflow-y: auto; display: grid; gap: 2px; padding-right: 4px; }
+@media (max-width: 900px) { .peri-items { max-height: 320px; } }
+.peri-group { margin: 14px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal); }
+.peri-group:first-child { margin-top: 0; }
+.peri-item { text-align: left; border: 0; cursor: pointer; padding: 10px 12px; border-radius: var(--r); background: transparent; color: var(--text-2); font-size: 15px; line-height: 1.35; }
+.peri-item:hover { background: var(--surface); color: var(--text); }
+.peri-item[aria-current="true"] { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.peri-detail { display: grid; gap: 14px; scroll-margin-top: 96px; }
+.peri-empty { padding: 24px 0; }
+.peri-title { font-size: 26px; line-height: 1.25; }
+.peri-card { background: var(--surface); border-radius: var(--r-card); padding: 20px; }
+.peri-card h3 { font-size: 17px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.peri-badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+.peri-badge[data-risk="low"], .peri-badge[data-tone="pos"] { background: color-mix(in srgb, var(--success) 22%, transparent); color: #a9c7ad; }
+.peri-badge[data-risk="high"] { background: color-mix(in srgb, var(--error) 25%, transparent); color: #e0a69f; }
+.peri-badge[data-risk="unclassified"], .peri-badge[data-tone="warn"] { background: color-mix(in srgb, var(--warning) 22%, transparent); color: #e2c48f; }
+.peri-dl { margin: 0; display: grid; gap: 8px; }
+.peri-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+@media (max-width: 480px) { .peri-row { grid-template-columns: 1fr; gap: 2px; } }
+.peri-row dt { color: var(--text-2); font-size: 14px; }
+.peri-row dd { margin: 0; font-size: 15px; }
+.peri-sub { color: var(--teal); font-weight: 600; font-size: 14px; margin-top: 8px !important; }
+.peri-lead { margin: 0 0 12px; font-size: 16px; }
+.peri-label { display: block; font-size: 14px; font-weight: 600; margin: 4px 0 8px; }
+.peri-list { margin: 0; padding-left: 20px; font-size: 15px; display: grid; gap: 6px; }
+.peri-note { margin: 12px 0 0; font-size: 14px; color: var(--text-2); }
+.peri-src { margin: 12px 0 0; font-size: 12px; color: var(--text-2); }
+.peri-src a { color: var(--teal-bright); }
+.peri-more { margin-top: 14px; font-size: 14px; }
+.peri-more summary { cursor: pointer; color: var(--teal); }
+.peri-more .peri-dl { margin-top: 10px; }
+.peri-card select { margin-bottom: 4px; }
+.peri-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 600px) { .peri-two { grid-template-columns: 1fr; } }
+.peri-col { min-width: 0; }
+.peri-col > p:first-of-type { margin: 0 0 12px; }
+.peri-soc { margin: 0 0 8px !important; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal); }
+.peri-card .peri-two { gap: 24px; }
+.peri-card .peri-row { grid-template-columns: 80px minmax(0, 1fr); }
+.peri-sources { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--divider); }
+.peri-sources h2 { font-size: 20px; margin-bottom: 8px; }
+.peri-sources ul { padding-left: 20px; font-size: 14px; color: var(--text-2); display: grid; gap: 6px; }
+.peri-sources a { color: var(--teal-bright); }
+.peri-cta { display: block; margin: 20px 0 0; padding: 16px 18px; border-radius: var(--r-card); border: 1px solid #2c2c2c; background: var(--surface); }
+.peri-cta strong { display: block; font-weight: 600; }
+.peri-cta .muted { font-size: 14px; }
+.peri-cta ul { margin: 10px 0 0; padding-left: 20px; font-size: 15px; }
+.peri-cta a { color: var(--teal-bright); }
