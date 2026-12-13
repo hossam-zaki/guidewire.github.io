@@ -1,0 +1,92 @@
+# guidewIRe Reads: the weekly IR reading email (reading/README.md).
+#
+# Runs every hour. Each run handles new sign-ups, confirm and unsubscribe clicks, and sends
+# confirmation emails. Once a day it pulls new JVIR/CVIR papers from PubMed and summarizes them
+# (the 07:00 site build then shows them on /reading/). On Mondays from 11:00 UTC it sends the
+# week's issue. Every step is safe to repeat, so a late or doubled run never sends twice.
+#
+# Repository secrets:
+#   FIREBASE_SERVICE_ACCOUNT  same key the site build uses
+#   NEWSLETTER_SECRET         any long random string; signs confirm/unsubscribe links. Never change it
+#                             once emails have gone out, or their links stop working.
+#   RESEND_API_KEY            from resend.com, for a verified sending domain
+#   ANTHROPIC_API_KEY         summaries (Claude Haiku 5.5); without it papers go out as title and link
+#   NCBI_API_KEY              optional, raises the PubMed rate limit
+# Repository variables (Settings > Secrets and variables > Actions > Variables):
+#   MAIL_FROM                 e.g. guidewIRe Reads <reads@guidewireapp.com>
+#   MAIL_REPLY_TO             optional, defaults to team@guidewireapp.com
+#   MAIL_POSTAL_ADDRESS       optional, shown in every issue's footer
+name: Newsletter
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly, off the top of the hour when GitHub is busiest
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "auto (whatever is due), sync, refresh or weekly"
+        default: auto
+        type: choice
+        options: [auto, sync, refresh, weekly]
+      dry_run:
+        description: "Dry run: send nothing, save nothing, upload the emails as an artifact"
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newsletter
+  cancel-in-progress: false   # never cut a send short
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt "anthropic>=2"
+
+      - name: Run
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          NEWSLETTER_SECRET: ${{ secrets.NEWSLETTER_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          MAIL_REPLY_TO: ${{ vars.MAIL_REPLY_TO }}
+          MAIL_POSTAL_ADDRESS: ${{ vars.MAIL_POSTAL_ADDRESS }}
+          STEP: ${{ inputs.step || 'auto' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Add the FIREBASE_SERVICE_ACCOUNT repository secret."
+            exit 1
+          fi
+          FLAGS=""
+          if [ "$DRY_RUN" = "true" ]; then
+            FLAGS="--dry-run --outbox $RUNNER_TEMP/outbox"
+          elif [ -z "$RESEND_API_KEY" ] || [ -z "$MAIL_FROM" ] || [ -z "$NEWSLETTER_SECRET" ]; then
+            # Not launched yet: stay quiet instead of failing every hour.
+            echo "::notice::guidewIRe Reads is not set up yet (needs NEWSLETTER_SECRET, RESEND_API_KEY and MAIL_FROM). Nothing sent."
+            exit 0
+          fi
+          KEY="$RUNNER_TEMP/firebase-key.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$KEY"
+          python -m reading.newsletter "$STEP" --cred "$KEY" $FLAGS
+          rm -f "$KEY"
+
+      - if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsletter-dry-run
+          path: ${{ runner.temp }}/outbox
+          if-no-files-found: ignore

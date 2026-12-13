@@ -40,6 +40,33 @@
 //      allow read, update, delete: if false;
 //    }
 //
+// guidewIRe Reads (/reading/, reading/newsletter.py) needs two more rules in the same block. The
+// public can only add a sign-up or a confirm/unsubscribe click; only the newsletter job (Admin SDK,
+// which ignores these rules) reads them. reading_subscribers, reading_papers and reading_meta get
+// no rule at all, so the public can't read or write them.
+//
+//    match /reading_signups/{id} {
+//      allow create: if request.resource.data.keys().hasOnly(['email', 'lists', 'source', 'createdAt'])
+//                    && request.resource.data.keys().hasAll(['email', 'lists', 'source', 'createdAt'])
+//                    && request.resource.data.email is string && request.resource.data.email.size() < 254
+//                    && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+//                    && request.resource.data.lists is list && request.resource.data.lists.size() > 0
+//                    && request.resource.data.lists.size() <= 2
+//                    && request.resource.data.lists.hasOnly(['new', 'seminal'])
+//                    && request.resource.data.source is string && request.resource.data.source.size() <= 60
+//                    && request.resource.data.createdAt is timestamp;
+//      allow read, update, delete: if false;
+//    }
+//    match /reading_actions/{id} {
+//      allow create: if request.resource.data.keys().hasOnly(['action', 'sub', 'token', 'createdAt'])
+//                    && request.resource.data.keys().hasAll(['action', 'sub', 'token', 'createdAt'])
+//                    && request.resource.data.action in ['confirm', 'unsubscribe']
+//                    && request.resource.data.sub is string && request.resource.data.sub.matches('^[0-9a-f]{24}$')
+//                    && request.resource.data.token is string && request.resource.data.token.matches('^[0-9a-f]{32}$')
+//                    && request.resource.data.createdAt is timestamp;
+//      allow read, update, delete: if false;
+//    }
+//
 // While apiKey is empty the form shows a "not connected yet" message instead
 // of pretending to save anything.
 window.GUIDEWIRE_SIGNUP = {
@@ -47,4 +74,6 @@ window.GUIDEWIRE_SIGNUP = {
   projectId: "guidewire-d3be6",
   collection: "waitlist",
   applications: "applications",
+  readingSignups: "reading_signups",
+  readingActions: "reading_actions",
 };

@@ -27,7 +27,7 @@ import html
 import json
 import re
 import shutil
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -73,6 +73,12 @@ STEPWISE_FOR = {slug: proc for proc, (_, slugs) in STEPWISE_PROCS.items() for sl
 # Guidelines page (SIR and CIRSE side by side): data restated from the society tables,
 # each value with its source table. Guides link to the matching procedures by name.
 PERI = json.loads((STATIC / "periprocedural.json").read_text(encoding="utf-8"))
+READING = ROOT / "reading"  # guidewIRe Reads: the IR reading list and weekly email (reading/README.md)
+SEMINAL = json.loads((READING / "data" / "seminal.json").read_text(encoding="utf-8"))
+READING_PAPERS = "reading_papers"  # new JVIR/CVIR papers with digests, written by reading/newsletter.py
+READING_RECENT = READING / "data" / "recent.json"  # local snapshot used without --firestore
+READING_DAYS = 30  # how far back the page lists new papers
+READING_SHOWN = 10  # new papers shown before "Show more"
 
 BASE = ""  # URL prefix when the site is served from a subfolder, e.g. "/guidewire.github.io"
 
@@ -88,7 +94,7 @@ GA_MEASUREMENT_ID = "G-D619NYV2P1"
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
 CONTACT_EMAIL = "team@guidewireapp.com"
-PRIVACY_UPDATED = "December 9, 2026"  # change when the privacy page's content changes
+PRIVACY_UPDATED = "December 13, 2026"  # change when the privacy page's content changes
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
@@ -329,7 +335,7 @@ def site_header(path: str) -> str:
     links = "".join(f'<a href="{href}"{cur(href)}>{label}</a>' for href, label in (
         ("/articles/", "Articles"), ("/stepwise/", "IR Stepwise"),
         ("/calculators/", "Calculators"), ("/guidelines/", "Guidelines"),
-        ("/supply-room/", "Supply Room")))
+        ("/supply-room/", "Supply Room"), ("/reading/", "Reading")))
     # Phones get the links in a menu (a <details>, so it works on IR Stepwise too, without site.js).
     return f"""<header class="site-header">
   <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="30" height="23"><span>guidew<b>IR</b>e</span></a>
@@ -397,7 +403,7 @@ FOOT = f"""</main>
 <footer class="site-footer">
   <div class="wrap">
     <p><strong style="color:var(--text)">guidewIRe</strong> is an educational reference for medical students and residents learning interventional radiology. Content is for education only and is not a substitute for clinical judgment or institutional protocols.</p>
-    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a> · <a href="/contribute/">Contribute</a> · <a href="/privacy/">Privacy</a></p>
+    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a> · <a href="/reading/">Reading list</a> · <a href="/contribute/">Contribute</a> · <a href="/privacy/">Privacy</a></p>
   </div>
 </footer>
 <script src="{asset('config.js')}"></script>
@@ -1050,6 +1056,178 @@ def build_periprocedural() -> str:
 """ + FOOT)
 
 
+# ---------------------------------------------------------------- guidewIRe Reads (/reading/)
+
+def paper_link(p: dict) -> str:
+    if p.get("pmid"):
+        return f"https://pubmed.ncbi.nlm.nih.gov/{p['pmid']}/"
+    return f"https://doi.org/{p['doi']}" if p.get("doi") else ""
+
+
+def paper_links(p: dict) -> str:
+    out = []
+    if p.get("pmid"):
+        out.append(f'<a href="https://pubmed.ncbi.nlm.nih.gov/{e(p["pmid"])}/" rel="noopener" target="_blank">PubMed</a>')
+    if p.get("doi"):
+        out.append(f'<a href="https://doi.org/{e(p["doi"])}" rel="noopener" target="_blank">DOI</a>')
+    return " · ".join(out)
+
+
+DIGEST_ROWS = (("question", "Question"), ("design", "Design"), ("patients", "Patients"),
+               ("primary", "Main result"), ("secondary", "Other results"), ("caveats", "Limits"))
+
+
+def digest_details(dg: dict | None, after: list | None = None) -> str:
+    if not dg and not after:
+        return ""
+    rows = "".join(f"<dt>{label}</dt><dd>{e(dg[k])}</dd>" for k, label in DIGEST_ROWS if dg and dg.get(k))
+    later = ""
+    if after:
+        later = "<p class=\"rd-after-h\">What came after</p><ul class=\"rd-after\">" + "".join(
+            f'<li><a href="{e(paper_link(a))}" rel="noopener" target="_blank">{e(a["title"])}</a> '
+            f'<span class="muted">{e(a.get("journal") or "")} {e(str(a.get("year") or ""))}</span></li>' for a in after) + "</ul>"
+    label = "Summary" if dg else "What came after"
+    return f'<details class="rd-more"><summary>{label}</summary>{f"<dl>{rows}</dl>" if rows else ""}{later}</details>'
+
+
+def reading_signup() -> str:
+    return """<form class="signup rd-signup" data-newsletter="reading" id="subscribe" novalidate>
+  <fieldset class="rd-lists">
+    <legend class="muted">Every Monday, send me</legend>
+    <label class="rd-check"><input type="checkbox" name="lists" value="new" checked><span><strong>New papers</strong>The week's research from JVIR and CVIR, each with a one-line takeaway.</span></label>
+    <label class="rd-check"><input type="checkbox" name="lists" value="seminal" checked><span><strong>A seminal paper</strong>One paper every IR should know, with why it matters and what came after.</span></label>
+  </fieldset>
+  <div class="signup-row">
+    <input id="subscribe-email" aria-label="Email address" type="email" name="email" placeholder="you@hospital.org" autocomplete="email" required>
+    <button class="btn" type="submit">Subscribe</button>
+  </div>
+  <p class="signup-status" role="status" aria-live="polite"></p>
+  <p class="rd-fine">Free. We'll email you once to confirm. Unsubscribe from any issue.</p>
+</form>"""
+
+
+def build_reading(new_papers: list[dict]) -> str:
+    seminal = SEMINAL["papers"]
+    topics = [t for t in SEMINAL["topics"] if any(p["topic"] == t for p in seminal)]
+
+    def new_item(p: dict) -> str:
+        dg = p.get("digest") if p.get("digestStatus") == "ok" else None
+        take = f'<p class="rd-take">{e(dg["takeaway"])}</p>' if dg and dg.get("takeaway") else ""
+        kind = f'<span class="rd-kind">{e(p["kind"])}</span>' if p.get("kind") not in (None, "", "Other") else ""
+        when = date.fromisoformat(p["date"]).strftime("%b %d, %Y").replace(" 0", " ") if p.get("date") else ""
+        return f"""<li class="rd-new">
+  <div class="rd-meta">{kind}<span>{e(p.get('journal') or '')}</span><span>{e(when)}</span></div>
+  <a class="rd-title" href="{e(paper_link(p))}" rel="noopener" target="_blank">{e(p['title'])}</a>
+  {take}{digest_details(dg)}
+</li>"""
+
+    def seminal_card(p: dict) -> str:
+        search = " ".join([p["title"], p["journal"], p["tag"], p["topic"], p["why"]]).lower()
+        kind = p["kind"] if p["kind"] not in ("Other", "") else ""
+        return f"""<article class="rd-paper" data-article-card data-cat="{e(p['topic'])}" data-search="{e(search)}">
+  <div class="rd-meta"><span class="rd-tag">{e(p['tag'])}</span>{f'<span class="rd-kind">{e(kind)}</span>' if kind else ''}</div>
+  <h3><a href="{e(paper_link(p))}" rel="noopener" target="_blank">{e(p['title'])}</a></h3>
+  <p class="rd-cite">{e(p['journal'])}, {p['year']} · {paper_links(p)}</p>
+  <p class="rd-why">{e(p['why'])}</p>
+  {f'<p class="rd-take"><span>Remember</span> {e(p["digest"]["takeaway"])}</p>' if p.get("digest") and p["digest"].get("takeaway") else ''}
+  {digest_details(p.get("digest"), p.get("after"))}
+</article>"""
+
+    groups = "".join(
+        f'<section class="rd-group" data-supply-group><h3 class="rd-group-h">{e(t)}</h3>'
+        f'<div class="rd-grid">{"".join(seminal_card(p) for p in seminal if p["topic"] == t)}</div></section>'
+        for t in topics)
+    chips = '<button class="chip" type="button" data-cat-chip="all" aria-pressed="true">All</button>' + "".join(
+        f'<button class="chip" type="button" data-cat-chip="{e(t)}" aria-pressed="false">{e(t)}</button>' for t in topics)
+    shown, rest = new_papers[:READING_SHOWN], new_papers[READING_SHOWN:]
+    new_list = ("<ol class=\"rd-new-list\">" + "".join(new_item(p) for p in shown) + "</ol>"
+                + (f'<details class="rd-rest"><summary class="btn btn-ghost">Show {len(rest)} more</summary>'
+                   f'<ol class="rd-new-list">{"".join(new_item(p) for p in rest)}</ol></details>' if rest else "")) \
+        if new_papers else '<p class="empty">No new papers in the last month yet. Check back after the next update.</p>'
+    journals = " and ".join(j["name"] for j in json.loads((READING / "data" / "journals.json").read_text(encoding="utf-8")))
+
+    return (head(f"Reading · {SITE_NAME}",
+                 "The seminal papers every interventional radiologist should know, and new papers from JVIR and CVIR. Get both by email every Monday.",
+                 "/reading/")
+            + f"""
+<div class="wrap">
+  <div class="page-head rd-head">
+    <div>
+      <p class="eyebrow">guidewIRe Reads</p>
+      <h1>The IR reading list</h1>
+      <p class="lede">The papers that shaped interventional radiology, and what's new this week. Get one seminal paper and the week's new research in your inbox every Monday.</p>
+    </div>
+    {reading_signup()}
+  </div>
+
+  <section class="rd-section" id="new">
+    <div class="section-head">
+      <p class="eyebrow">New</p>
+      <h2>New in IR</h2>
+      <p>Research from the {e(journals)} that reached PubMed in the last {READING_DAYS} days, newest first. Letters, comments and errata are left out.</p>
+    </div>
+    {new_list}
+  </section>
+
+  <section class="rd-section" id="seminal">
+    <div class="section-head">
+      <p class="eyebrow">Seminal papers</p>
+      <h2>Papers every IR should know</h2>
+      <p>{len(seminal)} trials, guidelines and first descriptions behind everyday IR practice. Subscribers get one a week, a different area each time, until they've read the whole list.</p>
+    </div>
+    <div class="toolbar"><input class="search" type="search" placeholder="Search papers" aria-label="Search papers" data-article-search></div>
+    <div class="chips" style="margin-bottom:28px">{chips}</div>
+    {groups}
+    <p class="empty" data-article-empty hidden>No papers match.</p>
+  </section>
+
+  <section class="rd-section rd-how">
+    <h2>How this list is made</h2>
+    <p>Every paper links to its PubMed record or DOI, and every citation was checked against PubMed or OpenAlex. No title, result or number here was written from memory.</p>
+    <p>The summaries are written by Claude, an AI model, from the paper's PubMed abstract only, and are checked by software: every number in a summary must appear in the abstract, or the summary is thrown away. They can still miss nuance or contain errors, so read the paper before relying on it. "What came after" lists the two most-cited later papers that cite each classic, from OpenAlex.</p>
+    <p class="muted">Think a paper is missing? <a href="/contribute/">Tell us</a>.</p>
+  </section>
+  <p class="disclaimer">For education only. Not a substitute for clinical judgment or institutional protocols.</p>
+</div>
+""" + FOOT)
+
+
+def build_reading_action(kind: str) -> str:
+    """The landing page for a link in a guidewIRe Reads email: confirm or unsubscribe."""
+    title, lede = {
+        "confirm": ("Confirming your subscription", "One moment while we confirm your email address."),
+        "unsubscribe": ("Unsubscribing", "One moment while we take you off the list."),
+    }[kind]
+    return (head(f"{title} · {SITE_NAME}", "guidewIRe Reads, the weekly IR reading email.", f"/reading/{kind}/")
+            + f"""
+<div class="wrap"><div class="page-head" data-reading-action="{kind}">
+  <p class="eyebrow">guidewIRe Reads</p>
+  <h1 data-ra-title>{e(title)}</h1>
+  <p class="lede" data-ra-lede>{e(lede)}</p>
+  <p style="margin-top:28px"><a class="btn btn-ghost" href="/reading/">Back to the reading list</a></p>
+</div></div>
+""" + FOOT)
+
+
+def load_reading_papers(firestore_cred: str | None, use_firestore: bool) -> list[dict]:
+    """New papers for /reading/, newest first: from Firestore (written by the newsletter job) or the local snapshot."""
+    papers = []
+    if use_firestore:
+        try:
+            papers = [d for _, d in load_firestore(READING_PAPERS, firestore_cred)]
+        except Exception as err:  # the reading list must never break the site build
+            print(f"Could not read {READING_PAPERS}: {err}")
+    if not papers and READING_RECENT.exists():
+        papers = json.loads(READING_RECENT.read_text(encoding="utf-8"))
+    # "New" means the last READING_DAYS days. A local build has only the snapshot, so it counts
+    # back from the snapshot's newest paper instead of from today.
+    end = date.today() if use_firestore else max((date.fromisoformat(p["date"]) for p in papers if p.get("date")),
+                                                  default=date.today())
+    since = (end - timedelta(days=READING_DAYS)).isoformat()
+    keep = [p for p in papers if (p.get("date") or "") >= since and p.get("abstract") and p.get("title")]
+    return sorted(keep, key=lambda p: (p.get("date") or "", p.get("pmid") or ""), reverse=True)
+
+
 TRAINING_LEVELS = ["Medical student", "Resident", "Fellow", "Attending", "Other"]
 
 
@@ -1114,6 +1292,10 @@ def build_privacy() -> str:
   <section>
     <h2>Email sign-ups</h2>
     <p>If you sign up for updates, we store your email address, which form you used and when. We use it only to tell you about guidewIRe, such as the app's launch. It's kept in our Google Firebase database, which only the guidewIRe team can read.</p>
+  </section>
+  <section>
+    <h2>guidewIRe Reads</h2>
+    <p>If you subscribe to the weekly reading email on the <a href="/reading/">reading list</a>, we store your email address, what you chose to get (new papers, a seminal paper or both), when you signed up and confirmed, and which issues we've sent you, so you get each seminal paper once and in order. We send it through Resend, an email delivery service, which receives your address and the email in order to deliver it. Every issue has an unsubscribe link; once you use it we stop sending and keep only a record that you unsubscribed, so we don't email you again.</p>
   </section>
   <section>
     <h2>Contributor applications</h2>
@@ -1246,6 +1428,12 @@ def main() -> None:
     write(OUT / "calculators" / "index.html", build_calculators())
     (OUT / "guidelines").mkdir()
     write(OUT / "guidelines" / "index.html", build_periprocedural())
+    reading_new = load_reading_papers(args.cred, args.firestore)
+    print(f"Reading list: {len(SEMINAL['papers'])} seminal papers, {len(reading_new)} new papers")
+    for sub, page in (("", build_reading(reading_new)), ("confirm", build_reading_action("confirm")),
+                      ("unsubscribe", build_reading_action("unsubscribe"))):
+        (OUT / "reading" / sub).mkdir(parents=True, exist_ok=True)
+        write(OUT / "reading" / sub / "index.html", page)
     (OUT / "contribute").mkdir()
     write(OUT / "contribute" / "index.html", build_contribute())
     (OUT / "privacy").mkdir()

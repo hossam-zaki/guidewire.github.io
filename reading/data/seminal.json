@@ -1,0 +1,1610 @@
+{
+ "source": "Prerounds IR core list (specialty-newsletter), imported by reading/import_prerounds.py",
+ "digest_model": "claude-haiku-5-5",
+ "digest_prompt": "digest-v3",
+ "topics": [
+  "Liver cancer",
+  "Portal hypertension",
+  "Aorta and arteries",
+  "Veins and PE",
+  "Neuro",
+  "Embolization",
+  "Procedures",
+  "Foundations",
+  "First descriptions"
+ ],
+ "papers": [
+  {
+   "pmid": "12049862",
+   "doi": "10.1016/s0140-6736(02)08649-x",
+   "title": "Arterial embolisation or chemoembolisation versus symptomatic treatment in patients with unresectable hepatocellular carcinoma: a randomised controlled trial",
+   "journal": "Lancet",
+   "year": 2002,
+   "kind": "",
+   "section": "seminal",
+   "tag": "HCC chemoembolization",
+   "topic": "Liver cancer",
+   "why": "The Barcelona trial that made TACE the standard of care for intermediate-stage HCC.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "The trial was stopped early when the interim inspection showed a benefit, and only 12% of assessed patients were included after stringent selection.",
+    "design": "Randomised controlled trial, analysed by intention to treat, stopped early at the ninth sequential inspection.",
+    "patients": "Patients with unresectable hepatocellular carcinoma not suitable for curative treatment, Child-Pugh class A or B and Okuda stage I or II; 112 of 903 assessed patients were included.",
+    "primary": "Chemoembolisation showed a survival benefit over conservative treatment (hazard ratio of death 0.47, 95% CI 0.25-0.91, p=0.025).",
+    "question": "Does regularly repeated arterial embolisation or chemoembolisation improve survival compared with conservative treatment in unresectable hepatocellular carcinoma?",
+    "secondary": "Survival at 1 and 2 years was 82% and 63% with chemoembolisation, 75% and 50% with embolisation, and 63% and 27% with control. Chemoembolisation gave objective responses lasting at least 6 months in 35% of cases and lower portal-vein invasion than control. Treatment allocation was the only variable independently related to survival.",
+    "takeaway": "In stringently selected unresectable hepatocellular carcinoma patients, chemoembolisation improved survival compared with conservative treatment in this randomised trial."
+   },
+   "after": [
+    {
+     "title": "Management of Hepatocellular Carcinoma",
+     "journal": "Hepatology",
+     "year": 2005,
+     "pmid": "16250051",
+     "doi": "10.1002/hep.20933"
+    },
+    {
+     "title": "EASL–EORTC Clinical Practice Guidelines: Management of hepatocellular carcinoma",
+     "journal": "Journal of Hepatology",
+     "year": 2012,
+     "pmid": "22424438",
+     "doi": "10.1016/j.jhep.2011.12.001"
+    }
+   ]
+  },
+  {
+   "pmid": "17251532",
+   "doi": "10.1056/nejmoa062003",
+   "title": "Uterine-Artery Embolization versus Surgery for Symptomatic Uterine Fibroids",
+   "journal": "N Engl J Med",
+   "year": 2007,
+   "kind": "",
+   "section": "seminal",
+   "tag": "uterine fibroid embolization",
+   "topic": "Embolization",
+   "why": "The REST trial put UAE head to head with hysterectomy and myomectomy and set it up as a real alternative to surgery.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized trial comparing uterine-artery embolization with surgery, with patients assigned in a 2:1 ratio.",
+    "patients": "Women with symptomatic uterine fibroids; 106 underwent embolization and 51 underwent surgery (43 hysterectomies and 8 myomectomies).",
+    "primary": "There were no significant differences between groups in any of the eight SF-36 components at 1 year.",
+    "question": "Is uterine-artery embolization as effective and safe as standard surgery for symptomatic uterine fibroids?",
+    "secondary": "Embolization had shorter hospitalization (median 1 vs. 5 days) and faster return to work, while symptom scores at 1 year were better in the surgical group. Major adverse events occurred in 12% of embolization and 20% of surgery patients (P=0.22). Ten embolization patients (9%) needed repeat embolization or hysterectomy, and 14 (13%) were hospitalized after the first year.",
+    "takeaway": "Embolization offers faster recovery than surgery for fibroids, but a minority of patients need further treatment, so this trade-off must be weighed."
+   },
+   "after": [
+    {
+     "title": "Uterine artery embolization vs hysterectomy in the treatment of symptomatic uterine fibroids: 10-year outcomes from the randomized EMMY trial",
+     "journal": "American Journal of Obstetrics and Gynecology",
+     "year": 2016,
+     "pmid": "27393268",
+     "doi": "10.1016/j.ajog.2016.06.051"
+    },
+    {
+     "title": "Growth of uterine leiomyomata among premenopausal black and white women",
+     "journal": "Proceedings of the National Academy of Sciences",
+     "year": 2008,
+     "pmid": "19047643",
+     "doi": "10.1073/pnas.0808188105"
+    }
+   ]
+  },
+  {
+   "pmid": "20573925",
+   "doi": "10.1056/nejmoa0910102",
+   "title": "Early Use of TIPS in Patients with Cirrhosis and Variceal Bleeding",
+   "journal": "N Engl J Med",
+   "year": 2010,
+   "kind": "",
+   "section": "seminal",
+   "tag": "TIPS",
+   "topic": "Portal hypertension",
+   "why": "Established pre-emptive (early) TIPS for high-risk variceal bleeders instead of TIPS only as rescue.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized trial in which patients were assigned within 24 hours of admission to early TIPS or to continued vasoactive drugs followed by pharmacotherapy and endoscopic band ligation, with TIPS as rescue if needed.",
+    "patients": "Sixty-three patients with cirrhosis and acute variceal bleeding who were treated with vasoactive drugs plus endoscopic therapy and were Child-Pugh class C, or class B with persistent bleeding at endoscopy.",
+    "primary": "Rebleeding or failure to control bleeding occurred in 1 early-TIPS patient versus 14 pharmacotherapy-EBL patients, and 1-year event-free probability was 97% versus 50%.",
+    "question": "Does early use of TIPS, within 72 hours, improve outcomes in cirrhotic patients with acute variceal bleeding who are at high risk of treatment failure?",
+    "secondary": "One-year survival was 86% in the early-TIPS group versus 61% in the pharmacotherapy-EBL group, with 16 deaths overall. ICU days and time in hospital were higher in the pharmacotherapy-EBL group, and serious adverse events did not differ significantly.",
+    "takeaway": "In high-risk cirrhotic patients with acute variceal bleeding, early TIPS within 72 hours reduced treatment failure and mortality compared with standard pharmacotherapy and band ligation."
+   },
+   "after": [
+    {
+     "title": "EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis",
+     "journal": "Journal of Hepatology",
+     "year": 2018,
+     "pmid": "29653741",
+     "doi": "10.1016/j.jhep.2018.03.024"
+    },
+    {
+     "title": "Portal hypertensive bleeding in cirrhosis: Risk stratification, diagnosis, and management 2016 practice guidance by the American Association for the study of liver diseases",
+     "journal": "Hepatology",
+     "year": 2016,
+     "pmid": "27786365",
+     "doi": "10.1002/hep.28906"
+    }
+   ]
+  },
+  {
+   "pmid": "29211671",
+   "doi": "10.1056/nejmoa1615066",
+   "title": "Pharmacomechanical Catheter-Directed Thrombolysis for Deep-Vein Thrombosis",
+   "journal": "N Engl J Med",
+   "year": 2017,
+   "kind": "",
+   "section": "seminal",
+   "tag": "DVT thrombolysis",
+   "topic": "Veins and PE",
+   "why": "The ATTRACT trial reshaped patient selection for catheter-directed therapy in proximal DVT.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized trial in which patients were assigned to anticoagulation alone (control) or anticoagulation plus pharmacomechanical thrombolysis.",
+    "patients": "692 patients with acute proximal deep-vein thrombosis.",
+    "primary": "Post-thrombotic syndrome between 6 and 24 months occurred in 47% of the thrombolysis group and 48% of controls (risk ratio 0.96; 95% CI 0.82 to 1.11; P=0.56), with no significant difference.",
+    "question": "Does adding pharmacomechanical catheter-directed thrombolysis to anticoagulation reduce the risk of post-thrombotic syndrome in patients with acute proximal deep-vein thrombosis?",
+    "secondary": "Major bleeding within 10 days was higher with thrombolysis (1.7% vs. 0.3%, P=0.049). Recurrent venous thromboembolism did not differ significantly (12% vs. 8%, P=0.09). Moderate-to-severe post-thrombotic syndrome was lower with thrombolysis (18% vs. 24%, risk ratio 0.73; 95% CI 0.54 to 0.98; P=0.04), and Villalta scores were lower at each time point, but quality-of-life improvement did not differ significantly.",
+    "takeaway": "Adding catheter-directed thrombolysis to anticoagulation did not lower overall post-thrombotic syndrome risk but increased major bleeding; the trial's primary outcome was negative."
+   },
+   "after": [
+    {
+     "title": "American Society of Hematology 2020 Guidelines for Management of Venous Thromboembolism: Treatment of Deep Vein Thrombosis and Pulmonary Embolism",
+     "journal": "Blood Advances",
+     "year": 2020,
+     "pmid": "33007077",
+     "doi": "10.1182/bloodadvances.2020001830"
+    },
+    {
+     "title": "Antithrombotic Therapy for VTE Disease",
+     "journal": "CHEST Journal",
+     "year": 2021,
+     "pmid": "34352278",
+     "doi": "10.1016/j.chest.2021.07.055"
+    }
+   ]
+  },
+  {
+   "pmid": "33739462",
+   "doi": "10.1002/hep.31819",
+   "title": "Yttrium-90 Radioembolization for the Treatment of Solitary, Unresectable HCC: The LEGACY Study",
+   "journal": "Hepatology",
+   "year": 2021,
+   "kind": "",
+   "section": "seminal",
+   "tag": "Y-90 radioembolization",
+   "topic": "Liver cancer",
+   "why": "Supported radioembolization (radiation segmentectomy) as a curative-intent option for solitary HCC up to 8 cm.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "The study is retrospective and single-arm.",
+    "design": "Multicenter, single-arm, retrospective study at three sites of consecutive eligible patients treated between 2014 and 2017.",
+    "patients": "162 patients with solitary HCC up to 8 cm, Child-Pugh A cirrhosis, and ECOG performance status 0-1.",
+    "primary": "Objective response rate (best response) was 88.3% by modified RECIST in the treated area, with 62.2% having a duration of response of at least 6 months.",
+    "question": "What are the objective response rate and duration of response after yttrium-90 glass microsphere radioembolization for solitary unresectable HCC up to 8 cm?",
+    "secondary": "Three-year overall survival was 86.6% for all patients and 92.8% for neoadjuvant patients who underwent resection or transplantation. Radioembolization was neoadjuvant for transplantation in 21.0% and for resection in 6.8%. Median follow-up was 29.9 months.",
+    "takeaway": "In solitary unresectable HCC up to 8 cm, yttrium-90 glass microsphere radioembolization gave high response rates and durable responses in this retrospective multicenter series."
+   },
+   "after": [
+    {
+     "title": "AASLD Practice Guidance on prevention, diagnosis, and treatment of hepatocellular carcinoma",
+     "journal": "Hepatology",
+     "year": 2023,
+     "pmid": "37199193",
+     "doi": "10.1097/hep.0000000000000466"
+    },
+    {
+     "title": "EASL Clinical Practice Guidelines on the management of hepatocellular carcinoma",
+     "journal": "Journal of Hepatology",
+     "year": 2024,
+     "pmid": "39690085",
+     "doi": "10.1016/j.jhep.2024.08.028"
+    }
+   ]
+  },
+  {
+   "pmid": "15351191",
+   "doi": "10.1016/s0140-6736(04)16979-1",
+   "title": "Comparison of endovascular aneurysm repair with open repair in patients with abdominal aortic aneurysm (EVAR trial 1), 30-day operative mortality results: randomised controlled trial",
+   "journal": "Lancet",
+   "year": 2004,
+   "kind": "",
+   "section": "seminal",
+   "tag": "EVAR",
+   "topic": "Aorta and arteries",
+   "why": "The first large randomised evidence that endovascular aneurysm repair lowers early operative mortality versus open repair.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Any change in clinical practice should await durability and longer term results.",
+    "design": "Randomised controlled trial (EVAR trial 1) with intention-to-treat primary analysis and per-protocol secondary analysis.",
+    "patients": "1082 elective, non-emergency patients aged at least 60 years with AAA of 5.5 cm or more, fit for open repair, randomised to EVAR (n=543) or open repair (n=539) at 41 British hospitals.",
+    "primary": "30-day mortality was 1.7% (9/531) with EVAR versus 4.7% (24/516) with open repair (odds ratio 0.35, 95% CI 0.16-0.77, p=0.009).",
+    "question": "Does endovascular aneurysm repair (EVAR) compare with open repair in fit patients with abdominal aortic aneurysm regarding 30-day operative mortality?",
+    "secondary": "Per-protocol 30-day mortality was 1.6% for EVAR versus 4.6% for open repair (odds ratio 0.33, p=0.007). Secondary interventions were more common after EVAR (9.8% vs 5.8%, p=0.02).",
+    "takeaway": "In fit patients with large AAAs, EVAR cut 30-day operative mortality by about two-thirds versus open repair, but durability and longer-term results remain pending."
+   },
+   "after": [
+    {
+     "title": "The Society for Vascular Surgery practice guidelines on the care of patients with an abdominal aortic aneurysm",
+     "journal": "Journal of Vascular Surgery",
+     "year": 2017,
+     "pmid": "29268916",
+     "doi": "10.1016/j.jvs.2017.10.044"
+    },
+    {
+     "title": "Editor's Choice – European Society for Vascular Surgery (ESVS) 2019 Clinical Practice Guidelines on the Management of Abdominal Aorto-iliac Artery Aneurysms",
+     "journal": "European Journal of Vascular and Endovascular Surgery",
+     "year": 2018,
+     "pmid": "30528142",
+     "doi": "10.1016/j.ejvs.2018.09.020"
+    }
+   ]
+  },
+  {
+   "pmid": "13057644",
+   "doi": "10.1177/028418515303900502",
+   "title": "Catheter Replacement of the Needle in Percutaneous Arteriography: A New Technique",
+   "journal": "Acta Radiol",
+   "year": 1953,
+   "kind": "Technique",
+   "section": "technique",
+   "tag": "Seldinger access",
+   "topic": "First descriptions",
+   "why": "Described the over-the-wire access technique that nearly every percutaneous procedure still starts with.",
+   "verified": "openalex",
+   "digest": null,
+   "after": [
+    {
+     "title": "A Survey of the Complications of Percutaneous Retrograde Arteriography: Seldinger Technic",
+     "journal": "Radiology",
+     "year": 1963,
+     "pmid": "14053764",
+     "doi": "10.1148/81.2.257"
+    },
+    {
+     "title": "Surgical intervention for complications caused by femoral artery catheterization in pediatric patients",
+     "journal": "Journal of Vascular Surgery",
+     "year": 2001,
+     "pmid": "11743563",
+     "doi": "10.1067/mva.2001.119043"
+    }
+   ]
+  },
+  {
+   "pmid": "14226164",
+   "doi": "10.1161/01.cir.30.5.654",
+   "title": "Transluminal Treatment of Arteriosclerotic Obstruction: Description of a New Technic and a Preliminary Report of Its Application",
+   "journal": "Circulation",
+   "year": 1964,
+   "kind": "Technique",
+   "section": "technique",
+   "tag": "angioplasty",
+   "topic": "First descriptions",
+   "why": "Dotter and Judkins' first report of transluminal recanalization, the starting point of interventional radiology.",
+   "verified": "openalex",
+   "digest": null,
+   "after": [
+    {
+     "title": "Initial Experience with Transluminally Placed Endovascular Grafts for the Treatment of Complex Vascular Lesions",
+     "journal": "Annals of Surgery",
+     "year": 1995,
+     "pmid": "7574926",
+     "doi": "10.1097/00000658-199510000-00004"
+    },
+    {
+     "title": "Guidelines for peripheral percutaneous transluminal angioplasty of the abdominal aorta and lower extremity vessels. A statement for health professionals from a special writing group of the Councils on Cardiovascular Radiology, Arteriosclerosis, Cardio-Thoracic and Vascular Surgery, Clinical Cardiology, and Epidemiology and Prevention, the American Heart Association",
+     "journal": "Circulation",
+     "year": 1994,
+     "pmid": "8281692",
+     "doi": "10.1161/01.cir.89.1.511"
+    }
+   ]
+  },
+  {
+   "pmid": "34801630",
+   "doi": "10.1016/j.jhep.2021.11.018",
+   "title": "BCLC strategy for prognosis prediction and treatment recommendation: The 2022 update",
+   "journal": "J Hepatol",
+   "year": 2021,
+   "kind": "Guideline",
+   "section": "seminal",
+   "tag": "HCC staging",
+   "topic": "Liver cancer",
+   "why": "The staging and treatment framework that decides which liver cancer patients get ablation, chemoembolization or radioembolization.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "The source states that data for some encouraging interventions are still too immature to be incorporated into an evidence-based model.",
+    "design": "Narrative update of the BCLC prognosis and treatment strategy, focusing on advances that changed strategy since the 2018 update.",
+    "patients": "Individuals with hepatocellular carcinoma.",
+    "primary": "The source describes advances across HCC management that led to strategy changes, while noting some encouraging interventions still lack data mature enough for an evidence-based model.",
+    "question": "How has the Barcelona Clinic Liver Cancer strategy for hepatocellular carcinoma prognosis and treatment been updated for 2022?",
+    "secondary": "The source emphasizes that clinical decisions for individual patients require critical insight and expert knowledge considering all relevant parameters for personalised management.",
+    "takeaway": "Treatment of hepatocellular carcinoma is individualised, combining the updated BCLC strategy with expert judgement across all patient parameters."
+   },
+   "after": [
+    {
+     "title": "AASLD Practice Guidance on prevention, diagnosis, and treatment of hepatocellular carcinoma",
+     "journal": "Hepatology",
+     "year": 2023,
+     "pmid": "37199193",
+     "doi": "10.1097/hep.0000000000000466"
+    },
+    {
+     "title": "EASL Clinical Practice Guidelines on the management of hepatocellular carcinoma",
+     "journal": "Journal of Hepatology",
+     "year": 2024,
+     "pmid": "39690085",
+     "doi": "10.1016/j.jhep.2024.08.028"
+    }
+   ]
+  },
+  {
+   "pmid": "11981766",
+   "doi": "10.1053/jhep.2002.33156",
+   "title": "Randomized controlled trial of transarterial lipiodol chemoembolization for unresectable hepatocellular carcinoma",
+   "journal": "Hepatology",
+   "year": 2002,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "HCC TACE",
+   "topic": "Liver cancer",
+   "why": "The Hong Kong trial that, alongside the Barcelona trial, made chemoembolization standard care for intermediate stage liver cancer.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized controlled trial comparing transarterial Lipiodol chemoembolization with symptomatic treatment, with survival as the main end point.",
+    "patients": "80 Asian patients with newly diagnosed unresectable hepatocellular carcinoma enrolled from March 1996 to October 1997, randomized to chemoembolization (40) or control (40); one control patient was later excluded for unrecognized systemic metastasis.",
+    "primary": "Actuarial survival was significantly better with chemoembolization (1, 2 and 3 year survival 57%, 31%, 26%) than with control (32%, 11%, 3%; P=.002), and the survival benefit remained significant on multivariate Cox analysis (relative risk of death 0.49; P=.006).",
+    "question": "Does transarterial Lipiodol chemoembolization improve survival in patients with unresectable hepatocellular carcinoma?",
+    "secondary": "Chemoembolization produced a marked tumor response, with a median of 4.5 courses per patient. Death from liver failure was more frequent in the chemoembolization group, but liver function of survivors did not differ significantly between groups.",
+    "takeaway": "In Asian patients with unresectable hepatocellular carcinoma, transarterial Lipiodol chemoembolization significantly improved survival, though liver-failure deaths were more frequent in treated patients."
+   },
+   "after": [
+    {
+     "title": "Management of Hepatocellular Carcinoma",
+     "journal": "Hepatology",
+     "year": 2005,
+     "pmid": "16250051",
+     "doi": "10.1002/hep.20933"
+    },
+    {
+     "title": "EASL–EORTC Clinical Practice Guidelines: Management of hepatocellular carcinoma",
+     "journal": "Journal of Hepatology",
+     "year": 2012,
+     "pmid": "22424438",
+     "doi": "10.1016/j.jhep.2011.12.001"
+    }
+   ]
+  },
+  {
+   "pmid": "24716681",
+   "doi": "10.1056/nejmoa1302097",
+   "title": "Fibrinolysis for Patients with Intermediate-Risk Pulmonary Embolism",
+   "journal": "N Engl J Med",
+   "year": 2014,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "PE thrombolysis",
+   "topic": "Veins and PE",
+   "why": "Defines the bleeding tradeoff of full dose systemic lysis in intermediate risk PE and frames why catheter-directed therapy exists.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized, double-blind trial comparing tenecteplase plus heparin with placebo plus heparin.",
+    "patients": "Normotensive patients with intermediate-risk pulmonary embolism, with right ventricular dysfunction on echocardiography or computed tomography and positive cardiac troponin I or T.",
+    "primary": "Death or hemodynamic decompensation within 7 days occurred in 2.6% of the tenecteplase group versus 5.6% of the placebo group (odds ratio 0.44).",
+    "question": "Does fibrinolytic therapy improve outcomes in normotensive patients with intermediate-risk pulmonary embolism?",
+    "secondary": "Death by day 7 was 1.2% versus 1.8% (P=0.42). Extracranial bleeding was 6.3% versus 1.2% (P<0.001). Stroke was 2.4% versus 0.2%, mostly hemorrhagic. Death by day 30 was 2.4% versus 3.2% (P=0.42).",
+    "takeaway": "Tenecteplase prevented hemodynamic decompensation in intermediate-risk pulmonary embolism but increased major bleeding and stroke, with no significant mortality difference."
+   },
+   "after": [
+    {
+     "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism developed in collaboration with the European Respiratory Society (ERS)",
+     "journal": "European Heart Journal",
+     "year": 2019,
+     "pmid": "31504429",
+     "doi": "10.1093/eurheartj/ehz405"
+    },
+    {
+     "title": "Antithrombotic Therapy for VTE Disease",
+     "journal": "CHEST Journal",
+     "year": 2016,
+     "pmid": "26867832",
+     "doi": "10.1016/j.chest.2015.11.026"
+    }
+   ]
+  },
+  {
+   "pmid": "25517348",
+   "doi": "10.1056/nejmoa1411587",
+   "title": "A Randomized Trial of Intraarterial Treatment for Acute Ischemic Stroke",
+   "journal": "N Engl J Med",
+   "year": 2014,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "stroke thrombectomy",
+   "topic": "Neuro",
+   "why": "MR CLEAN was the first positive modern trial of mechanical thrombectomy for large vessel occlusion stroke.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized trial in which eligible patients were assigned to intraarterial treatment plus usual care or usual care alone.",
+    "patients": "500 patients with acute ischemic stroke from a proximal anterior circulation intracranial occlusion, treated within 6 hours of symptom onset, at 16 medical centers in The Netherlands (233 intraarterial, 267 usual care).",
+    "primary": "The adjusted common odds ratio for lower modified Rankin scale scores at 90 days was 1.67 (95% CI, 1.21 to 2.30), favoring intraarterial treatment.",
+    "question": "Does intraarterial treatment plus usual care improve functional outcome compared with usual care alone in patients with acute ischemic stroke from a proximal anterior circulation occlusion?",
+    "secondary": "Functional independence (modified Rankin 0 to 2) was 32.6% with intraarterial treatment versus 19.1% with usual care, an absolute difference of 13.5 percentage points (95% CI, 5.9 to 21.2). No significant differences were seen in mortality or symptomatic intracerebral hemorrhage.",
+    "takeaway": "Intraarterial treatment within 6 hours improved 90-day functional outcome in proximal anterior circulation stroke without significantly increasing mortality or symptomatic hemorrhage."
+   },
+   "after": [
+    {
+     "title": "Guidelines for the Early Management of Patients With Acute Ischemic Stroke: 2019 Update to the 2018 Guidelines for the Early Management of Acute Ischemic Stroke: A Guideline for Healthcare Professionals From the American Heart Association/American Stroke Association",
+     "journal": "Stroke",
+     "year": 2019,
+     "pmid": "31662037",
+     "doi": "10.1161/str.0000000000000211"
+    },
+    {
+     "title": "Guidelines for the Early Management of Patients With Acute Ischemic Stroke: A Guideline for Healthcare Professionals From the American Heart Association/American Stroke Association",
+     "journal": "Stroke",
+     "year": 2013,
+     "pmid": "23370205",
+     "doi": "10.1161/str.0b013e318284056a"
+    }
+   ]
+  },
+  {
+   "pmid": "22172244",
+   "doi": "10.1016/s0140-6736(11)61753-4",
+   "title": "Long-term outcome after additional catheter-directed thrombolysis versus standard treatment for acute iliofemoral deep vein thrombosis (the CaVenT study): a randomised controlled trial",
+   "journal": "Lancet",
+   "year": 2011,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "DVT thrombolysis",
+   "topic": "Veins and PE",
+   "why": "CaVenT is the main counterpoint to ATTRACT and is needed to discuss catheter-directed lysis for iliofemoral DVT.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Open-label randomised controlled trial with 1:1 random assignment to conventional treatment alone or additional catheter-directed thrombolysis, analysed by intention to treat.",
+    "patients": "209 patients aged 18-75 years with a first-time iliofemoral DVT, recruited from 20 hospitals in the Norwegian southeastern health region within 21 days of symptom onset.",
+    "primary": "At 24 months, PTS occurred in 41.1% of the CDT group versus 55.6% of the control group (p=0.047), an absolute risk reduction of 14.4%. Iliofemoral patency at 6 months was higher with CDT (65.9% versus 47.4%, p=0.012).",
+    "question": "Does adding catheter-directed thrombolysis with alteplase to conventional anticoagulant treatment reduce post-thrombotic syndrome after acute iliofemoral deep vein thrombosis?",
+    "secondary": "Number needed to treat for PTS was 7 (95% CI 4-502). Twenty bleeding complications related to CDT occurred, including three major and five clinically relevant bleeds.",
+    "takeaway": "Adding catheter-directed thrombolysis to anticoagulation reduced post-thrombotic syndrome at 24 months, and the authors suggest considering it for high proximal DVT with low bleeding risk."
+   },
+   "after": [
+    {
+     "title": "Antithrombotic Therapy for VTE Disease",
+     "journal": "CHEST Journal",
+     "year": 2016,
+     "pmid": "26867832",
+     "doi": "10.1016/j.chest.2015.11.026"
+    },
+    {
+     "title": "American Society of Hematology 2020 Guidelines for Management of Venous Thromboembolism: Treatment of Deep Vein Thrombosis and Pulmonary Embolism",
+     "journal": "Blood Advances",
+     "year": 2020,
+     "pmid": "33007077",
+     "doi": "10.1182/bloodadvances.2020001830"
+    }
+   ]
+  },
+  {
+   "pmid": "31229333",
+   "doi": "10.1016/j.jvir.2019.04.017",
+   "title": "Society of Interventional Radiology Consensus Guidelines for the Periprocedural Management of Thrombotic and Bleeding Risk in Patients Undergoing Percutaneous Image-Guided Interventions - Part II: Recommendations",
+   "journal": "J Vasc Interv Radiol",
+   "year": 2019,
+   "kind": "Guideline",
+   "section": "seminal",
+   "tag": "periprocedural anticoagulation",
+   "topic": "Foundations",
+   "why": "The reference IR teams use daily to decide lab thresholds and when to hold anticoagulants before procedures.",
+   "verified": "openalex",
+   "digest": null,
+   "after": [
+    {
+     "title": "International normalized ratio and activated partial thromboplastin time testing",
+     "journal": "Canadian Medical Association Journal",
+     "year": 2022,
+     "pmid": "36302103",
+     "doi": "10.1503/cmaj.220629"
+    },
+    {
+     "title": "Clinical Progress Note: Consolidated Guidelines on Management of Coagulopathy and Antithrombotic Agents for Common Bedside Procedures",
+     "journal": "Journal of Hospital Medicine",
+     "year": 2021,
+     "pmid": "34730498",
+     "doi": "10.12788/jhm.3700"
+    }
+   ]
+  },
+  {
+   "pmid": "12414200",
+   "doi": "10.1016/s0140-6736(02)11314-6",
+   "title": "International Subarachnoid Aneurysm Trial (ISAT) of neurosurgical clipping versus endovascular coiling in 2143 patients with ruptured intracranial aneurysms: a randomised trial",
+   "journal": "Lancet",
+   "year": 2002,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "aneurysm coiling",
+   "topic": "Neuro",
+   "why": "The trial that shifted ruptured aneurysm treatment from surgical clipping toward endovascular coiling.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "The source states that the analysis was per protocol and that recruitment was stopped after a planned interim analysis. It also states that the long-term risk of further bleeding from the treated aneurysm was somewhat more frequent with endovascular coiling.",
+    "design": "Randomised multicentre trial, with analysis per protocol and recruitment stopped by the steering committee after a planned interim analysis.",
+    "patients": "2143 patients with ruptured intracranial aneurysms judged suitable for both endovascular coiling and neurosurgical clipping, randomly assigned to clipping (n=1070) or coiling (n=1073).",
+    "primary": "At 1 year, 23.7% of coiled patients were dependent or dead versus 30.6% of clipped patients (p=0.0019), a relative risk reduction of 22.6% for coiling.",
+    "question": "In patients with ruptured intracranial aneurysms suitable for either treatment, does endovascular coiling or neurosurgical clipping give better outcomes?",
+    "secondary": "The absolute risk reduction for dependency or death was 6.9%. Rebleeding risk at 1 year was two per 1276 patient-years with coiling and zero per 1081 patient-years with clipping. Clinical outcomes were also assessed at 2 months.",
+    "takeaway": "For suitable ruptured aneurysms, coiling gave better 1-year disability-free survival than clipping, with slightly more rebleeding."
+   },
+   "after": [
+    {
+     "title": "Unruptured intracranial aneurysms: natural history, clinical outcome, and risks of surgical and endovascular treatment",
+     "journal": "The Lancet",
+     "year": 2003,
+     "pmid": "12867109",
+     "doi": "10.1016/s0140-6736(03)13860-3"
+    },
+    {
+     "title": "Family history of subarachnoid haemorrhage: supplemental value of scrutinizing all relatives",
+     "journal": "Journal of Neurology Neurosurgery & Psychiatry",
+     "year": 1997,
+     "pmid": "9069484",
+     "doi": "10.1136/jnnp.62.3.273"
+    }
+   ]
+  },
+  {
+   "pmid": "16325694",
+   "doi": "10.1016/s0140-6736(05)67704-5",
+   "title": "Bypass versus angioplasty in severe ischaemia of the leg (BASIL): multicentre, randomised controlled trial",
+   "journal": "Lancet",
+   "year": 2005,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "CLI revascularization",
+   "topic": "Aorta and arteries",
+   "why": "The first major randomized comparison of endovascular and surgical revascularization for critical limb ischemia.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Seven individuals were lost to follow-up after randomisation. Some patients did not undergo their allocated intervention: 86% of the surgery group and 96% of the angioplasty group attempted it.",
+    "design": "Multicentre randomised controlled trial with intention-to-treat analysis, registered as ISRCTN45398889.",
+    "patients": "452 patients presenting with severe limb ischaemia due to infra-inguinal disease at 27 UK hospitals, randomised to surgery-first (n=228) or angioplasty-first (n=224).",
+    "primary": "Amputation-free survival did not differ significantly between strategies at 6 months (unadjusted hazard ratio 1.07, 95% CI 0.72-1.6; adjusted hazard ratio 0.73, 0.49-1.07).",
+    "question": "Does a bypass-surgery-first strategy improve outcomes compared with a balloon-angioplasty-first strategy in patients with severe limb ischaemia due to infra-inguinal disease?",
+    "secondary": "No difference in health-related quality of life was seen between strategies. Hospital costs for the first year were about one third higher with surgery-first than with angioplasty-first.",
+    "takeaway": "For severe leg ischaemia suitable for either option, bypass-first and angioplasty-first give broadly similar amputation-free survival, while surgery costs more in the short term."
+   },
+   "after": [
+    {
+     "title": "Inter-Society Consensus for the Management of Peripheral Arterial Disease (TASC II)",
+     "journal": "Journal of Vascular Surgery",
+     "year": 2007,
+     "pmid": "17223489",
+     "doi": "10.1016/j.jvs.2006.12.037"
+    },
+    {
+     "title": "2017 ESC Guidelines on the Diagnosis and Treatment of Peripheral Arterial Diseases, in collaboration with the European Society for Vascular Surgery (ESVS)",
+     "journal": "European Heart Journal",
+     "year": 2017,
+     "pmid": "28886620",
+     "doi": "10.1093/eurheartj/ehx095"
+    }
+   ]
+  },
+  {
+   "pmid": "29107679",
+   "doi": "10.1016/s1470-2045(17)30683-6",
+   "title": "Efficacy and safety of selective internal radiotherapy with yttrium-90 resin microspheres compared with sorafenib in locally advanced and inoperable hepatocellular carcinoma (SARAH): an open-label randomised controlled phase 3 trial",
+   "journal": "Lancet Oncol",
+   "year": 2017,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "HCC Y-90",
+   "topic": "Liver cancer",
+   "why": "A key phase 3 test of radioembolization against systemic therapy in advanced liver cancer that shapes how Y-90 is positioned.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Twenty-two percent of patients randomised to SIRT did not receive it, and 49% of these were treated with sorafenib instead.",
+    "design": "Multicentre, open-label, randomised, controlled, investigator-initiated phase 3 trial at 25 centres in France, with patients randomised 1:1 to SIRT or oral sorafenib.",
+    "patients": "Adults aged at least 18 years with ECOG 0 or 1, Child-Pugh A or B score of 7 or lower, and locally advanced hepatocellular carcinoma (BCLC stage C) or disease not eligible for resection, transplantation, or ablation, including patients after two unsuccessful transarterial chemoembolisation rounds.",
+    "primary": "Median overall survival was 8.0 months with SIRT versus 9.9 months with sorafenib (hazard ratio 1.15, 95% CI 0.94-1.41; p=0.18), with no significant difference.",
+    "question": "Is selective internal radiotherapy with yttrium-90 resin microspheres superior to sorafenib for overall survival in locally advanced or inoperable hepatocellular carcinoma?",
+    "secondary": "Grade 3 or worse treatment-related fatigue, diarrhoea, hand-foot skin reaction, and increased creatinine were more frequent with sorafenib, while liver dysfunction and increased liver laboratory values were similar or slightly higher with SIRT. Treatment-related deaths were 19 in the SIRT group and 12 in the sorafenib group.",
+    "takeaway": "SIRT did not significantly improve overall survival versus sorafenib in advanced HCC, so quality of life and tolerance may guide the choice between them."
+   },
+   "after": [
+    {
+     "title": "Diagnosis, Staging, and Management of Hepatocellular Carcinoma: 2018 Practice Guidance by the American Association for the Study of Liver Diseases",
+     "journal": "Hepatology",
+     "year": 2018,
+     "pmid": "29624699",
+     "doi": "10.1002/hep.29913"
+    },
+    {
+     "title": "EASL Clinical Practice Guidelines on the management of hepatocellular carcinoma",
+     "journal": "Journal of Hepatology",
+     "year": 2024,
+     "pmid": "39690085",
+     "doi": "10.1016/j.jhep.2024.08.028"
+    }
+   ]
+  },
+  {
+   "pmid": "29129157",
+   "doi": "10.1056/nejmoa1706442",
+   "title": "Thrombectomy 6 to 24 Hours after Stroke with a Mismatch between Deficit and Infarct",
+   "journal": "N Engl J Med",
+   "year": 2017,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "late window stroke",
+   "topic": "Neuro",
+   "why": "DAWN extended thrombectomy to selected patients late after stroke onset using imaging and clinical mismatch.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Enrollment was stopped at 31 months because of a prespecified interim analysis.",
+    "design": "Randomized trial in which patients were assigned to thrombectomy plus standard care or standard care alone.",
+    "patients": "Patients with occlusion of the intracranial internal carotid artery or proximal middle cerebral artery, last known to be well 6 to 24 hours earlier, with a mismatch between clinical deficit and infarct volume, using age-defined mismatch criteria (<80 or >=80 years). A total of 206 were enrolled: 107 thrombectomy, 99 control.",
+    "primary": "Mean utility-weighted modified Rankin score at 90 days was 5.5 with thrombectomy versus 3.4 with control (adjusted difference 2.0 points; 95% credible interval 1.1 to 3.0; posterior probability of superiority >0.999). Functional independence at 90 days was 49% versus 13% (adjusted difference 33 percentage points; 95% credible interval 24 to 44).",
+    "question": "Does endovascular thrombectomy performed 6 to 24 hours after stroke onset improve disability outcomes in patients with a clinical deficit disproportionately severe relative to infarct volume?",
+    "secondary": "Symptomatic intracranial hemorrhage was 6% with thrombectomy and 3% with control (P=0.50), not significantly different. 90-day mortality was 19% and 18%, respectively (P=1.00).",
+    "takeaway": "In patients 6 to 24 hours from last known well with clinical-infarct mismatch, thrombectomy plus standard care improved 90-day disability compared with standard care alone."
+   },
+   "after": [
+    {
+     "title": "Guidelines for the Early Management of Patients With Acute Ischemic Stroke: 2019 Update to the 2018 Guidelines for the Early Management of Acute Ischemic Stroke: A Guideline for Healthcare Professionals From the American Heart Association/American Stroke Association",
+     "journal": "Stroke",
+     "year": 2019,
+     "pmid": "31662037",
+     "doi": "10.1161/str.0000000000000211"
+    },
+    {
+     "title": "2018 Guidelines for the Early Management of Patients With Acute Ischemic Stroke: A Guideline for Healthcare Professionals From the American Heart Association/American Stroke Association",
+     "journal": "Stroke",
+     "year": 2018,
+     "doi": "10.1161/str.0000000000000158"
+    }
+   ]
+  },
+  {
+   "pmid": "9459643",
+   "doi": "10.1056/nejm199802123380701",
+   "title": "A Clinical Trial of Vena Caval Filters in the Prevention of Pulmonary Embolism in Patients with Proximal Deep-Vein Thrombosis",
+   "journal": "N Engl J Med",
+   "year": 1998,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "IVC filters",
+   "topic": "Veins and PE",
+   "why": "PREPIC is the foundational randomized trial on permanent IVC filters and their long term tradeoffs.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized trial using a two-by-two factorial design, assigning patients to a vena caval filter or no filter and to low-molecular-weight or unfractionated heparin.",
+    "patients": "400 patients with proximal deep-vein thrombosis who were at risk for pulmonary embolism.",
+    "primary": "At day 12, pulmonary embolism occurred in 1.1 percent of filter patients versus 4.8 percent without filters (odds ratio 0.22). At two years, recurrent deep-vein thrombosis was higher with filters, 20.8 percent versus 11.6 percent.",
+    "question": "Do vena caval filters prevent pulmonary embolism in patients with proximal deep-vein thrombosis, and what are their effects on other outcomes?",
+    "secondary": "There were no significant differences in mortality or other outcomes. At day 12, pulmonary embolism occurred in 1.6 percent with low-molecular-weight heparin versus 4.2 percent with unfractionated heparin, a nonsignificant difference.",
+    "takeaway": "Vena caval filters reduced early pulmonary embolism but increased recurrent deep-vein thrombosis at two years, with no mortality difference; low-molecular-weight heparin was as effective as unfractionated heparin."
+   },
+   "after": [
+    {
+     "title": "Antithrombotic Therapy for VTE Disease",
+     "journal": "CHEST Journal",
+     "year": 2012,
+     "pmid": "22315268",
+     "doi": "10.1378/chest.11-2301"
+    },
+    {
+     "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism developed in collaboration with the European Respiratory Society (ERS)",
+     "journal": "European Heart Journal",
+     "year": 2019,
+     "pmid": "31504429",
+     "doi": "10.1093/eurheartj/ehz405"
+    }
+   ]
+  },
+  {
+   "pmid": "25919526",
+   "doi": "10.1001/jama.2015.3780",
+   "title": "Effect of a Retrievable Inferior Vena Cava Filter Plus Anticoagulation vs Anticoagulation Alone on Risk of Recurrent Pulmonary Embolism: A Randomized Clinical Trial",
+   "journal": "JAMA",
+   "year": 2015,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "IVC filters",
+   "topic": "Veins and PE",
+   "why": "PREPIC2 tested retrievable filters in anticoagulated patients and underpins current limits on filter use.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized, open-label, blinded end point trial (PREPIC2) with 6-month follow-up, conducted in 17 French centers.",
+    "patients": "Hospitalized patients with acute symptomatic pulmonary embolism associated with lower-limb vein thrombosis and at least one severity criterion, randomized to filter plus anticoagulation (n = 200) or anticoagulation alone (n = 199).",
+    "primary": "Symptomatic recurrent pulmonary embolism at 3 months occurred in 3.0% of the filter group and 1.5% of the control group, with no significant reduction by the filter (relative risk 2.00, 95% CI 0.51-7.89; P = .50).",
+    "question": "Does adding a retrievable inferior vena cava filter to anticoagulation reduce recurrent pulmonary embolism in patients with acute pulmonary embolism at high risk of recurrence?",
+    "secondary": "Recurrent pulmonary embolism at 6 months was similar between groups, and no difference was seen in symptomatic deep vein thrombosis, major bleeding, or death at 3 and 6 months. Filter thrombosis occurred in 3 patients.",
+    "takeaway": "In hospitalized patients with severe acute pulmonary embolism, a retrievable vena cava filter added to anticoagulation did not reduce recurrent pulmonary embolism at 3 months."
+   },
+   "after": [
+    {
+     "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism developed in collaboration with the European Respiratory Society (ERS)",
+     "journal": "European Heart Journal",
+     "year": 2019,
+     "pmid": "31504429",
+     "doi": "10.1093/eurheartj/ehz405"
+    },
+    {
+     "title": "Antithrombotic Therapy for VTE Disease",
+     "journal": "CHEST Journal",
+     "year": 2016,
+     "pmid": "26867832",
+     "doi": "10.1016/j.chest.2015.11.026"
+    }
+   ]
+  },
+  {
+   "pmid": "31504429",
+   "doi": "10.1093/eurheartj/ehz405",
+   "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism developed in collaboration with the European Respiratory Society (ERS)",
+   "journal": "Eur Heart J",
+   "year": 2019,
+   "kind": "Guideline",
+   "section": "seminal",
+   "tag": "PE management",
+   "topic": "Veins and PE",
+   "why": "The risk stratification scheme that determines which PE patients are referred for catheter-directed treatment.",
+   "verified": "openalex",
+   "digest": null,
+   "after": [
+    {
+     "title": "American Society of Hematology 2020 Guidelines for Management of Venous Thromboembolism: Treatment of Deep Vein Thrombosis and Pulmonary Embolism",
+     "journal": "Blood Advances",
+     "year": 2020,
+     "pmid": "33007077",
+     "doi": "10.1182/bloodadvances.2020001830"
+    },
+    {
+     "title": "Antithrombotic Therapy for VTE Disease",
+     "journal": "CHEST Journal",
+     "year": 2021,
+     "pmid": "34352278",
+     "doi": "10.1016/j.chest.2021.07.055"
+    }
+   ]
+  },
+  {
+   "pmid": "35120736",
+   "doi": "10.1016/j.jhep.2021.12.022",
+   "title": "Baveno VII – Renewing consensus in portal hypertension",
+   "journal": "J Hepatol",
+   "year": 2021,
+   "kind": "Guideline",
+   "section": "seminal",
+   "tag": "portal hypertension",
+   "topic": "Portal hypertension",
+   "why": "The consensus that sets indications for preemptive and rescue TIPS in variceal bleeding.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Virtual consensus workshop with thorough review of the medical literature across 9 topics, with consensus statements and recommendations discussed and agreed upon.",
+    "patients": "Patients with compensated cirrhosis or compensated advanced chronic liver disease (cACLD) as defined at Baveno VI.",
+    "primary": "Statements were classified as unchanged, changed, or new relative to Baveno VI, covering HVPG measurement, non-invasive diagnosis, therapies, decompensation prevention, acute bleeding, and splanchnic vein thrombosis.",
+    "question": "What consensus statements on personalized care for portal hypertension were agreed at the Baveno VII workshop?",
+    "secondary": "The presence or absence of clinically significant portal hypertension (CSPH) is associated with differing outcomes, including risk of death, and different diagnostic and therapeutic needs.",
+    "takeaway": "In compensated cirrhosis, whether clinically significant portal hypertension is present shapes prognosis, diagnosis, and treatment, so care should be personalized accordingly."
+   },
+   "after": [
+    {
+     "title": "AASLD Practice Guidance on risk stratification and management of portal hypertension and varices in cirrhosis",
+     "journal": "Hepatology",
+     "year": 2023,
+     "pmid": "37870298",
+     "doi": "10.1097/hep.0000000000000647"
+    },
+    {
+     "title": "EASL Clinical Practice Guidelines on acute-on-chronic liver failure",
+     "journal": "Journal of Hepatology",
+     "year": 2023,
+     "pmid": "37364789",
+     "doi": "10.1016/j.jhep.2023.04.021"
+    }
+   ]
+  },
+  {
+   "pmid": "27663604",
+   "doi": "10.1053/j.gastro.2016.09.016",
+   "title": "Transjugular Intrahepatic Portosystemic Shunts With Covered Stents Increase Transplant-Free Survival of Patients With Cirrhosis and Recurrent Ascites",
+   "journal": "Gastroenterology",
+   "year": 2016,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "TIPS ascites",
+   "topic": "Portal hypertension",
+   "why": "The modern covered stent trial supporting TIPS for recurrent ascites in cirrhosis.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized controlled trial conducted at 4 tertiary care centers in France, with patients assigned to covered TIPS or LVP plus albumin as necessary, followed for 1 year.",
+    "patients": "62 patients with cirrhosis and at least 2 large-volume paracenteses within at least 3 weeks; 29 randomized to covered TIPS and 33 to LVP plus albumin.",
+    "primary": "A higher proportion of TIPS patients (93%) survived 1 year without liver transplant than LVP plus albumin patients (52%), P = .003.",
+    "question": "Do transjugular intrahepatic portosystemic shunts with covered stents increase transplant-free survival in patients with cirrhosis and recurrent ascites compared with repeated large-volume paracentesis with albumin?",
+    "secondary": "Total paracenteses were 32 in the TIPS group versus 320 in the LVP plus albumin group. Portal hypertension-related bleeding and hernia-related complications were more frequent with LVP plus albumin, and hospitalization was about twice as long (35 versus 17 days). The 1-year probability of remaining free of encephalopathy was 65% in each group.",
+    "takeaway": "Covered TIPS improved 1-year transplant-free survival over repeated paracentesis in recurrent ascites, supporting TIPS as a first-line intervention in such patients."
+   },
+   "after": [
+    {
+     "title": "EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis",
+     "journal": "Journal of Hepatology",
+     "year": 2018,
+     "pmid": "29653741",
+     "doi": "10.1016/j.jhep.2018.03.024"
+    },
+    {
+     "title": "Diagnosis, Evaluation, and Management of Ascites, Spontaneous Bacterial Peritonitis and Hepatorenal Syndrome: 2021 Practice Guidance by the American Association for the Study of Liver Diseases",
+     "journal": "Hepatology",
+     "year": 2021,
+     "pmid": "33942342",
+     "doi": "10.1002/hep.31884"
+    }
+   ]
+  },
+  {
+   "pmid": "32726530",
+   "doi": "10.1056/nejmoa1914735",
+   "title": "Uterine-Artery Embolization or Myomectomy for Uterine Fibroids",
+   "journal": "N Engl J Med",
+   "year": 2020,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "fibroid embolization",
+   "topic": "Embolization",
+   "why": "FEMME compared fibroid embolization with myomectomy and is central to counseling women who want to keep the uterus.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Data on the primary outcome were available for 206 women (81%).",
+    "design": "Multicenter, randomized, open-label trial.",
+    "patients": "254 women with symptomatic uterine fibroids who did not want hysterectomy, recruited at 29 hospitals in the United Kingdom.",
+    "primary": "At 2 years, the mean health-related quality-of-life score on the UFS-QOL was 84.6 in the myomectomy group and 80.0 in the uterine-artery embolization group, an adjusted difference of 8.0 points favoring myomectomy.",
+    "question": "Does myomectomy or uterine-artery embolization give better fibroid-related quality of life in women with symptomatic uterine fibroids who want to keep their uterus?",
+    "secondary": "With missing responses imputed, the adjusted difference was 6.5 points. Perioperative and postoperative complications occurred in 29% of the myomectomy group and 24% of the embolization group.",
+    "takeaway": "In symptomatic fibroids, myomectomy gave better 2-year fibroid-related quality of life than uterine-artery embolization, with complication rates of 29% and 24%."
+   },
+   "after": [
+    {
+     "title": "Management of Symptomatic Uterine Leiomyomas: ACOG Practice Bulletin, Number 228",
+     "journal": "Obstetrics and Gynecology",
+     "year": 2021,
+     "pmid": "34011888",
+     "doi": "10.1097/aog.0000000000004401"
+    },
+    {
+     "title": "Global, regional, and national time trends in incidence, prevalence, years lived with disability for uterine fibroids, 1990–2019: an age-period-cohort analysis for the global burden of disease 2019 study",
+     "journal": "BMC Public Health",
+     "year": 2023,
+     "pmid": "37208621",
+     "doi": "10.1186/s12889-023-15765-x"
+    }
+   ]
+  },
+  {
+   "pmid": "19657122",
+   "doi": "10.1056/nejmoa0900563",
+   "title": "A Randomized Trial of Vertebroplasty for Osteoporotic Spinal Fractures",
+   "journal": "N Engl J Med",
+   "year": 2009,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "vertebral augmentation",
+   "topic": "Procedures",
+   "why": "One of the two sham-controlled trials that reshaped the evidence debate on vertebroplasty.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Multicenter randomized trial comparing vertebroplasty with a simulated procedure without cement; patients could cross over to the other group after 1 month.",
+    "patients": "131 patients with one to three painful osteoporotic vertebral compression fractures.",
+    "primary": "At 1 month, there was no significant difference between groups in Roland-Morris Disability Questionnaire scores or pain ratings; both groups improved immediately after the intervention.",
+    "question": "Does vertebroplasty relieve pain and disability better than a simulated procedure in patients with painful osteoporotic vertebral compression fractures?",
+    "secondary": "No secondary outcome differed significantly at 1 month, though clinically meaningful pain improvement trended higher with vertebroplasty (64% vs. 48%, P=0.06). Crossover at 3 months was higher in the control group (51% vs. 13%). One serious adverse event occurred in each group.",
+    "takeaway": "Vertebroplasty did not relieve pain or disability better than a simulated procedure for osteoporotic compression fractures at 1 month."
+   },
+   "after": [
+    {
+     "title": "Vertebroplasty versus conservative treatment in acute osteoporotic vertebral compression fractures (Vertos II): an open-label randomised trial",
+     "journal": "The Lancet",
+     "year": 2010,
+     "pmid": "20701962",
+     "doi": "10.1016/s0140-6736(10)60954-3"
+    },
+    {
+     "title": "Balloon kyphoplasty versus non-surgical fracture management for treatment of painful vertebral body compression fractures in patients with cancer: a multicentre, randomised controlled trial",
+     "journal": "The Lancet Oncology",
+     "year": 2011,
+     "pmid": "21333599",
+     "doi": "10.1016/s1470-2045(11)70008-0"
+    }
+   ]
+  },
+  {
+   "pmid": "20701962",
+   "doi": "10.1016/s0140-6736(10)60954-3",
+   "title": "Vertebroplasty versus conservative treatment in acute osteoporotic vertebral compression fractures (Vertos II): an open-label randomised trial",
+   "journal": "Lancet",
+   "year": 2010,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "vertebral augmentation",
+   "topic": "Procedures",
+   "why": "The main trial supporting vertebroplasty in acute painful fractures, read alongside the sham-controlled trials.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Masking was not possible for participants, physicians, or outcome assessors. The authors' conclusions apply to a subgroup of patients with persistent pain.",
+    "design": "Open-label prospective randomised trial conducted at six hospitals in the Netherlands and Belgium, analysed by intention to treat.",
+    "patients": "Patients aged 50 years or older with acute vertebral compression fractures, back pain for 6 weeks or less, VAS score of 5 or more, and persistent pain after assessment; 202 were randomised.",
+    "primary": "Vertebroplasty gave greater pain relief than conservative treatment, with mean VAS reduction from baseline of 2.6 points (95% CI 1.74 to 3.37, p<0.0001) at 1 month.",
+    "question": "Does percutaneous vertebroplasty add value compared with optimum pain treatment in patients with acute osteoporotic vertebral compression fractures?",
+    "secondary": "At 1 year, the difference in VAS reduction was 2.0 points (95% CI 1.13 to 2.80, p<0.0001). No serious complications or adverse events were reported.",
+    "takeaway": "In acute osteoporotic fractures with persistent pain, vertebroplasty gave greater, sustained pain relief than conservative care, with no serious adverse events reported."
+   },
+   "after": [
+    {
+     "title": "Balloon kyphoplasty versus non-surgical fracture management for treatment of painful vertebral body compression fractures in patients with cancer: a multicentre, randomised controlled trial",
+     "journal": "The Lancet Oncology",
+     "year": 2011,
+     "pmid": "21333599",
+     "doi": "10.1016/s1470-2045(11)70008-0"
+    },
+    {
+     "title": "Safety and efficacy of vertebroplasty for acute painful osteoporotic fractures (VAPOUR): a multicentre, randomised, double-blind, placebo-controlled trial",
+     "journal": "The Lancet",
+     "year": 2016,
+     "pmid": "27544377",
+     "doi": "10.1016/s0140-6736(16)31341-1"
+    }
+   ]
+  },
+  {
+   "pmid": "36342173",
+   "doi": "10.1056/nejmoa2207899",
+   "title": "Surgery or Endovascular Therapy for Chronic Limb-Threatening Ischemia",
+   "journal": "N Engl J Med",
+   "year": 2022,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "CLTI revascularization",
+   "topic": "Aorta and arteries",
+   "why": "BEST-CLI is the largest modern trial comparing bypass and endovascular therapy for chronic limb-threatening ischemia.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "International, randomized trial with two parallel cohorts, cohort 1 with an adequate great saphenous vein for surgery and cohort 2 needing an alternative bypass conduit.",
+    "patients": "1830 patients with chronic limb-threatening ischemia and infrainguinal peripheral artery disease.",
+    "primary": "In cohort 1, a major adverse limb event or death occurred in 42.6% of the surgical group versus 57.4% of the endovascular group (hazard ratio 0.68; 95% CI 0.59 to 0.79; P<0.001) after median follow-up of 2.7 years. In cohort 2, outcomes were similar between groups, with the event in 42.8% surgical versus 47.7% endovascular (hazard ratio 0.79; 95% CI 0.58 to 1.06; P=0.12).",
+    "question": "Is an initial strategy of surgical revascularization or endovascular therapy superior for improving limb outcomes in chronic limb-threatening ischemia?",
+    "secondary": "The incidence of adverse events was similar in the two groups in both cohorts.",
+    "takeaway": "With an adequate saphenous vein, surgical revascularization reduced major adverse limb events or death versus endovascular therapy in CLTI; without one, outcomes were similar."
+   },
+   "after": [
+    {
+     "title": "2024 ESC Guidelines for the management of peripheral arterial and aortic diseases",
+     "journal": "European Heart Journal",
+     "year": 2024,
+     "pmid": "39210722",
+     "doi": "10.1093/eurheartj/ehae179"
+    },
+    {
+     "title": "2024 ACC/AHA/AACVPR/APMA/ABC/SCAI/SVM/SVN/SVS/SIR/VESS Guideline for the Management of Lower Extremity Peripheral Artery Disease: A Report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines",
+     "journal": "Circulation",
+     "year": 2024,
+     "pmid": "38743805",
+     "doi": "10.1161/cir.0000000000001251"
+    }
+   ]
+  },
+  {
+   "pmid": "17223489",
+   "doi": "10.1016/j.jvs.2006.12.037",
+   "title": "Inter-Society Consensus for the Management of Peripheral Arterial Disease (TASC II)",
+   "journal": "J Vasc Surg",
+   "year": 2007,
+   "kind": "Guideline",
+   "section": "seminal",
+   "tag": "PAD lesion classification",
+   "topic": "Aorta and arteries",
+   "why": "TASC II gives the lesion classification still used to describe and plan peripheral arterial interventions.",
+   "verified": "openalex",
+   "digest": null,
+   "after": [
+    {
+     "title": "2017 ESC Guidelines on the Diagnosis and Treatment of Peripheral Arterial Diseases, in collaboration with the European Society for Vascular Surgery (ESVS)",
+     "journal": "European Heart Journal",
+     "year": 2017,
+     "pmid": "28886620",
+     "doi": "10.1093/eurheartj/ehx095"
+    },
+    {
+     "title": "Global vascular guidelines on the management of chronic limb-threatening ischemia",
+     "journal": "Journal of Vascular Surgery",
+     "year": 2019,
+     "pmid": "31159978",
+     "doi": "10.1016/j.jvs.2019.02.016"
+    }
+   ]
+  },
+  {
+   "pmid": "25472980",
+   "doi": "10.1161/circulationaha.114.011004",
+   "title": "Drug-Coated Balloon Versus Standard Percutaneous Transluminal Angioplasty for the Treatment of Superficial Femoral and Popliteal Peripheral Artery Disease: 12-Month Results From the IN.PACT SFA Randomized Trial",
+   "journal": "Circulation",
+   "year": 2014,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "drug-coated balloons",
+   "topic": "Aorta and arteries",
+   "why": "A pivotal trial behind drug-coated balloon use in femoropopliteal disease.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Prospective, multicenter, single-blinded randomized trial with 2:1 randomization to drug-coated balloon or PTA.",
+    "patients": "331 patients with intermittent claudication or ischemic rest pain attributable to superficial femoral and popliteal peripheral artery disease.",
+    "primary": "Primary patency at 12 months was higher with the drug-coated balloon than with PTA (82.2% versus 52.4%; P<0.001).",
+    "question": "Does a paclitaxel-coated balloon improve outcomes compared with standard percutaneous transluminal angioplasty for symptomatic superficial femoral and popliteal artery disease?",
+    "secondary": "Clinically driven target lesion revascularization was 2.4% with the drug-coated balloon versus 20.6% with PTA (P<0.001). Vessel thrombosis was 1.4% versus 3.7% (P=0.10). No device- or procedure-related deaths or major amputations occurred.",
+    "takeaway": "In femoropopliteal disease, a paclitaxel-coated balloon gave higher 12-month primary patency than PTA, with low thrombosis and no major amputations."
+   },
+   "after": [
+    {
+     "title": "2017 ESC Guidelines on the Diagnosis and Treatment of Peripheral Arterial Diseases, in collaboration with the European Society for Vascular Surgery (ESVS)",
+     "journal": "European Heart Journal",
+     "year": 2017,
+     "pmid": "28886620",
+     "doi": "10.1093/eurheartj/ehx095"
+    },
+    {
+     "title": "Durable Clinical Effectiveness With Paclitaxel-Eluting Stents in the Femoropopliteal Artery: 5-Year Results of the Zilver PTX Randomized Trial",
+     "journal": "Circulation",
+     "year": 2016,
+     "pmid": "26969758",
+     "doi": "10.1161/circulationaha.115.016900"
+    }
+   ]
+  },
+  {
+   "pmid": "30561254",
+   "doi": "10.1161/jaha.118.011245",
+   "title": "Risk of Death Following Application of Paclitaxel-Coated Balloons and Stents in the Femoropopliteal Artery of the Leg: A Systematic Review and Meta-Analysis of Randomized Controlled Trials",
+   "journal": "J Am Heart Assoc",
+   "year": 2018,
+   "kind": "Meta-analysis",
+   "section": "seminal",
+   "tag": "paclitaxel safety",
+   "topic": "Aorta and arteries",
+   "why": "This meta-analysis triggered the paclitaxel device safety debate that every peripheral interventionalist should be able to discuss.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Systematic review and meta-analysis of randomized controlled trials investigating paclitaxel-coated devices in the femoral and/or popliteal arteries, with risk ratios and risk differences pooled using a random effects model.",
+    "patients": "4663 patients in 28 randomized controlled trials, 89% of whom had intermittent claudication.",
+    "primary": "All-cause death at 1 year was similar between paclitaxel-coated devices and control arms (2.3% versus 2.3%; risk ratio 1.08, 95% CI 0.72-1.61). The primary safety measure was all-cause patient death.",
+    "question": "Is there an increased risk of all-cause death after paclitaxel-coated balloons and stents are applied in the femoropopliteal arteries of the leg?",
+    "secondary": "All-cause death at 2 years was significantly increased with paclitaxel (7.2% versus 3.8%; risk ratio 1.68, 95% CI 1.15-2.47; number needed to harm 29). At up to 5 years it was further increased (14.7% versus 8.1%; risk ratio 1.93, 95% CI 1.27-2.93; number needed to harm 14). Meta-regression showed a significant relationship between paclitaxel dose-time product and absolute risk of death. Trial sequential analysis excluded false-positive findings with 99% certainty.",
+    "takeaway": "Paclitaxel-coated femoropopliteal devices showed no 1-year death difference but increased all-cause death at 2 and 5 years, so longer-term safety needs further study."
+   },
+   "after": [
+    {
+     "title": "Global vascular guidelines on the management of chronic limb-threatening ischemia",
+     "journal": "Journal of Vascular Surgery",
+     "year": 2019,
+     "pmid": "31159978",
+     "doi": "10.1016/j.jvs.2019.02.016"
+    },
+    {
+     "title": "Global Vascular Guidelines on the Management of Chronic Limb-Threatening Ischemia",
+     "journal": "European Journal of Vascular and Endovascular Surgery",
+     "year": 2019,
+     "doi": "10.1016/j.ejvs.2019.05.006"
+    }
+   ]
+  },
+  {
+   "pmid": "24226805",
+   "doi": "10.1161/circulationaha.113.005544",
+   "title": "Randomized, Controlled Trial of Ultrasound-Assisted Catheter-Directed Thrombolysis for Acute Intermediate-Risk Pulmonary Embolism",
+   "journal": "Circulation",
+   "year": 2013,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "catheter-directed PE therapy",
+   "topic": "Veins and PE",
+   "why": "ULTIMA is the first randomized trial of catheter-directed lysis for intermediate risk PE.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Multicenter randomized controlled trial comparing USAT plus unfractionated heparin with unfractionated heparin alone.",
+    "patients": "Fifty-nine patients with acute main or lower lobe pulmonary embolism and an echocardiographic RV/LV ratio of at least 1.0.",
+    "primary": "The RV/LV ratio fell from 1.28 to 0.99 at 24 hours in the USAT group, versus 1.20 to 1.17 in the heparin group, with a mean decrease of 0.30 versus 0.03 (P<0.001).",
+    "question": "Is ultrasound-assisted catheter-directed thrombolysis superior to anticoagulation alone in reversing right ventricular dilatation in intermediate-risk acute pulmonary embolism?",
+    "secondary": "At 90 days there was one death (heparin group), no major bleeding, four minor bleeding episodes (three USAT, one heparin; P=0.61), and no recurrent venous thromboembolism.",
+    "takeaway": "In intermediate-risk pulmonary embolism, a standardized USAT regimen reversed RV dilatation at 24 hours better than heparin alone without increasing bleeding."
+   },
+   "after": [
+    {
+     "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism developed in collaboration with the European Respiratory Society (ERS)",
+     "journal": "European Heart Journal",
+     "year": 2019,
+     "pmid": "31504429",
+     "doi": "10.1093/eurheartj/ehz405"
+    },
+    {
+     "title": "Antithrombotic Therapy for VTE Disease",
+     "journal": "CHEST Journal",
+     "year": 2016,
+     "pmid": "26867832",
+     "doi": "10.1016/j.chest.2015.11.026"
+    }
+   ]
+  },
+  {
+   "pmid": "27575820",
+   "doi": "10.1053/j.gastro.2016.08.029",
+   "title": "Y90 Radioembolization Significantly Prolongs Time to Progression Compared With Chemoembolization in Patients With Hepatocellular Carcinoma",
+   "journal": "Gastroenterology",
+   "year": 2016,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "HCC Y-90 vs TACE",
+   "topic": "Liver cancer",
+   "why": "PREMIERE is the randomized comparison of Y-90 and chemoembolization used to argue for radioembolization in early and intermediate HCC.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Randomized phase 2 study comparing Y90 radioembolization with conventional transarterial chemoembolization (cTACE), with time to progression analyzed by intention-to-treat.",
+    "patients": "Patients with hepatocellular carcinoma of Barcelona Clinic Liver Cancer stages A or B who were candidates for cTACE or Y90 therapy; 24 were assigned to Y90 and 21 to cTACE.",
+    "primary": "Median time to progression was greater than 26 months in the Y90 group versus 6.8 months in the cTACE group (P = .0012; hazard ratio 0.122).",
+    "question": "Does yttrium-90 radioembolization provide longer time to progression than conventional transarterial chemoembolization in patients with hepatocellular carcinoma?",
+    "secondary": "Diarrhea occurred in 21% of cTACE patients versus 0% of Y90 patients, and hypoalbuminemia in 58% versus 4%. Response by necrosis was 74% for cTACE and 87% for Y90 (P = .433). Median survival censored to transplant was 17.7 months for cTACE and 18.6 months for Y90 (P = .99).",
+    "takeaway": "In early-stage hepatocellular carcinoma, Y90 radioembolization gave much longer time to progression than cTACE, with fewer diarrhea and hypoalbuminemia events, though survival was similar."
+   },
+   "after": [
+    {
+     "title": "Diagnosis, Staging, and Management of Hepatocellular Carcinoma: 2018 Practice Guidance by the American Association for the Study of Liver Diseases",
+     "journal": "Hepatology",
+     "year": 2018,
+     "pmid": "29624699",
+     "doi": "10.1002/hep.29913"
+    },
+    {
+     "title": "AASLD guidelines for the treatment of hepatocellular carcinoma",
+     "journal": "Hepatology",
+     "year": 2017,
+     "pmid": "28130846",
+     "doi": "10.1002/hep.29086"
+    }
+   ]
+  },
+  {
+   "pmid": "16495695",
+   "doi": "10.1097/01.sla.0000201480.65519.b8",
+   "title": "A Prospective Randomized Trial Comparing Percutaneous Local Ablative Therapy and Partial Hepatectomy for Small Hepatocellular Carcinoma",
+   "journal": "Ann Surg",
+   "year": 2006,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "HCC ablation",
+   "topic": "Liver cancer",
+   "why": "An early randomized trial supporting percutaneous ablation as an alternative to resection for small liver cancers.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Nineteen of the 90 patients randomized to PLAT withdrew consent and did not receive it.",
+    "design": "Prospective randomized trial.",
+    "patients": "180 patients with a solitary hepatocellular carcinoma of 5 cm or less, randomized to PLAT or surgical resection.",
+    "primary": "Overall and disease-free survival did not differ statistically between PLAT and surgical resection; the authors conclude PLAT was as effective.",
+    "question": "Is percutaneous local ablative therapy as effective as surgical resection for solitary and small hepatocellular carcinoma?",
+    "secondary": "Posttreatment complications were more frequent and severe after surgery than after PLAT. Only 1 patient died after surgical resection within the same admission. Of the 90 patients randomized to PLAT, 71 received it because 19 withdrew consent.",
+    "takeaway": "For solitary HCC of 5 cm or less, PLAT matched surgical resection survival and was less invasive, with fewer complications."
+   },
+   "after": [
+    {
+     "title": "EASL–EORTC Clinical Practice Guidelines: Management of hepatocellular carcinoma",
+     "journal": "Journal of Hepatology",
+     "year": 2012,
+     "pmid": "22424438",
+     "doi": "10.1016/j.jhep.2011.12.001"
+    },
+    {
+     "title": "AASLD guidelines for the treatment of hepatocellular carcinoma",
+     "journal": "Hepatology",
+     "year": 2017,
+     "pmid": "28130846",
+     "doi": "10.1002/hep.29086"
+    }
+   ]
+  },
+  {
+   "pmid": "24418950",
+   "doi": "10.1136/bmj.f7661",
+   "title": "Endovascular or open repair strategy for ruptured abdominal aortic aneurysm: 30 day outcomes from IMPROVE randomised trial",
+   "journal": "BMJ",
+   "year": 2014,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "ruptured AAA",
+   "topic": "Aorta and arteries",
+   "why": "IMPROVE is the main randomized trial of an endovascular-first strategy for ruptured aortic aneurysm.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "The source states that longer term cost effectiveness evaluations are needed to assess the full effects of the endovascular strategy in both men and women.",
+    "design": "Randomised controlled trial conducted across 30 vascular centres.",
+    "patients": "613 eligible patients with a clinical diagnosis of ruptured aneurysm, randomised to endovascular strategy (316) or open repair (297).",
+    "primary": "30 day mortality was 35.4% in the endovascular strategy group and 37.4% in the open repair group, with no significant difference (odds ratio 0.92; 95% confidence interval 0.66 to 1.28; P=0.62).",
+    "question": "Does an endovascular repair strategy, with open repair when anatomy is unsuitable, reduce 30 day mortality compared with open repair in suspected ruptured abdominal aortic aneurysm?",
+    "secondary": "Women may benefit more than men from the endovascular strategy (interaction P=0.02). More patients in the endovascular group were discharged directly to home (94% versus 77%), and average 30 day costs were similar, with a non-significant incremental saving.",
+    "takeaway": "Endovascular-first repair did not significantly reduce 30 day mortality or cost in suspected ruptured aneurysm, though more patients went home directly."
+   },
+   "after": [
+    {
+     "title": "The Society for Vascular Surgery practice guidelines on the care of patients with an abdominal aortic aneurysm",
+     "journal": "Journal of Vascular Surgery",
+     "year": 2017,
+     "pmid": "29268916",
+     "doi": "10.1016/j.jvs.2017.10.044"
+    },
+    {
+     "title": "Editor's Choice – European Society for Vascular Surgery (ESVS) 2019 Clinical Practice Guidelines on the Management of Abdominal Aorto-iliac Artery Aneurysms",
+     "journal": "European Journal of Vascular and Endovascular Surgery",
+     "year": 2018,
+     "pmid": "30528142",
+     "doi": "10.1016/j.ejvs.2018.09.020"
+    }
+   ]
+  },
+  {
+   "pmid": "31831295",
+   "doi": "10.1016/j.eururo.2019.11.010",
+   "title": "Randomised Clinical Trial of Prostatic Artery Embolisation Versus a Sham Procedure for Benign Prostatic Hyperplasia",
+   "journal": "Eur Urol",
+   "year": 2019,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "prostate artery embolization",
+   "topic": "Embolization",
+   "why": "The sham-controlled trial that strengthened the evidence base for prostate artery embolization.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Single-centre trial, only severe LUTS/BPH, and follow-up limited to 12 months.",
+    "design": "Randomised, single-blind, sham-controlled superiority trial with 1:1 allocation to PAE or sham PAE, followed by a 6-month open period; intention-to-treat analysis.",
+    "patients": "80 males aged 45 years or older with severe LUTS/BPH refractory to medical treatment, enrolled 2014 to 2019 in a private clinic.",
+    "primary": "At 6 months, the PAE arm had a greater improvement in IPSS, with a difference in change from baseline of 13.2 (95% CI 10.2-16.2, p<0.0001), and a better QoL score (difference 2.13; 95% CI 1.57-2.68, p<0.0001) than the sham arm.",
+    "question": "Does prostatic artery embolisation improve lower urinary tract symptoms from benign prostatic hyperplasia compared with a sham procedure?",
+    "secondary": "After crossover, the sham group improved after PAE, with IPSS improvement of 13.6±9.19 (p<0.0001) and QoL improvement of 2.05±1.71 (p<0.0001). Adverse events occurred in 35.0% after PAE and 32.5% after sham, with one serious adverse event in the sham group during the open period. No treatment failures occurred.",
+    "takeaway": "In a sham-controlled trial, prostatic artery embolisation gave clearly greater symptom and quality-of-life improvement than sham for severe, medically refractory BPH."
+   },
+   "after": [
+    {
+     "title": "Management of Lower Urinary Tract Symptoms Attributed to Benign Prostatic Hyperplasia (BPH): AUA Guideline Amendment 2023",
+     "journal": "The Journal of Urology",
+     "year": 2023,
+     "pmid": "37706750",
+     "doi": "10.1097/ju.0000000000003698"
+    },
+    {
+     "title": "Prostatic Artery Embolisation Versus Transurethral Resection of the Prostate for Benign Prostatic Hyperplasia: 2-yr Outcomes of a Randomised, Open-label, Single-centre Trial",
+     "journal": "European Urology",
+     "year": 2021,
+     "pmid": "33612376",
+     "doi": "10.1016/j.eururo.2021.02.008"
+    }
+   ]
+  },
+  {
+   "pmid": "30297544",
+   "doi": "10.1136/bmj.k3965",
+   "title": "Laparoscopic cholecystectomy versus percutaneous catheter drainage for acute cholecystitis in high risk patients (CHOCOLATE): multicentre randomised clinical trial",
+   "journal": "BMJ",
+   "year": 2018,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "cholecystostomy",
+   "topic": "Procedures",
+   "why": "CHOCOLATE shapes when IR is asked to place a cholecystostomy tube instead of the patient going to surgery.",
+   "verified": "pubmed",
+   "digest": {
+    "caveats": "The trial was concluded early after a planned interim analysis.",
+    "design": "Multicentre, randomised controlled, superiority trial across 11 hospitals in the Netherlands, February 2011 to January 2016.",
+    "patients": "142 high risk patients with acute calculous cholecystitis, defined as an APACHE II score of 7 or more, randomised to laparoscopic cholecystectomy (66) or percutaneous catheter drainage (68).",
+    "primary": "Major complications occurred in 12% of the cholecystectomy group versus 65% of the drainage group (risk ratio 0.19, 95% CI 0.10 to 0.37; P<0.001). Death within one year did not differ significantly (3% vs 9%, P=0.27).",
+    "question": "In high risk patients with acute calculous cholecystitis, is laparoscopic cholecystectomy superior to percutaneous catheter drainage?",
+    "secondary": "Reintervention was required in 12% of the cholecystectomy group versus 66% of the drainage group (P<0.001). Recurrent biliary disease occurred in 5% versus 53% (P<0.001), and median hospital stay was 5 versus 9 days (P<0.001).",
+    "takeaway": "In high risk acute cholecystitis, laparoscopic cholecystectomy markedly reduced major complications, reinterventions and recurrent biliary disease compared with percutaneous drainage, without a significant mortality difference."
+   },
+   "after": [
+    {
+     "title": "2020 World Society of Emergency Surgery updated guidelines for the diagnosis and treatment of acute calculus cholecystitis",
+     "journal": "World Journal of Emergency Surgery",
+     "year": 2020,
+     "pmid": "33153472",
+     "doi": "10.1186/s13017-020-00336-x"
+    },
+    {
+     "title": "Safe Cholecystectomy Multi-society Practice Guideline and State of the Art Consensus Conference on Prevention of Bile Duct Injury During Cholecystectomy",
+     "journal": "Annals of Surgery",
+     "year": 2020,
+     "pmid": "32404658",
+     "doi": "10.1097/sla.0000000000003791"
+    }
+   ]
+  },
+  {
+   "pmid": "3159043",
+   "doi": "10.1148/radiology.156.1.3159043",
+   "title": "Expandable intraluminal graft: a preliminary study. Work in progress.",
+   "journal": "Radiology",
+   "year": 1985,
+   "kind": "Other",
+   "section": "technique",
+   "tag": "balloon-expandable stent",
+   "topic": "First descriptions",
+   "why": "Palmaz's first description of the balloon-expandable stent that underlies modern vascular stenting.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "Anticoagulant was not used on a long-term basis.",
+    "design": "Preliminary animal study in dogs, described as work in progress.",
+    "patients": "Eleven grafts of 6, 8, and 10 mm diameter by 20 mm long placed in the aorta, common carotid, superior mesenteric, iliac, and renal arteries of dogs.",
+    "primary": "Six grafts showed no stenosis in follow-up studies of up to 8 weeks.",
+    "question": "Can an expandable intraluminal stainless steel wire graft dilate a stenotic arterial lesion and remain patent, preventing recurrent stenosis after balloon dilatation?",
+    "secondary": "Two grafts had moderate stenosis from neointimal hyperplasia. Two partial and one complete graft thrombosis occurred in nonheparinized animals with restricted graft outflow. Light and electron microscopy showed complete endothelial covering of the inner graft surface at 3 weeks.",
+    "takeaway": "Stainless steel wire grafts kept most canine arteries patent for up to 8 weeks, with endothelial coverage by 3 weeks, but thrombosis occurred without heparin."
+   },
+   "after": [
+    {
+     "title": "Low-profile Stent System for Treatment of Atherosclerotic Renal Artery Stenosis: The GREAT Trial",
+     "journal": "Journal of Vascular and Interventional Radiology",
+     "year": 2005,
+     "pmid": "16151060",
+     "doi": "10.1097/01.rvi.0000171765.67665.d3"
+    },
+    {
+     "title": "Short-Term Effects of a New Intravascular Nitinol Stent in Canine Arteries",
+     "journal": "Investigative Radiology",
+     "year": 1999,
+     "pmid": "10226850",
+     "doi": "10.1097/00004424-199905000-00007"
+    }
+   ]
+  },
+  {
+   "pmid": "2305084",
+   "doi": "10.1148/radiology.174.3.174-3-1027",
+   "title": "Transjugular Intrahepatic Portacaval Stent Shunt: Preliminary Clinical Results",
+   "journal": "Radiology",
+   "year": 1990,
+   "kind": "Other",
+   "section": "technique",
+   "tag": "TIPS",
+   "topic": "First descriptions",
+   "why": "The first clinical series of TIPS, the procedure at the center of IR portal hypertension work.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Preliminary clinical report of a procedure created by combined jugular and transhepatic approach, with balloon-expandable stents placed in the hepatic tissue track joining the portal and hepatic veins.",
+    "patients": "Three patients with life-threatening variceal bleeding and Child C liver cirrhosis.",
+    "primary": "Two of three patients benefited from the procedure.",
+    "question": "Is a percutaneous transjugular intrahepatic portacaval stent shunt a feasible option for patients with life-threatening variceal bleeding?",
+    "secondary": "One patient in severe hepatorenal failure before the procedure died 11 days later of pulmonary complications.",
+    "takeaway": "A transjugular intrahepatic portacaval stent shunt may be a promising alternative for high-risk patients with esophageal variceal bleeding, based on preliminary results."
+   },
+   "after": [
+    {
+     "title": "The Transjugular Intrahepatic Portosystemic Stent-Shunt Procedure for Variceal Bleeding",
+     "journal": "New England Journal of Medicine",
+     "year": 1994,
+     "pmid": "8264738",
+     "doi": "10.1056/nejm199401203300303"
+    },
+    {
+     "title": "Clinical events after transjugular intrahepatic portosystemic shunt: Correlation with hemodynamic findings",
+     "journal": "Gastroenterology",
+     "year": 1998,
+     "pmid": "9609767",
+     "doi": "10.1016/s0016-5085(98)70436-6"
+    }
+   ]
+  },
+  {
+   "pmid": "1837729",
+   "doi": "10.1007/bf02015271",
+   "title": "Transfemoral Intraluminal Graft Implantation for Abdominal Aortic Aneurysms",
+   "journal": "Ann Vasc Surg",
+   "year": 1991,
+   "kind": "Other",
+   "section": "technique",
+   "tag": "EVAR",
+   "topic": "First descriptions",
+   "why": "Parodi's original report of endovascular aneurysm repair.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "The authors state that further developments and more clinical trials are needed before the technique becomes widely used.",
+    "design": "Animal experiments and initial clinical trials.",
+    "patients": "Five patients with serious co-morbidities.",
+    "primary": "Experiments showed that a balloon-expandable stent sutured to overlapping graft ends created friction seals fixing the graft to the vessel wall, excluding the aneurysm while allowing normal flow.",
+    "question": "Is it feasible to exclude an abdominal aortic aneurysm using a stent-anchored intraluminal Dacron graft placed by retrograde femoral cannulation?",
+    "secondary": "Each patient had an individually tailored balloon and graft size, guided by sonography, computed tomography, and arteriography. Four of five patients had heparin reversal at the end of the procedure.",
+    "takeaway": "Stent-anchored intraluminal Dacron grafts can exclude aortic aneurysms in early feasibility work, but the technique needs further development and trials before wide use."
+   },
+   "after": [
+    {
+     "title": "The Society for Vascular Surgery practice guidelines on the care of patients with an abdominal aortic aneurysm",
+     "journal": "Journal of Vascular Surgery",
+     "year": 2017,
+     "pmid": "29268916",
+     "doi": "10.1016/j.jvs.2017.10.044"
+    },
+    {
+     "title": "A Randomized Trial Comparing Conventional and Endovascular Repair of Abdominal Aortic Aneurysms",
+     "journal": "New England Journal of Medicine",
+     "year": 2004,
+     "pmid": "15483279",
+     "doi": "10.1056/nejmoa042002"
+    }
+   ]
+  },
+  {
+   "pmid": "6306721",
+   "doi": "10.1148/radiology.148.2.6306721",
+   "title": "Hepatic artery embolization in 120 patients with unresectable hepatoma.",
+   "journal": "Radiology",
+   "year": 1983,
+   "kind": "Other",
+   "section": "technique",
+   "tag": "hepatic embolization",
+   "topic": "First descriptions",
+   "why": "Yamada's series established transarterial embolization of liver tumors, the basis for chemoembolization.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Clinical case series with follow-up angiography, computed tomography, and histologic examination.",
+    "patients": "120 patients with unresectable hepatoma who underwent transcatheter hepatic artery embolization.",
+    "primary": "The cumulative one-year survival rate was 44%.",
+    "question": "What outcomes follow transcatheter hepatic artery embolization in patients with unresectable hepatoma?",
+    "secondary": "Follow-up angiography in most cases showed selective disappearance of tumor vessels, and CT showed a marked decrease in tumor density without changes in the surrounding liver parenchyma. Histologic examination in 14 cases confirmed these findings.",
+    "takeaway": "Hepatic artery embolization gave a 44% one-year survival in unresectable hepatoma, with imaging and histology showing selective tumor vessel loss and tumor shrinkage."
+   },
+   "after": [
+    {
+     "title": "Natural history of hepatocellular carcinoma and prognosis in relation to treatment study of 850 patients",
+     "journal": "Cancer",
+     "year": 1985,
+     "pmid": "2990661",
+     "doi": "10.1002/1097-0142(19850815)56:4<918::aid-cncr2820560437>3.0.co;2-e"
+    },
+    {
+     "title": "A new prognostic system for hepatocellular carcinoma: A retrospective study of 435 patients",
+     "journal": "Hepatology",
+     "year": 1998,
+     "pmid": "9731568",
+     "doi": "10.1002/hep.510280322"
+    }
+   ]
+  },
+  {
+   "pmid": "2045891",
+   "doi": "10.3171/jns.1991.75.1.0001",
+   "title": "Electrothrombosis of saccular aneurysms via endovascular approach: Part 1: Electrochemical basis, technique, and experimental results",
+   "journal": "J Neurosurg",
+   "year": 1991,
+   "kind": "Other",
+   "section": "technique",
+   "tag": "detachable coils",
+   "topic": "First descriptions",
+   "why": "Guglielmi's description of the detachable coil that made endovascular aneurysm treatment possible.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "Experimental animal study in which saccular aneurysms were created on swine common carotid arteries and then treated endovascularly with electrothrombosis.",
+    "patients": "Eleven experimental saccular aneurysms created on the common carotid artery of swine.",
+    "primary": "All aneurysms were thrombosed using a detachable platinum coil with low positive direct current, and control angiograms at 2 to 6 months showed permanent occlusion with parent artery patency.",
+    "question": "Can saccular aneurysms be thrombosed endovascularly using electrically charged detachable platinum coils in an experimental model?",
+    "secondary": "Coil detachment occurred within 4 to 12 minutes, and no angiographic evidence of untoward distal embolization was noted.",
+    "takeaway": "Low positive current applied to a platinum coil in an aneurysm attracted blood elements and produced durable thrombosis in this swine model."
+   },
+   "after": [
+    {
+     "title": "International Subarachnoid Aneurysm Trial (ISAT) of neurosurgical clipping versus endovascular coiling in 2143 patients with ruptured intracranial aneurysms: a randomised trial",
+     "journal": "The Lancet",
+     "year": 2002,
+     "pmid": "12414200",
+     "doi": "10.1016/s0140-6736(02)11314-6"
+    },
+    {
+     "title": "Electrothrombosis of saccular aneurysms via endovascular approach: Part 2: Preliminary clinical experience",
+     "journal": "Journal of neurosurgery",
+     "year": 1991,
+     "pmid": "2045924",
+     "doi": "10.3171/jns.1991.75.1.0008"
+    }
+   ]
+  },
+  {
+   "pmid": "7544859",
+   "doi": "10.1016/s0140-6736(95)92282-2",
+   "title": "Arterial embolisation to treat uterine myomata",
+   "journal": "Lancet",
+   "year": 1995,
+   "kind": "Other",
+   "section": "technique",
+   "tag": "fibroid embolization",
+   "topic": "First descriptions",
+   "why": "Ravina's report that introduced uterine artery embolization as a primary treatment for fibroids.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "",
+    "design": "",
+    "patients": "16 patients aged 34-48 years with symptomatic uterine myomata, for whom major surgery was planned after medical treatment failed.",
+    "primary": "Symptoms resolved in 11 patients, with menstrual cycles returning to normal in ten of these, over a mean follow-up of 20 months.",
+    "question": "Can selective arterial embolisation with Ivalon particles treat symptomatic uterine myomata in patients otherwise scheduled for major surgery?",
+    "secondary": "Three patients had partial improvement and two failures required surgery. Embolisation caused pelvic pain in 14 cases, requiring analgesia in all.",
+    "takeaway": "Selective Ivalon embolisation resolved symptoms in most responders with myomata, but pelvic pain was common and required analgesia in all affected patients."
+   },
+   "after": [
+    {
+     "title": "Uterine artery embolisation for symptomatic fibroids: clinical results in 400 women with imaging follow up",
+     "journal": "BJOG An International Journal of Obstetrics & Gynaecology",
+     "year": 2002,
+     "pmid": "12452465",
+     "doi": "10.1046/j.1471-0528.2002.01449.x"
+    },
+    {
+     "title": "Uterine Leiomyomas: Histopathologic Features, MR Imaging Findings, Differential Diagnosis, and Treatment",
+     "journal": "Radiographics",
+     "year": 1999,
+     "pmid": "10489175",
+     "doi": "10.1148/radiographics.19.5.g99se131179"
+    }
+   ]
+  },
+  {
+   "pmid": "3600949",
+   "doi": null,
+   "title": "[Preliminary note on the treatment of vertebral angioma by percutaneous acrylic vertebroplasty].",
+   "journal": "Neurochirurgie",
+   "year": 1987,
+   "kind": "Other",
+   "section": "technique",
+   "tag": "vertebroplasty",
+   "topic": "First descriptions",
+   "why": "Galibert and Deramond's first description of percutaneous vertebroplasty.",
+   "verified": "openalex",
+   "digest": {
+    "caveats": "The current 2-year follow-up requires extension.",
+    "design": "Preliminary report of a treatment technique in a small series of patients; the source does not name a specific study design.",
+    "patients": "Seven patients with vertebral angiomas were treated.",
+    "primary": "Results in the seven treated patients are described as very encouraging.",
+    "question": "Can percutaneous acrylic vertebroplasty treat symptomatic vertebral angiomas that may cause neurologic complications?",
+    "secondary": "Destruction of the angioma and consolidation of the vertebral column can be obtained by percutaneous intrasomatic injection of acrylic cement. The procedure is preceded by direct phlebography with trocar insertion and performed under television screen surveillance.",
+    "takeaway": "Percutaneous acrylic vertebroplasty may offer a treatment option for symptomatic vertebral angiomas, especially where radiotherapy near the spinal cord is not acceptable, pending longer follow-up."
+   },
+   "after": [
+    {
+     "title": "Symptomatic Vertebral Hemangiomas: Treatment by Means of Direct Intralesional Injection of Ethanol",
+     "journal": "Radiology",
+     "year": 2000,
+     "pmid": "10671579",
+     "doi": "10.1148/radiology.214.2.r00fe46341"
+    },
+    {
+     "title": "Current Treatment Strategies and Outcomes in the Management of Symptomatic Vertebral Hemangiomas",
+     "journal": "Neurosurgery",
+     "year": 2006,
+     "pmid": "16462482",
+     "doi": "10.1227/01.neu.0000194846.55984.c8"
+    }
+   ]
+  }
+ ]
+}
