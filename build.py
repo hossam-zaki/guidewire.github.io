@@ -987,7 +987,7 @@ def build_supply_item(it: dict, items: list[dict]) -> str:
 
 def build_calculators() -> str:
     return (head(f"Calculators · {SITE_NAME}",
-                 "IR calculators: MELD, MELD-Na, MELD 3.0, Child-Pugh, BCLC, Milan, SAAG, Villalta, VCSS, Wells, BOVA, PESI, sPESI, WIfI, CHA2DS2-VASc, WOMAC, KOOS and IPSS.",
+                 "IR calculators: MELD, MELD-Na, MELD 3.0, Child-Pugh, BCLC, Milan, SAAG, Villalta, VCSS, Wells, BOVA, PESI, sPESI, the 2026 AHA/ACC PE clinical category, WIfI, CHA2DS2-VASc, WOMAC, KOOS and IPSS.",
                  "/calculators/")
             + f"""
 <div class="wrap" data-calculators="/assets/calculators.json">
@@ -996,6 +996,11 @@ def build_calculators() -> str:
     <h1>Scores in seconds</h1>
     <p class="lede">Pick the scores you need. Inputs they share are asked once, and every result updates as you type and names its source.</p>
   </div>
+  <a class="pe-promo" href="/calculators/?calc=pe-category" data-pe-open>
+    <span class="pe-promo-mark">A–E</span>
+    <span class="pe-promo-text"><b>PE clinical category <em>New</em></b><span>2026 AHA/ACC acute pulmonary embolism guideline: place a patient in categories A–E and see the recommendations for each.</span></span>
+    <span class="pe-promo-go" aria-hidden="true">→</span>
+  </a>
   <div class="calc-tabs" role="tablist" aria-label="Organ system" data-calc-tabs></div>
   <div class="calc-picks" data-calc-picks></div>
   <div class="calc-layout">
@@ -1005,11 +1010,66 @@ def build_calculators() -> str:
     </form>
     <div class="calc-results" data-calc-results aria-live="polite"></div>
   </div>
+  {pe_category_host()}
   <p class="disclaimer" style="margin-top:48px">For education only. Check every result against the source and your institution's protocols before acting on it.</p>
 </div>
 <script src="{asset('calculator_engine.js')}" defer></script>
+<script src="{asset('pe_category_engine.js')}" defer></script>
+<script src="{asset('pe_category.js')}" defer></script>
 <script src="{asset('calculators.js')}" defer></script>
 """ + FOOT)
+
+
+# ---------------------------------------------------------------- PE category
+
+PE_SUBGROUPS = [
+    ("A", "#8c8a85", "Subclinical", "Incidental and asymptomatic."),
+    ("B1", "#8c8a85", "Symptomatic, low severity", "Subsegmental, single or multiple."),
+    ("B2", "#8c8a85", "Symptomatic, low severity", "Non-subsegmental."),
+    ("C1", "#7fafcb", "Symptomatic, elevated severity", "Normal RV and biomarkers."),
+    ("C2", "#7fafcb", "Symptomatic, elevated severity", "Abnormal RV or biomarker."),
+    ("C3", "#7fafcb", "Symptomatic, elevated severity", "Abnormal RV and biomarker."),
+    ("D1", "#be9a5e", "Incipient cardiopulmonary failure", "Transient hypotension without hypoperfusion."),
+    ("D2", "#be9a5e", "Incipient cardiopulmonary failure", "Hypoperfusion or end-organ dysfunction (normotensive shock)."),
+    ("E1", "#a75d55", "Cardiopulmonary failure", "Recurrent or persistent hypotension with cardiogenic shock."),
+    ("E2", "#a75d55", "Cardiopulmonary failure", "Refractory cardiogenic shock or arrest without ROSC after 30 min."),
+]
+PE_R = [
+    ("C", "#7fafcb", "SpO₂ &lt;90%, RR ≥30 or need for supplemental O₂"),
+    ("D", "#be9a5e", "&gt;6 L/min nasal cannula or nonrebreather"),
+    ("E", "#a75d55", "Hypoxemic or ventilatory respiratory failure (noninvasive or invasive positive-pressure ventilation)"),
+]
+
+
+def pe_category_host() -> str:
+    """The 2026 AHA/ACC acute PE category flow, shown in the Calculators page when
+    "PE Clinical Category" is picked in the Pulmonary tab. Logic: the app's
+    PeCategoryEngine compiled to pe_category_engine.js; pe_category.js draws it."""
+    sub = "".join(f'<tr><td><i style="--sev:{c}">{k}</i></td><td><small>{e(n)}</small>{e(d)}</td></tr>'
+                  for k, c, n, d in PE_SUBGROUPS)
+    rr = "".join(f'<tr><td><i style="--sev:{c}">{k}</i></td><td>{d}</td></tr>' for k, c, d in PE_R)
+    return f"""<section class="pe-host" data-pe-host hidden aria-label="PE clinical category">
+    <div class="pe-intro">
+      <p>Answer a few questions to place a patient in the 2026 AHA/ACC guideline's A–E clinical categories, with the recommendations for each.</p>
+      <p class="pe-intro-links"><a href="https://doi.org/10.1161/CIR.0000000000001415" rel="noopener" target="_blank">Read the guideline ↗</a>
+        <button type="button" class="pe-link" data-pe-reset>Start over</button></p>
+    </div>
+    <div class="calc-layout pe-layout">
+      <form class="pe-form" data-pe-form onsubmit="return false" autocomplete="off"></form>
+      <div class="pe-result" data-pe-result aria-live="polite"></div>
+    </div>
+    <details class="pe-ref">
+      <summary>Reference and sources</summary>
+      <p>Ten subgroups from subclinical (A) to cardiopulmonary failure (E). Adding “R” to C, D or E gives 17 possible labels.</p>
+      <h3>Subgroups</h3>
+      <table>{sub}</table>
+      <h3>Add “R” when</h3>
+      <table>{rr}</table>
+      <p class="muted">Elevated severity score: PESI &gt;85 (class III–V), sPESI ≥1, Hestia ≥1 or Bova &gt;4. Transient hypotension: SBP &lt;90 mm Hg or a fall &gt;40 mm Hg lasting under 15 minutes or responding to IV fluids.</p>
+      <p class="muted">Category definitions follow the guideline's Figure 2; recommendations, classes of recommendation (COR) and levels of evidence (LOE) follow its recommendation tables (sections 3.2, 4.1–4.4 and 5.1) and Figure 3, restated in our own words. When findings conflict, the category follows the most severe indicator, as the guideline directs. The categories rest largely on expert opinion and are not yet validated. Not affiliated with or endorsed by the AHA or ACC.</p>
+      <p class="muted">Source: Creager MA, et al. 2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults. <a href="https://doi.org/10.1161/CIR.0000000000001415" rel="noopener" target="_blank">Circulation 2026;153:e977–e1051</a> · <a href="https://doi.org/10.1016/j.jacc.2025.11.005" rel="noopener" target="_blank">JACC 2026;87:1626–1710</a>.</p>
+    </details>
+  </section>"""
 
 
 # ---------------------------------------------------------------- periprocedural
