@@ -13,7 +13,7 @@
 #   ANTHROPIC_API_KEY         summaries (Claude Haiku 5.5); without it papers go out as title and link
 #   NCBI_API_KEY              optional, raises the PubMed rate limit
 # Repository variables (Settings > Secrets and variables > Actions > Variables):
-#   MAIL_FROM                 e.g. guidewIRe Reads <reads@guidewireapp.com>
+#   MAIL_FROM                 (variable or secret) e.g. guidewIRe Reads <reads@guidewireapp.com>
 #   MAIL_REPLY_TO             optional, defaults to team@guidewireapp.com
 #   MAIL_POSTAL_ADDRESS       optional, shown in every issue's footer
 name: Newsletter
@@ -61,7 +61,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
-          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          MAIL_FROM: ${{ vars.MAIL_FROM || secrets.MAIL_FROM }}
           MAIL_REPLY_TO: ${{ vars.MAIL_REPLY_TO }}
           MAIL_POSTAL_ADDRESS: ${{ vars.MAIL_POSTAL_ADDRESS }}
           STEP: ${{ inputs.step || 'auto' }}
