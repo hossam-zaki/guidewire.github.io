@@ -226,7 +226,7 @@ def config_from_env(dry_run: bool) -> dict:
         if not dry_run:
             sys.exit("Set NEWSLETTER_SECRET: it signs the confirm and unsubscribe links.")
         secret = "dry-run-secret"
-    return {"site": os.environ.get("SITE_URL", "https://hossamzaki.com/guidewire.github.io").rstrip("/"),
+    return {"site": os.environ.get("SITE_URL", "https://guidewireapp.com").rstrip("/"),
             "secret": secret, "postal": os.environ.get("MAIL_POSTAL_ADDRESS", ""),
             "reply_to": os.environ.get("MAIL_REPLY_TO", "team@guidewireapp.com")}
 

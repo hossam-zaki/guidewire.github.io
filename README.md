@@ -4,8 +4,8 @@ Marketing site for the guidewIRe app: a landing page with email sign-up, a
 public library of every procedure guide built from the app's Firestore data, and
 IR Stepwise, interactive procedure walkthroughs with simulated angiograms.
 
-Live at https://hossamzaki.com/guidewire.github.io/ (GitHub Pages, under the custom domain
-on the hossam-zaki user site).
+Live at https://guidewireapp.com/ (GitHub Pages; the old address,
+https://hossamzaki.com/guidewire.github.io/, redirects there).
 
 ## How it deploys
 
