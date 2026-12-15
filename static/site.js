@@ -78,6 +78,87 @@
     });
   });
 
+  // ---------- guidewIRe Reads: newsletter sign-up, confirm and unsubscribe ----------
+  // The form writes {email, lists, source, createdAt} to reading_signups; the confirm and
+  // unsubscribe pages write {action, sub, token, createdAt} to reading_actions. Both are
+  // create-only for the public (rules in config.js). reading/newsletter.py does the rest.
+  function firestoreUrl(collection) {
+    const cfg = window.GUIDEWIRE_SIGNUP || {};
+    if (!cfg.apiKey || !cfg.projectId) throw new Error("not-configured");
+    return "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId) +
+      "/databases/(default)/documents/" + encodeURIComponent(collection) + "?key=" + encodeURIComponent(cfg.apiKey);
+  }
+
+  async function postDoc(collection, fields) {
+    const res = await fetch(firestoreUrl(collection), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: fields }),
+    });
+    if (!res.ok) throw new Error("http-" + res.status);
+  }
+
+  document.querySelectorAll("form[data-newsletter]").forEach(function (form) {
+    const input = form.querySelector("input[type=email]");
+    const button = form.querySelector("button[type=submit]");
+    const status = form.querySelector(".signup-status");
+    function setStatus(text, kind) { status.textContent = text; status.dataset.kind = kind || ""; }
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const email = input.value.trim().toLowerCase();
+      const lists = Array.prototype.map.call(form.querySelectorAll("input[name=lists]:checked"), function (c) { return c.value; });
+      if (!lists.length) { setStatus("Choose at least one: new papers or a seminal paper.", "error"); return; }
+      if (!EMAIL_RE.test(email) || email.length > 253) { setStatus("Enter a valid email address.", "error"); input.focus(); return; }
+      button.disabled = true;
+      setStatus("Saving…", "");
+      try {
+        const cfg = window.GUIDEWIRE_SIGNUP || {};
+        await postDoc(cfg.readingSignups || "reading_signups", {
+          email: { stringValue: email },
+          lists: { arrayValue: { values: lists.map(function (v) { return { stringValue: v }; }) } },
+          source: { stringValue: form.dataset.newsletter || "reading" },
+          createdAt: { timestampValue: new Date().toISOString() },
+        });
+        form.classList.add("is-done");
+        input.value = "";
+        setStatus("Almost done: check your inbox for a confirmation email within the hour.", "ok");
+        track("sign_up", { method: "newsletter:" + (form.dataset.newsletter || "reading") });
+      } catch (err) {
+        setStatus(err.message === "not-configured" ? "Sign-ups aren't connected yet. Please check back soon."
+          : "Something went wrong. Please try again.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-reading-action]").forEach(async function (root) {
+    const action = root.dataset.readingAction;
+    const title = root.querySelector("[data-ra-title]");
+    const lede = root.querySelector("[data-ra-lede]");
+    const q = new URLSearchParams(location.search);
+    const sub = q.get("s") || "", tok = q.get("t") || "";
+    function show(t, l) { title.textContent = t; lede.textContent = l; }
+    if (!/^[0-9a-f]{24}$/.test(sub) || !/^[0-9a-f]{32}$/.test(tok)) {
+      show("That link doesn't look right", "Open the link straight from the email, or email team@guidewireapp.com and we'll sort it out.");
+      return;
+    }
+    try {
+      const cfg = window.GUIDEWIRE_SIGNUP || {};
+      await postDoc(cfg.readingActions || "reading_actions", {
+        action: { stringValue: action }, sub: { stringValue: sub }, token: { stringValue: tok },
+        createdAt: { timestampValue: new Date().toISOString() },
+      });
+      if (action === "confirm") {
+        show("You're subscribed", "Thanks for confirming. Your first issue of guidewIRe Reads arrives on Monday morning.");
+        track("newsletter_confirm", {});
+      } else {
+        show("You're unsubscribed", "You won't get any more issues of guidewIRe Reads. Changed your mind? Sign up again on the reading list.");
+        track("newsletter_unsubscribe", {});
+      }
+    } catch (err) {
+      show("Something went wrong", "Please try the link again in a minute, or email team@guidewireapp.com.");
+    }
+  });
+
   // ---------- Contributor / editor applications ----------
   async function saveDoc(collection, fields) {
     const cfg = window.GUIDEWIRE_SIGNUP || {};

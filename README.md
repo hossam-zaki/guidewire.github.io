@@ -104,6 +104,12 @@ MDCalc), and `tests/calculators_vs_app.test.js` runs every case in the app's
 `calculator_verification/` files through the site's page code. Commit the
 result, then retake the `static/screens/` shots if the app's look changed.
 
+## guidewIRe Reads (/reading/)
+
+The IR reading list (43 seminal papers, plus new JVIR and CVIR papers) and a weekly email of
+both, sent by `.github/workflows/newsletter.yml`. Code, data and the launch checklist are in
+[`reading/README.md`](reading/README.md). Check it with `python3 tests/test_reading.py`.
+
 ## Email sign-ups
 
 The forms write to the Firestore collection `waitlist` in `guidewire-d3be6`,
