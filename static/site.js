@@ -159,6 +159,22 @@
     }
   });
 
+  // A "Full summary" link in the weekly email points at /reading/#p-<PMID>: open that paper's
+  // summary (and the "Show N more" fold it may sit in), then scroll to it.
+  function openPaperFromHash() {
+    const m = /^#p-(\d+)$/.exec(location.hash);
+    const item = m && document.getElementById("p-" + m[1]);
+    if (!item) return;
+    const fold = item.closest("details");
+    if (fold) fold.open = true;
+    const more = item.querySelector("details.rd-more");
+    if (more) more.open = true;
+    item.classList.add("rd-flash");
+    item.scrollIntoView({ block: "start" });
+  }
+  openPaperFromHash();
+  window.addEventListener("hashchange", openPaperFromHash);
+
   // ---------- Contributor / editor applications ----------
   async function saveDoc(collection, fields) {
     const cfg = window.GUIDEWIRE_SIGNUP || {};
