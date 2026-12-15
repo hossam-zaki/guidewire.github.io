@@ -12,7 +12,12 @@
 
   var root = typeof document !== "undefined" ? document.querySelector("[data-calculators]") : null;
   var DATA = null;
-  var state = { cat: 0, selected: {}, values: {} };
+  var state = { cat: 0, selected: {}, values: {}, pe: false };
+
+  // The 2026 AHA/ACC PE clinical category is a step-by-step flow, not a
+  // shared-input score, so picking it swaps the form for the flow
+  // (pe_category.js, the app's PeCategoryEngine compiled to JavaScript).
+  var PE_CATEGORY = "Pulmonary", PE_NAME = "PE Clinical Category", peMounted = false;
 
   // Sources shown under each result.
   var SRC = {
@@ -137,8 +142,15 @@
     var c = cat();
     root.querySelectorAll("[data-cat-tab]").forEach(function (b, i) { b.setAttribute("aria-selected", i === state.cat ? "true" : "false"); });
     root.querySelector("[data-calc-picks]").innerHTML = c.calculators.map(function (n) {
-      return '<button type="button" class="calc-pick" data-pick="' + esc(n) + '" aria-pressed="' + (!!state.selected[n]) + '" style="--c:' + c.color + '">' + esc(n) + "</button>";
-    }).join("");
+      return '<button type="button" class="calc-pick" data-pick="' + esc(n) + '" aria-pressed="' + (!state.pe && !!state.selected[n]) + '" style="--c:' + c.color + '">' + esc(n) + "</button>";
+    }).join("") + (c.name === PE_CATEGORY ? '<button type="button" class="calc-pick calc-pick-pe" data-pe-pick aria-pressed="' + state.pe +
+      '" style="--c:' + c.color + '">' + PE_NAME + ' <em>New</em></button>' : "");
+    root.querySelector(".calc-layout").hidden = state.pe;
+    var host = root.querySelector("[data-pe-host]");
+    if (host) {
+      host.hidden = !state.pe;
+      if (state.pe && !peMounted && window.GWPeFlow) { window.GWPeFlow.mount(host); peMounted = true; }
+    }
     renderFields(); renderResults();
   }
 
@@ -152,10 +164,23 @@
     DATA.categories.forEach(function (c, i) { if (want && c.calculators.indexOf(want) >= 0) { state.cat = i; state.selected[want] = true; } });
     if (!want) { var ci = parseInt(params.get("group"), 10); if (ci >= 0 && ci < DATA.categories.length) state.cat = ci; }
 
+    function openPe(scroll) {
+      DATA.categories.forEach(function (c, i) { if (c.name === PE_CATEGORY) state.cat = i; });
+      state.pe = true; state.selected = {};
+      render();
+      var pick = root.querySelector("[data-pe-pick]");
+      if (scroll) root.querySelector("[data-calc-tabs]").scrollIntoView({ behavior: "smooth", block: "start" });
+      pick.classList.remove("flash"); void pick.offsetWidth; pick.classList.add("flash");
+    }
+    if (params.get("calc") === "pe-category") openPe(false);
+
     root.addEventListener("click", function (e) {
+      var card = e.target.closest("[data-pe-open]");
+      if (card) { e.preventDefault(); history.replaceState(null, "", "?calc=pe-category"); openPe(true); return; }
       var t = e.target.closest("button"); if (!t) return;
-      if (t.dataset.catTab !== undefined) { state.cat = +t.dataset.catTab; state.selected = {}; render(); }
-      else if (t.dataset.pick) { state.selected[t.dataset.pick] = !state.selected[t.dataset.pick]; render(); }
+      if (t.dataset.catTab !== undefined) { state.cat = +t.dataset.catTab; state.selected = {}; state.pe = false; render(); }
+      else if (t.hasAttribute("data-pe-pick")) { state.pe = !state.pe; state.selected = {}; render(); }
+      else if (t.dataset.pick) { state.pe = false; state.selected[t.dataset.pick] = !state.selected[t.dataset.pick]; render(); }
       else if (t.dataset.bool) { var k = t.dataset.key, v = t.dataset.bool === "true"; state.values[k] = state.values[k] === v ? null : v; renderFields(); renderResults(); }
       else if (t.hasAttribute("data-calc-clear")) { state.values = {}; renderFields(); renderResults(); }
     });
