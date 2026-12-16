@@ -1,7 +1,6 @@
 {
- "source": "Prerounds IR core list (specialty-newsletter), imported by reading/import_prerounds.py",
+ "about": "guidewIRe's list of papers every interventional radiologist should know. Each paper is checked against PubMed or OpenAlex; summaries are written by Claude from the PubMed abstract and number-checked; 'after' lists the two most-cited later papers that cite it, from OpenAlex. Add papers with reading/add_seminal.py. Papers marked review: pending await an IR attending's read.",
  "digest_model": "claude-haiku-5-5",
- "digest_prompt": "digest-v3",
  "topics": [
   "Liver cancer",
   "Portal hypertension",
@@ -1603,6 +1602,435 @@
      "year": 2006,
      "pmid": "16462482",
      "doi": "10.1227/01.neu.0000194846.55984.c8"
+    }
+   ]
+  },
+  {
+   "pmid": "26898852",
+   "doi": "10.1016/s0140-6736(16)00163-x",
+   "title": "Endovascular thrombectomy after large-vessel ischaemic stroke: a meta-analysis of individual patient data from five randomised trials",
+   "journal": "Lancet",
+   "year": 2016,
+   "kind": "Meta-analysis",
+   "section": "seminal",
+   "tag": "stroke thrombectomy, pooled trials",
+   "topic": "Neuro",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Is endovascular thrombectomy beneficial across diverse patient populations with acute ischaemic stroke from proximal anterior circulation large-vessel occlusion?",
+    "design": "Meta-analysis of individual patient data pooled from five randomised trials (MR CLEAN, ESCAPE, REVASCAT, SWIFT PRIME and EXTEND IA) by the HERMES collaboration, using mixed-effects ordinal logistic regression.",
+    "patients": "1287 patients with acute ischaemic stroke caused by occlusion of the proximal anterior circulation, randomised to endovascular thrombectomy within 12 hours of symptom onset (634) or standard medical care (653).",
+    "primary": "Endovascular thrombectomy led to significantly reduced disability on the modified Rankin Scale at 90 days compared with control (adjusted common odds ratio 2.49, 95% CI 1.76-3.53; p<0.0001). The number needed to treat to reduce disability by at least one level was 2.6.",
+    "secondary": "No heterogeneity of treatment effect was seen across prespecified subgroups (p for interaction 0.43), including patients aged 80 years or older, those randomised more than 300 minutes after onset, and those not eligible for intravenous alteplase. Mortality at 90 days and rates of parenchymal haematoma and symptomatic intracranial haemorrhage did not differ between groups.",
+    "caveats": "",
+    "takeaway": "Thrombectomy benefits most patients with large-vessel proximal anterior circulation stroke, regardless of age, timing, alteplase eligibility or location."
+   },
+   "why": "Pooled individual patient data from five randomised trials asked whether endovascular thrombectomy works across diverse stroke patients, and found reduced disability at 90 days in most subgroups studied.",
+   "after": [
+    {
+     "title": "Guidelines for the Early Management of Patients With Acute Ischemic Stroke: 2019 Update to the 2018 Guidelines for the Early Management of Acute Ischemic Stroke: A Guideline for Healthcare Professionals From the American Heart Association/American Stroke Association",
+     "journal": "Stroke",
+     "year": 2019,
+     "pmid": "31662037",
+     "doi": "10.1161/str.0000000000000211"
+    },
+    {
+     "title": "Thrombectomy 6 to 24 Hours after Stroke with a Mismatch between Deficit and Infarct",
+     "journal": "New England Journal of Medicine",
+     "year": 2017,
+     "pmid": "29129157",
+     "doi": "10.1056/nejmoa1706442"
+    }
+   ]
+  },
+  {
+   "pmid": "36762865",
+   "doi": "10.1056/nejmoa2214403",
+   "title": "Trial of Endovascular Thrombectomy for Large Ischemic Strokes",
+   "journal": "N Engl J Med",
+   "year": 2023,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "large-core stroke thrombectomy",
+   "topic": "Neuro",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Does endovascular thrombectomy improve functional outcomes in patients with large ischemic strokes compared with medical care alone?",
+    "design": "Prospective, randomized, open-label, adaptive, international trial, stopped early for efficacy.",
+    "patients": "Patients with stroke due to occlusion of the internal carotid artery or the first segment of the middle cerebral artery, treated within 24 hours of onset, with a large ischemic-core volume. A total of 178 patients were assigned to thrombectomy and 174 to medical care.",
+    "primary": "The generalized odds ratio for a shift toward better modified Rankin scale scores at 90 days favored thrombectomy (1.51; 95% CI 1.20 to 1.89; P<0.001).",
+    "secondary": "Functional independence was 20% in the thrombectomy group versus 7% in the medical-care group (relative risk 2.97; 95% CI 1.60 to 5.51). Mortality was similar in the two groups. Symptomatic intracranial hemorrhage occurred in 1 thrombectomy patient and 2 medical-care patients.",
+    "caveats": "Thrombectomy was associated with vascular complications, including access-site complications, dissection, cerebral-vessel perforation and transient vasospasm.",
+    "takeaway": "In large ischemic strokes, thrombectomy improved functional outcome over medical care alone, but carried vascular complication risks that trainees must weigh."
+   },
+   "why": "This randomized trial asked whether endovascular thrombectomy within 24 hours helps patients with large ischemic strokes from internal carotid or first middle cerebral artery occlusion. It found better functional outcomes than medical care alone, with vascular complications.",
+   "after": [
+    {
+     "title": "Trial of Endovascular Therapy for Acute Ischemic Stroke with Large Infarct",
+     "journal": "New England Journal of Medicine",
+     "year": 2023,
+     "pmid": "36762852",
+     "doi": "10.1056/nejmoa2213379"
+    },
+    {
+     "title": "2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke: A Guideline From the American Heart Association/American Stroke Association",
+     "journal": "Stroke",
+     "year": 2026,
+     "pmid": "41582814",
+     "doi": "10.1161/str.0000000000000513"
+    }
+   ]
+  },
+  {
+   "pmid": "20505173",
+   "doi": "10.1056/nejmoa0912321",
+   "title": "Stenting versus endarterectomy for treatment of carotid-artery stenosis",
+   "journal": "N Engl J Med",
+   "year": 2010,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "carotid stenting",
+   "topic": "Neuro",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Is carotid-artery stenting or carotid endarterectomy better for treating carotid-artery stenosis?",
+    "design": "Randomized trial in which patients were assigned to carotid-artery stenting or carotid endarterectomy.",
+    "patients": "2502 patients with symptomatic or asymptomatic carotid stenosis.",
+    "primary": "The primary composite end point of stroke, myocardial infarction, or death did not differ significantly between groups, at 7.2% with stenting and 6.8% with endarterectomy over an estimated 4 years.",
+    "secondary": "Stroke or death at 4 years was 6.4% with stenting and 4.7% with endarterectomy (hazard ratio 1.50, P=0.03). Periprocedural stroke was higher with stenting (4.1% vs 2.3%) and periprocedural myocardial infarction was higher with endarterectomy (1.1% vs 2.3%). Later ipsilateral stroke was similarly low in both groups.",
+    "caveats": "",
+    "takeaway": "Stenting and endarterectomy had similar composite outcomes, but stenting carried more periprocedural stroke and endarterectomy more periprocedural myocardial infarction."
+   },
+   "why": "This trial compared carotid stenting with carotid endarterectomy for symptomatic and asymptomatic carotid stenosis. The primary composite of stroke, myocardial infarction, or death at 4 years did not differ significantly, but periprocedural stroke was higher with stenting and periprocedural myocardial infarction was higher with endarterectomy.",
+   "after": [
+    {
+     "title": "2014 ESC/EACTS Guidelines on myocardial revascularization",
+     "journal": "European Heart Journal",
+     "year": 2014,
+     "pmid": "25173339",
+     "doi": "10.1093/eurheartj/ehu278"
+    },
+    {
+     "title": "Guidelines for the Prevention of Stroke in Patients With Stroke and Transient Ischemic Attack: A Guideline for Healthcare Professionals From the American Heart Association/American Stroke Association",
+     "journal": "Stroke",
+     "year": 2014,
+     "pmid": "24788967",
+     "doi": "10.1161/str.0000000000000024"
+    }
+   ]
+  },
+  {
+   "pmid": "33166497",
+   "doi": "10.1016/s2468-1253(20)30290-9",
+   "title": "Personalised versus standard dosimetry approach of selective internal radiation therapy in patients with locally advanced hepatocellular carcinoma (DOSISPHERE-01): a randomised, multicentre, open-label phase 2 trial",
+   "journal": "Lancet Gastroenterol Hepatol",
+   "year": 2020,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "Y-90 personalized dosimetry",
+   "topic": "Liver cancer",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Does personalised dosimetry improve selective internal radiation therapy with yttrium-90 glass microspheres compared with standard dosimetry in locally advanced hepatocellular carcinoma?",
+    "design": "Randomised, multicentre, open-label phase 2 trial with 1:1 random assignment at four centres in France.",
+    "patients": "60 randomly assigned patients with unresectable locally advanced hepatocellular carcinoma, with 56 treated (28 per group) in the modified intention-to-treat population.",
+    "primary": "Objective response rate in the index lesion at 3 months was 71% (20 of 28) with personalised dosimetry versus 36% (10 of 28) with standard dosimetry (p=0.0074).",
+    "secondary": "Serious adverse events occurred in 20% of patients receiving personalised dosimetry and 33% receiving standard dosimetry. One treatment-related death occurred in each group.",
+    "caveats": "Investigators, patients and study staff were not masked to treatment.",
+    "takeaway": "Personalised yttrium-90 dosimetry targeting the index lesion improved response rates over standard lobar dosing in locally advanced hepatocellular carcinoma."
+   },
+   "why": "This randomised phase 2 trial asked whether personalised yttrium-90 dosimetry improves selective internal radiation therapy for locally advanced hepatocellular carcinoma over standard dosimetry, finding a higher objective response rate in the personalised group (71% vs 36%).",
+   "after": [
+    {
+     "title": "AASLD Practice Guidance on prevention, diagnosis, and treatment of hepatocellular carcinoma",
+     "journal": "Hepatology",
+     "year": 2023,
+     "pmid": "37199193",
+     "doi": "10.1097/hep.0000000000000466"
+    },
+    {
+     "title": "EASL Clinical Practice Guidelines on the management of hepatocellular carcinoma",
+     "journal": "Journal of Hepatology",
+     "year": 2024,
+     "pmid": "39690085",
+     "doi": "10.1016/j.jhep.2024.08.028"
+    }
+   ]
+  },
+  {
+   "pmid": "39798579",
+   "doi": "10.1016/s0140-6736(24)02551-0",
+   "title": "Durvalumab with or without bevacizumab with transarterial chemoembolisation in hepatocellular carcinoma (EMERALD-1): a multiregional, randomised, double-blind, placebo-controlled, phase 3 study",
+   "journal": "Lancet",
+   "year": 2025,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "TACE with immunotherapy",
+   "topic": "Liver cancer",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Does adding durvalumab with or without bevacizumab to transarterial chemoembolisation improve progression-free survival in unresectable hepatocellular carcinoma amenable to embolisation?",
+    "design": "Multiregional, randomised, double-blind, placebo-controlled, phase 3 trial (EMERALD-1) with patients randomly assigned 1:1:1 to durvalumab plus bevacizumab, durvalumab plus placebo, or placebo alone, all with transarterial chemoembolisation (TACE).",
+    "patients": "616 adults aged 18 years or older with unresectable hepatocellular carcinoma amenable to embolisation, Eastern Cooperative Oncology Group performance status 0 or 1, and at least one measurable intrahepatic lesion, enrolled at 157 sites in 18 countries.",
+    "primary": "Median progression-free survival was 15.0 months with durvalumab plus bevacizumab versus 8.2 months with placebo, with a hazard ratio of 0.77 (95% CI 0.61-0.98; two-sided p=0.032).",
+    "secondary": "Durvalumab plus placebo versus placebo alone gave a progression-free survival hazard ratio of 0.94 (95% CI 0.75-1.19; p=0.64), with median progression-free survival of 10.0 months versus 8.2 months. Overall survival and patient-reported outcomes were not yet reported.",
+    "caveats": "Overall survival and patient-reported outcomes will be reported in a later publication, and the study is closed to accrual.",
+    "takeaway": "Adding durvalumab plus bevacizumab to TACE prolonged progression-free survival versus TACE alone, but overall survival data are still pending."
+   },
+   "why": "It asked whether adding durvalumab, with or without bevacizumab, to transarterial chemoembolisation improves progression-free survival in unresectable hepatocellular carcinoma; durvalumab plus bevacizumab did, while durvalumab plus placebo did not.",
+   "after": [
+    {
+     "title": "Transarterial chemoembolisation combined with lenvatinib plus pembrolizumab versus dual placebo for unresectable, non-metastatic hepatocellular carcinoma (LEAP-012): a multicentre, randomised, double-blind, phase 3 study",
+     "journal": "The Lancet",
+     "year": 2025,
+     "pmid": "39798578",
+     "doi": "10.1016/s0140-6736(24)02575-3"
+    },
+    {
+     "title": "Hepatocellular carcinoma: ESMO Clinical Practice Guideline for diagnosis, treatment and follow-up",
+     "journal": "Annals of Oncology",
+     "year": 2025,
+     "pmid": "39986353",
+     "doi": "10.1016/j.annonc.2025.02.006"
+    }
+   ]
+  },
+  {
+   "pmid": "29503247",
+   "doi": "10.1016/s2468-1253(18)30029-3",
+   "title": "Efficacy of microwave ablation versus radiofrequency ablation for the treatment of hepatocellular carcinoma in patients with chronic liver disease: a randomised controlled phase 2 trial",
+   "journal": "Lancet Gastroenterol Hepatol",
+   "year": 2018,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "microwave vs radiofrequency ablation",
+   "topic": "Liver cancer",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Is microwave ablation more effective than radiofrequency ablation for hepatocellular carcinoma lesions of 4 cm or smaller in patients with chronic liver disease?",
+    "design": "Randomised controlled, single-blinded phase 2 trial at four tertiary university centres in France and Switzerland.",
+    "patients": "152 patients with chronic liver disease and hepatocellular carcinoma with up to three lesions of 4 cm or smaller who were not eligible for surgery, randomised to microwave ablation (76) or radiofrequency ablation (76).",
+    "primary": "At 2 years, local tumour progression occurred in 6% of microwave ablation lesions and 12% of radiofrequency ablation lesions (risk ratio 1.62, 95% CI 0.66 to 3.94; p=0.27), so no significant difference was found.",
+    "secondary": "Complications were infrequent: two grade 4 events of arterial bleeding requiring embolisation occurred in the microwave ablation group, and three grade 3 complications occurred in the radiofrequency ablation group. No treatment-related deaths were reported.",
+    "caveats": "Physicians were not masked to treatment because the devices used were different. All analyses were done in the per-protocol population.",
+    "takeaway": "Microwave ablation was not more effective than radiofrequency ablation for small hepatocellular carcinoma, and local progression at 2 years was low with both percutaneous methods."
+   },
+   "why": "This randomised phase 2 trial compared microwave ablation with radiofrequency ablation for hepatocellular carcinoma lesions of 4 cm or smaller in patients not suitable for surgery. It found no significant difference in 2-year local tumour progression, which was low with both methods.",
+   "after": [
+    {
+     "title": "Guidelines for the Diagnosis and Treatment of Primary Liver Cancer (2022 Edition)",
+     "journal": "Liver Cancer",
+     "year": 2023,
+     "pmid": "37901768",
+     "doi": "10.1159/000530495"
+    },
+    {
+     "title": "2022 KLCA-NCC Korea practice guidelines for the management of hepatocellular carcinoma",
+     "journal": "Clinical and Molecular Hepatology",
+     "year": 2022,
+     "pmid": "42618020",
+     "doi": "10.3350/cmh.2026.0943"
+    }
+   ]
+  },
+  {
+   "pmid": "39848272",
+   "doi": "10.1016/s1470-2045(24)00660-0",
+   "title": "Thermal ablation versus surgical resection of small-size colorectal liver metastases (COLLISION): an international, randomised, controlled, phase 3 non-inferiority trial",
+   "journal": "Lancet Oncol",
+   "year": 2025,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "ablation vs resection, colorectal metastases",
+   "topic": "Liver cancer",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Is thermal ablation non-inferior to surgical resection for small-size resectable colorectal liver metastases?",
+    "design": "International randomised, controlled, phase 3 non-inferiority trial with stratification by centre and disease burden, stopped early after a preplanned interim analysis.",
+    "patients": "300 adults with ten or fewer colorectal liver metastases of 3 cm or less and no extrahepatic metastases, from 14 centres in the Netherlands, Belgium and Italy, randomly assigned 1:1 to thermal ablation (148) or surgical resection (148 in the control group).",
+    "primary": "Overall survival was not significantly different between groups (hazard ratio 1.05; 95% CI 0.69-1.58; p=0.83), with a conditional likelihood of proving non-inferiority of 90.5%.",
+    "secondary": "Local control was non-inferior (hazard ratio 0.13, 95% CI 0.02-1.06; p=0.057). Adverse events occurred in 19% of the ablation group versus 46% of the resection group (p<0.0001), and serious adverse events in 7% versus 20%. There were no treatment-related deaths in the ablation group and three in the resection group.",
+    "caveats": "The trial was stopped early at the interim analysis, and median overall survival and median local control were not reached in either group.",
+    "takeaway": "For small resectable colorectal liver metastases, thermal ablation matched resection on survival and had fewer adverse events, so treatment should be individualised."
+   },
+   "why": "This trial asked whether thermal ablation is non-inferior to surgical resection for small colorectal liver metastases, and it stopped early after finding ablation non-inferior for overall survival and with fewer adverse events, challenging the assumption that ablation is reserved for unresectable disease.",
+   "after": [
+    {
+     "title": "Software-based versus visual assessment of the minimal ablative margin in patients with liver tumours undergoing percutaneous thermal ablation (COVER-ALL): a randomised phase 2 trial",
+     "journal": "The Lancet. Gastroenterology & hepatology",
+     "year": 2025,
+     "pmid": "40090348",
+     "doi": "10.1016/s2468-1253(25)00024-x"
+    },
+    {
+     "title": "EORTC consensus recommendations on the optimal management of colorectal cancer liver metastases",
+     "journal": "Cancer Treatment Reviews",
+     "year": 2025,
+     "pmid": "40179590",
+     "doi": "10.1016/j.ctrv.2025.102926"
+    }
+   ]
+  },
+  {
+   "pmid": "39470698",
+   "doi": "10.1161/circulationaha.124.072364",
+   "title": "Large-Bore Mechanical Thrombectomy Versus Catheter-Directed Thrombolysis in the Management of Intermediate-Risk Pulmonary Embolism: Primary Results of the PEERLESS Randomized Controlled Trial",
+   "journal": "Circulation",
+   "year": 2024,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "PE mechanical thrombectomy",
+   "topic": "Veins and PE",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Does large-bore mechanical thrombectomy compare with catheter-directed thrombolysis for intermediate-risk pulmonary embolism?",
+    "design": "Prospective, multicenter, randomized controlled trial randomizing patients 1:1 to large-bore mechanical thrombectomy (LBMT) or catheter-directed thrombolysis (CDT).",
+    "patients": "550 patients with intermediate-risk pulmonary embolism with right ventricular dilatation and additional clinical risk factors.",
+    "primary": "The hierarchal win ratio composite end point favored LBMT over CDT (win ratio 5.01), with fewer episodes of clinical deterioration and/or bailout and less postprocedural intensive care unit use.",
+    "secondary": "No significant differences in mortality, intracranial hemorrhage or major bleeding were seen; a secondary win ratio of the first four components was 1.34. At 24 hours, LBMT patients had lower respiratory rate and fewer moderate to severe dyspnea and right ventricular dysfunction, and shorter hospital stays and fewer readmissions, while 30-day mortality was similar.",
+    "caveats": "",
+    "takeaway": "In intermediate-risk pulmonary embolism, large-bore mechanical thrombectomy reduced deterioration and intensive care use versus catheter-directed thrombolysis without added mortality or bleeding."
+   },
+   "why": "PEERLESS randomized 550 patients with intermediate-risk pulmonary embolism to large-bore mechanical thrombectomy or catheter-directed thrombolysis, finding that thrombectomy had better composite outcomes, less ICU use and fewer clinical deteriorations, with no difference in mortality or bleeding.",
+   "after": [
+    {
+     "title": "2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults: A Report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines",
+     "journal": "Circulation",
+     "year": 2026,
+     "pmid": "41712677",
+     "doi": "10.1161/cir.0000000000001415"
+    },
+    {
+     "title": "Randomized Controlled Trial of Mechanical Thrombectomy With Anticoagulation Versus Anticoagulation Alone for Acute Intermediate-High Risk Pulmonary Embolism: Primary Outcomes From the STORM-PE Trial",
+     "journal": "Circulation",
+     "year": 2025,
+     "pmid": "41183181",
+     "doi": "10.1161/circulationaha.125.077232"
+    }
+   ]
+  },
+  {
+   "pmid": "25251616",
+   "doi": "10.1056/nejmoa1400781",
+   "title": "A randomized trial comparing treatments for varicose veins",
+   "journal": "N Engl J Med",
+   "year": 2014,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "varicose vein treatments",
+   "topic": "Veins and PE",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "How do ultrasound-guided foam sclerotherapy, endovenous laser ablation, and surgery compare for treating primary varicose veins?",
+    "design": "Randomized trial at 11 centers in the United Kingdom.",
+    "patients": "798 participants with primary varicose veins.",
+    "primary": "At 6 months, disease-specific quality of life was slightly worse after foam treatment than after surgery, and similar between laser and surgery; generic quality of life did not differ significantly.",
+    "secondary": "Procedural complications were similar for foam (6%) and surgery (7%) but lower for laser (1%) than surgery. Serious adverse events were about 3% in all groups. Successful ablation of the main saphenous vein trunks was less common with foam than surgery.",
+    "caveats": "",
+    "takeaway": "Laser and surgery had similar quality of life, but laser caused fewer procedural complications, while foam sclerotherapy achieved lower saphenous vein ablation rates."
+   },
+   "why": "This randomized trial of 798 UK patients compared foam sclerotherapy, endovenous laser ablation, and surgery for varicose veins; quality of life was similar overall, laser had fewer complications, and foam had lower saphenous vein ablation success.",
+   "after": [
+    {
+     "title": "Editor's Choice – European Society for Vascular Surgery (ESVS) 2022 Clinical Practice Guidelines on the Management of Chronic Venous Disease of the Lower Limbs",
+     "journal": "European Journal of Vascular and Endovascular Surgery",
+     "year": 2022,
+     "pmid": "35027279",
+     "doi": "10.1016/j.ejvs.2021.12.024"
+    },
+    {
+     "title": "A Randomized Trial of Early Endovenous Ablation in Venous Ulceration",
+     "journal": "New England Journal of Medicine",
+     "year": 2018,
+     "pmid": "29688123",
+     "doi": "10.1056/nejmoa1801214"
+    }
+   ]
+  },
+  {
+   "pmid": "23171095",
+   "doi": "10.1056/nejmoa1207481",
+   "title": "Long-term comparison of endovascular and open repair of abdominal aortic aneurysm",
+   "journal": "N Engl J Med",
+   "year": 2012,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "EVAR long-term",
+   "topic": "Aorta and arteries",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Does elective endovascular repair of abdominal aortic aneurysm reduce long-term morbidity and mortality compared with open repair?",
+    "design": "Randomized trial with long-term follow-up of patients assigned to endovascular or open repair.",
+    "patients": "881 patients with asymptomatic abdominal aortic aneurysms who were candidates for both procedures, enrolled at 42 Veterans Affairs medical centers, aged 49 years or older.",
+    "primary": "All-cause mortality was the same in both groups, with 146 deaths in each (hazard ratio 0.97; 95% confidence interval 0.77 to 1.22; P=0.81).",
+    "secondary": "The perioperative mortality reduction with endovascular repair persisted at 2 and 3 years but not later. Aneurysm-related deaths were 2.3% with endovascular repair versus 3.7% with open repair (P=0.22). Six ruptures after endovascular repair were confirmed versus none after open repair (P=0.03). Age and treatment type interacted significantly (P=0.006), with survival higher under 70 years with endovascular repair.",
+    "caveats": "",
+    "takeaway": "Long-term survival was similar after endovascular and open aneurysm repair, but rupture after endovascular repair remained a concern."
+   },
+   "why": "This randomized trial of 881 veterans with asymptomatic abdominal aortic aneurysm compared long-term endovascular and open repair, finding similar overall survival, a perioperative survival benefit that faded, rupture concerns after endovascular repair, and age-related differences.",
+   "after": [
+    {
+     "title": "2014 ESC Guidelines on the diagnosis and treatment of aortic diseases: Document covering acute and chronic aortic diseases of the thoracic and abdominal aorta of the adult. The Task Force for the Diagnosis and Treatment of Aortic Diseases of the European Society of Cardiology (ESC)",
+     "journal": "European Heart Journal",
+     "year": 2014,
+     "pmid": "25173340",
+     "doi": "10.1093/eurheartj/ehu281"
+    },
+    {
+     "title": "The Society for Vascular Surgery practice guidelines on the care of patients with an abdominal aortic aneurysm",
+     "journal": "Journal of Vascular Surgery",
+     "year": 2017,
+     "pmid": "29268916",
+     "doi": "10.1016/j.jvs.2017.10.044"
+    }
+   ]
+  },
+  {
+   "pmid": "32813949",
+   "doi": "10.1056/nejmoa1914617",
+   "title": "Drug-Coated Balloons for Dysfunctional Dialysis Arteriovenous Fistulas",
+   "journal": "N Engl J Med",
+   "year": 2020,
+   "kind": "RCT",
+   "section": "seminal",
+   "tag": "dialysis fistula drug-coated balloons",
+   "topic": "Procedures",
+   "verified": "pubmed",
+   "review": "pending",
+   "digest": {
+    "question": "Do drug-coated balloons improve outcomes compared with standard balloons after angioplasty of dysfunctional hemodialysis arteriovenous fistulas?",
+    "design": "Prospective, single-blinded, 1:1 randomized trial at 29 international sites.",
+    "patients": "330 participants with new or restenotic lesions in native upper-extremity arteriovenous fistulas, randomized after successful high-pressure percutaneous transluminal angioplasty.",
+    "primary": "Target-lesion primary patency at 6 months was higher with drug-coated balloons than standard balloons (82.2% vs 59.5%; difference 22.8 percentage points; 95% CI 12.8 to 32.8; P<0.001).",
+    "secondary": "Drug-coated balloons were noninferior to standard balloons for serious access-circuit adverse events within 30 days (4.2% vs 4.4%; difference -0.2 percentage points; 95% CI -5.5 to 5.0). Sensitivity analyses confirmed the primary results.",
+    "caveats": "",
+    "takeaway": "In dysfunctional dialysis fistulas, paclitaxel drug-coated balloons improved 6-month target-lesion patency over standard balloons without increasing 30-day serious adverse events."
+   },
+   "why": "This randomized trial asked whether paclitaxel drug-coated balloons improve on standard balloon angioplasty for dysfunctional hemodialysis fistulas. Target-lesion primary patency at 6 months was higher with drug-coated balloons, and 30-day serious adverse events were noninferior.",
+   "after": [
+    {
+     "title": "A multicenter randomized controlled trial indicates that paclitaxel-coated balloons provide no benefit for arteriovenous fistulas",
+     "journal": "Kidney International",
+     "year": 2021,
+     "pmid": "33781793",
+     "doi": "10.1016/j.kint.2021.02.040"
+    },
+    {
+     "title": "Efficacy and Safety of Paclitaxel-Coated Balloon Angioplasty for Dysfunctional Arteriovenous Fistulas: A Multicenter Randomized Controlled Trial",
+     "journal": "American Journal of Kidney Diseases",
+     "year": 2021,
+     "pmid": "33418016",
+     "doi": "10.1053/j.ajkd.2020.11.022"
     }
    ]
   }

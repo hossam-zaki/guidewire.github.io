@@ -41,7 +41,7 @@
 //    }
 //
 // guidewIRe Reads (/reading/, reading/newsletter.py) needs two more rules in the same block. The
-// public can only add a sign-up or a confirm/unsubscribe click; only the newsletter job (Admin SDK,
+// public can only add a sign-up or an unsubscribe click (or a confirm click from an older email); only the newsletter job (Admin SDK,
 // which ignores these rules) reads them. reading_subscribers, reading_papers and reading_meta get
 // no rule at all, so the public can't read or write them.
 //

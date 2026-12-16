@@ -78,7 +78,7 @@
     });
   });
 
-  // ---------- guidewIRe Reads: newsletter sign-up, confirm and unsubscribe ----------
+  // ---------- guidewIRe Reads: newsletter sign-up and unsubscribe ----------
   // The form writes {email, lists, source, createdAt} to reading_signups; the confirm and
   // unsubscribe pages write {action, sub, token, createdAt} to reading_actions. Both are
   // create-only for the public (rules in config.js). reading/newsletter.py does the rest.
@@ -119,7 +119,7 @@
         });
         form.classList.add("is-done");
         input.value = "";
-        setStatus("Almost done: check your inbox for a confirmation email within the hour.", "ok");
+        setStatus("You're subscribed. Your first issue arrives Monday morning.", "ok");
         track("sign_up", { method: "newsletter:" + (form.dataset.newsletter || "reading") });
       } catch (err) {
         setStatus(err.message === "not-configured" ? "Sign-ups aren't connected yet. Please check back soon."

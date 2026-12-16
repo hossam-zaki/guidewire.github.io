@@ -720,3 +720,11 @@ a.cite:hover { text-decoration: underline; }
 .pe-intro p { margin: 0 0 6px; }
 .pe-intro-links { display: flex; gap: 18px; align-items: center; }
 .pe-intro-links a, .pe-link { color: var(--teal); text-decoration: none; font-weight: 600; font-size: 14px; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+.rd-area { color: var(--text-2); font-weight: 600; }
+.rd-guide { margin: 10px 0 0; font-size: 14px; }
+.rd-guide a { color: var(--teal-bright); font-weight: 600; text-decoration: none; }
+.rd-guide a:hover { text-decoration: underline; }
+.rd-issues-link { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 18px; font-size: 14px; }
+.rd-issues-link a:not(.btn) { color: var(--teal-bright); font-weight: 600; text-decoration: none; }
+.rd-featured .rd-new { background: var(--surface); border-radius: var(--r-card); padding: 20px; border: 0; }
+.rd-featured .rd-title { font-size: 20px; }

@@ -135,7 +135,7 @@ def fetch_abstracts(pmids, api_key=None, opener=urllib.request.urlopen):
 
 
 def journal_query(journals, start, end):
-    """esearch term: the specialty's core journals, entered PubMed between start and end, no letters etc.
+    """esearch term: the core journals (JVIR, CVIR), entered PubMed between start and end, no letters etc.
     journals: dicts with "issn" (matched by ISSN, the reliable way) or plain names (matched by [jour])."""
     terms = []
     for j in journals:
@@ -167,16 +167,24 @@ def display_name(article, journals):
     return article["journal"]
 
 
-def pull_new(journals, start, end, api_key=None, opener=urllib.request.urlopen):
-    """New papers from a specialty's core journals. Returns (papers, skipped {reason: count}).
-    Papers with no abstract yet are returned too: some journals (Gut, JBJS) send the abstract to
-    PubMed weeks later, and the weekly pull checks them again."""
-    pmids = search(journal_query(journals, start, end), api_key, opener)
+def topic_query(journals, terms, start, end, exclude_title=()):
+    """esearch term: papers in `journals` (by PubMed title abbreviation, [ta]) whose title or abstract
+    names one of `terms`, entered PubMed between start and end, with an abstract, no letters, case
+    reports etc. Used for IR papers published outside the IR journals."""
+    js = " OR ".join(f'"{j["abbr"]}"[ta]' for j in journals)
+    ts = " OR ".join(f"{t}[tiab]" if "*" in t else f'"{t}"[tiab]' for t in terms)
+    excl = " OR ".join([f'"{t}"[pt]' for t in EXCLUDE_TYPES + ["Case Reports"]] + [f'"{t}"[ti]' for t in exclude_title])
+    return (f'({js}) AND ({ts}) AND hasabstract AND ("{start.replace("-", "/")}"[edat] : '
+            f'"{end.replace("-", "/")}"[edat]) NOT ({excl})')
+
+
+def _pull(term, journals, start, end, api_key, opener, exclude=EXCLUDE_TYPES):
+    pmids = search(term, api_key, opener)
     papers, skipped = [], {}
     for a in efetch_articles(pmids, api_key, opener):
         a["journal"] = display_name(a, journals)
         reason = None
-        if set(a["pubtypes"]) & set(EXCLUDE_TYPES):
+        if set(a["pubtypes"]) & set(exclude):
             reason = "letter, comment or erratum"
         elif not a["date"] or not (start <= a["date"] <= end):
             reason = "outside dates"
@@ -185,3 +193,16 @@ def pull_new(journals, start, end, api_key=None, opener=urllib.request.urlopen):
         else:
             papers.append(a)
     return papers, skipped
+
+
+def pull_new(journals, start, end, api_key=None, opener=urllib.request.urlopen):
+    """New papers from the core journals. Returns (papers, skipped {reason: count}).
+    Papers with no abstract yet are returned too: some journals send the abstract to PubMed weeks
+    later, and the weekly pull checks them again."""
+    return _pull(journal_query(journals, start, end), journals, start, end, api_key, opener)
+
+
+def pull_topic(journals, terms, start, end, exclude_title=(), api_key=None, opener=urllib.request.urlopen):
+    """Papers on a topic (any of `terms`) from other journals. Returns (papers, skipped)."""
+    return _pull(topic_query(journals, terms, start, end, exclude_title), journals, start, end, api_key, opener,
+                 exclude=EXCLUDE_TYPES + ["Case Reports"])

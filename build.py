@@ -75,7 +75,8 @@ STEPWISE_FOR = {slug: proc for proc, (_, slugs) in STEPWISE_PROCS.items() for sl
 PERI = json.loads((STATIC / "periprocedural.json").read_text(encoding="utf-8"))
 READING = ROOT / "reading"  # guidewIRe Reads: the IR reading list and weekly email (reading/README.md)
 SEMINAL = json.loads((READING / "data" / "seminal.json").read_text(encoding="utf-8"))
-READING_PAPERS = "reading_papers"  # new JVIR/CVIR papers with digests, written by reading/newsletter.py
+READING_PAPERS = "reading_papers"  # new IR papers with digests, written by reading/newsletter.py
+READING_ISSUES = "reading_issues"  # one per weekly issue: which papers it carried
 READING_RECENT = READING / "data" / "recent.json"  # local snapshot used without --firestore
 READING_DAYS = 30  # how far back the page lists new papers
 READING_SHOWN = 10  # new papers shown before "Show more"
@@ -1137,6 +1138,27 @@ DIGEST_ROWS = (("question", "Question"), ("design", "Design"), ("patients", "Pat
                ("primary", "Main result"), ("secondary", "Other results"), ("caveats", "Limits"))
 
 
+def reading_item(p: dict, guides: dict, open_summary: bool = False) -> str:
+    """One new paper: journal, date, title, takeaway, a folded summary and its guidewIRe guide.
+    guides: {guide id: (name, url)} for the guides this build publishes."""
+    dg = p.get("digest") if p.get("digestStatus") == "ok" else None
+    take = f'<p class="rd-take">{e(dg["takeaway"])}</p>' if dg and dg.get("takeaway") else ""
+    kind = f'<span class="rd-kind">{e(p["kind"])}</span>' if p.get("kind") not in (None, "", "Other") else ""
+    area = f'<span class="rd-area">{e(dg["area"])}</span>' if dg and dg.get("area") else ""
+    when = date.fromisoformat(p["date"]).strftime("%b %d, %Y").replace(" 0", " ") if p.get("date") else ""
+    anchor = f' id="p-{e(str(p["pmid"]))}"' if p.get("pmid") else ""
+    g = guides.get((dg or {}).get("guide") or "")
+    guide = f'<p class="rd-guide"><a href="{e(g[1])}">guidewIRe guide: {e(g[0])} →</a></p>' if g else ""
+    details = digest_details(dg)
+    if open_summary and details:
+        details = details.replace('<details class="rd-more">', '<details class="rd-more" open>', 1)
+    return f"""<li class="rd-new"{anchor}>
+  <div class="rd-meta">{kind}{area}<span>{e(p.get('journal') or '')}</span><span>{e(when)}</span></div>
+  <a class="rd-title" href="{e(paper_link(p))}" rel="noopener" target="_blank">{e(p['title'])}</a>
+  {take}{details}{guide}
+</li>"""
+
+
 def digest_details(dg: dict | None, after: list | None = None) -> str:
     if not dg and not after:
         return ""
@@ -1154,7 +1176,7 @@ def reading_signup() -> str:
     return """<form class="signup rd-signup" data-newsletter="reading" id="subscribe" novalidate>
   <fieldset class="rd-lists">
     <legend class="muted">Every Monday, send me</legend>
-    <label class="rd-check"><input type="checkbox" name="lists" value="new" checked><span><strong>New papers</strong>The week's research from JVIR and CVIR, each with a one-line takeaway.</span></label>
+    <label class="rd-check"><input type="checkbox" name="lists" value="new" checked><span><strong>New papers</strong>The week's IR research from JVIR, CVIR and the major journals, led by the paper of the week.</span></label>
     <label class="rd-check"><input type="checkbox" name="lists" value="seminal" checked><span><strong>A seminal paper</strong>One paper every IR should know, with why it matters and what came after.</span></label>
   </fieldset>
   <div class="signup-row">
@@ -1162,25 +1184,18 @@ def reading_signup() -> str:
     <button class="btn" type="submit">Subscribe</button>
   </div>
   <p class="signup-status" role="status" aria-live="polite"></p>
-  <p class="rd-fine">Free. We'll email you once to confirm. Unsubscribe from any issue.</p>
+  <p class="rd-fine">Free. One email every Monday. Unsubscribe from any issue.</p>
 </form>"""
 
 
-def build_reading(new_papers: list[dict]) -> str:
+def build_reading(new_papers: list[dict], issues: list[dict] | None = None, guides: dict | None = None) -> str:
     seminal = SEMINAL["papers"]
     topics = [t for t in SEMINAL["topics"] if any(p["topic"] == t for p in seminal)]
+    guides = guides or {}
+    issues = issues or []
 
     def new_item(p: dict) -> str:
-        dg = p.get("digest") if p.get("digestStatus") == "ok" else None
-        take = f'<p class="rd-take">{e(dg["takeaway"])}</p>' if dg and dg.get("takeaway") else ""
-        kind = f'<span class="rd-kind">{e(p["kind"])}</span>' if p.get("kind") not in (None, "", "Other") else ""
-        when = date.fromisoformat(p["date"]).strftime("%b %d, %Y").replace(" 0", " ") if p.get("date") else ""
-        anchor = f' id="p-{e(str(p["pmid"]))}"' if p.get("pmid") else ""
-        return f"""<li class="rd-new"{anchor}>
-  <div class="rd-meta">{kind}<span>{e(p.get('journal') or '')}</span><span>{e(when)}</span></div>
-  <a class="rd-title" href="{e(paper_link(p))}" rel="noopener" target="_blank">{e(p['title'])}</a>
-  {take}{digest_details(dg)}
-</li>"""
+        return reading_item(p, guides)
 
     def seminal_card(p: dict) -> str:
         search = " ".join([p["title"], p["journal"], p["tag"], p["topic"], p["why"]]).lower()
@@ -1206,9 +1221,12 @@ def build_reading(new_papers: list[dict]) -> str:
                    f'<ol class="rd-new-list">{"".join(new_item(p) for p in rest)}</ol></details>' if rest else "")) \
         if new_papers else '<p class="empty">No new papers in the last month yet. Check back after the next update.</p>'
     journals = " and ".join(j["name"] for j in json.loads((READING / "data" / "journals.json").read_text(encoding="utf-8")))
+    n_major = len(json.loads((READING / "data" / "major_journals.json").read_text(encoding="utf-8"))["journals"])
+    latest = (f'<p class="rd-issues-link"><a class="btn btn-ghost" href="/reading/issues/{e(issues[0]["id"])}/">Read the latest issue</a> '
+              f'<a href="/reading/issues/">All past issues →</a></p>') if issues else ""
 
     return (head(f"Reading · {SITE_NAME}",
-                 "The seminal papers every interventional radiologist should know, and new papers from JVIR and CVIR. Get both by email every Monday.",
+                 "The seminal papers every interventional radiologist should know, and the week's new IR research from JVIR, CVIR and the major journals. Get both by email every Monday.",
                  "/reading/")
             + f"""
 <div class="wrap">
@@ -1225,8 +1243,9 @@ def build_reading(new_papers: list[dict]) -> str:
     <div class="section-head">
       <p class="eyebrow">New</p>
       <h2>New in IR</h2>
-      <p>Research from the {e(journals)} that reached PubMed in the last {READING_DAYS} days, newest first. Letters, comments and errata are left out.</p>
+      <p>Research from the {e(journals)}, and IR research from {n_major} major journals such as NEJM, the Lancet, JAMA, Radiology and the Journal of Hepatology, that reached PubMed in the last {READING_DAYS} days. Newest first; letters, comments and errata are left out.</p>
     </div>
+    {latest}
     {new_list}
   </section>
 
@@ -1245,10 +1264,88 @@ def build_reading(new_papers: list[dict]) -> str:
   <section class="rd-section rd-how">
     <h2>How this list is made</h2>
     <p>Every paper links to its PubMed record or DOI, and every citation was checked against PubMed or OpenAlex. No title, result or number here was written from memory.</p>
-    <p>The summaries are written by Claude, an AI model, from the paper's PubMed abstract only, and are checked by software: every number in a summary must appear in the abstract, or the summary is thrown away. They can still miss nuance or contain errors, so read the paper before relying on it. "What came after" lists the two most-cited later papers that cite each classic, from OpenAlex.</p>
+    <p>New papers come from PubMed every week: everything in JVIR and CVIR, and papers in {n_major} major journals whose title or abstract names an IR procedure. A paper from a major journal is kept only if it's about IR practice, not, say, a cardiac or drug trial that mentions a catheter in passing. Each issue carries the papers that haven't been in an issue before, so nothing is sent twice. The email leads with the strongest study of the week and four more, ranked by study type (trials and meta-analyses first), then journal, then newest, one paper per area when there are enough areas to go round; every other paper is on the issue's page. In a light week, the email fills up with papers from recent weeks that were only on the web. The search looks back two months, so a paper whose abstract reaches PubMed late still makes an issue.</p>
+    <p>The summaries are written by Claude, an AI model, from the paper's PubMed abstract only, and are checked by software: every number in a summary must appear in the abstract, or the summary is thrown away. Claude also tags each paper's area and the guidewIRe procedure guide it relates to. Summaries can still miss nuance or contain errors, so read the paper before relying on it. "What came after" lists the two most-cited later papers that cite each classic, from OpenAlex.</p>
     <p class="muted">Think a paper is missing? <a href="/contribute/">Tell us</a>.</p>
   </section>
   <p class="disclaimer">For education only. Not a substitute for clinical judgment or institutional protocols.</p>
+</div>
+""" + FOOT)
+
+
+def issue_label(iid: str) -> str:
+    d = date.fromisoformat(iid)
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def build_issue(issue: dict, papers: dict, guides: dict) -> str:
+    """One weekly issue on the web: what the email's 'View on the web' and 'Full summary' links open.
+    The seminal paper differs by subscriber, so the page carries only the new papers."""
+    iid = issue["id"]
+    featured = papers.get(issue.get("featured") or "")
+    listed = [papers[i] for i in issue.get("papers") or [] if i in papers]
+    more = [papers[i] for i in issue.get("more") or [] if i in papers]
+    earlier = [papers[i] for i in issue.get("earlier") or [] if i in papers]
+    parts = []
+    if featured:
+        parts.append(f'<section class="rd-section" id="featured"><div class="section-head"><p class="eyebrow">Paper of the week</p></div>'
+                     f'<ol class="rd-new-list rd-featured">{reading_item(featured, guides, open_summary=True)}</ol></section>')
+    if listed:
+        parts.append(f'<section class="rd-section" id="papers"><div class="section-head"><p class="eyebrow">Also new</p></div>'
+                     f'<ol class="rd-new-list">{"".join(reading_item(p, guides) for p in listed)}</ol></section>')
+    if earlier:
+        parts.append(f'<section class="rd-section" id="earlier"><div class="section-head"><p class="eyebrow">From recent weeks</p>'
+                     f'<p>Papers from earlier issues that were on the web but not in an email, sent this week to fill the room.</p></div>'
+                     f'<ol class="rd-new-list">{"".join(reading_item(p, guides) for p in earlier)}</ol></section>')
+    if more:
+        parts.append(f'<section class="rd-section" id="more"><div class="section-head"><p class="eyebrow">More this week</p>'
+                     f'<p>Papers that didn\'t fit in the email.</p></div>'
+                     f'<ol class="rd-new-list">{"".join(reading_item(p, guides) for p in more)}</ol></section>')
+    if not (featured or listed or more):
+        parts.insert(0, '<p class="empty">A quiet week: no new IR research reached PubMed with an abstract. Subscribers got their seminal paper.</p>')
+    n = (1 if featured else 0) + len(listed) + len(more)
+    desc = (f"{(featured.get('digest') or {}).get('headline') or featured['title']}, and {n - 1} more new IR papers." if featured
+            else "The week's new interventional radiology research.")
+    return (head(f"guidewIRe Reads · {issue_label(iid)} · {SITE_NAME}", desc, f"/reading/issues/{iid}/")
+            + f"""
+<div class="wrap">
+  <div class="page-head rd-head">
+    <div>
+      <div class="crumbs"><a href="/reading/">Reading</a> / <a href="/reading/issues/">Issues</a></div>
+      <p class="eyebrow">guidewIRe Reads</p>
+      <h1>{e(issue_label(iid))}</h1>
+      <p class="lede">{n} new paper{'' if n == 1 else 's'} in interventional radiology this week. Subscribers also got one paper from the <a href="/reading/#seminal">list every IR should know</a>.</p>
+    </div>
+    {reading_signup()}
+  </div>
+  {"".join(parts)}
+  <p class="disclaimer">Summaries are written by Claude from each paper's PubMed abstract and checked so every number matches it. They can contain errors: read the paper before acting on it. For education only.</p>
+</div>
+""" + FOOT)
+
+
+def build_issues_index(issues: list[dict], papers: dict) -> str:
+    rows = []
+    for it in issues:
+        f = papers.get(it.get("featured") or "")
+        n = (1 if f else 0) + len(it.get("papers") or []) + len(it.get("more") or [])
+        lead = ((f.get("digest") or {}).get("headline") or f["title"]) if f else "A quiet week"
+        rows.append(f'<li class="rd-new"><div class="rd-meta"><span>{e(issue_label(it["id"]))}</span><span>{n} paper{"" if n == 1 else "s"}</span></div>'
+                    f'<a class="rd-title" href="/reading/issues/{e(it["id"])}/">{e(lead)}</a></li>')
+    body = f'<ol class="rd-new-list">{"".join(rows)}</ol>' if rows else '<p class="empty">The first issue is on its way.</p>'
+    return (head(f"guidewIRe Reads issues · {SITE_NAME}", "Every weekly issue of guidewIRe Reads, the IR reading email.", "/reading/issues/")
+            + f"""
+<div class="wrap">
+  <div class="page-head rd-head">
+    <div>
+      <div class="crumbs"><a href="/reading/">Reading</a></div>
+      <p class="eyebrow">guidewIRe Reads</p>
+      <h1>Past issues</h1>
+      <p class="lede">Every Monday's new IR papers, with their summaries.</p>
+    </div>
+    {reading_signup()}
+  </div>
+  <section class="rd-section">{body}</section>
 </div>
 """ + FOOT)
 
@@ -1270,23 +1367,34 @@ def build_reading_action(kind: str) -> str:
 """ + FOOT)
 
 
-def load_reading_papers(firestore_cred: str | None, use_firestore: bool) -> list[dict]:
-    """New papers for /reading/, newest first: from Firestore (written by the newsletter job) or the local snapshot."""
-    papers = []
+def reading_relevant(p: dict) -> bool:
+    """Every JVIR/CVIR paper; a major-journal paper only if Claude judged it to be about IR practice
+    (reading/newsletter.py relevant())."""
+    return p.get("source", "core") == "core" or (p.get("digest") or {}).get("ir_relevant") is True
+
+
+def load_reading(firestore_cred: str | None, use_firestore: bool) -> tuple[list[dict], dict, list[dict]]:
+    """(new papers for /reading/, newest first; every paper by PMID; issues, newest first), from
+    Firestore (written by the newsletter job) or, for a local build, the snapshot in reading/data/."""
+    papers, issues = [], []
     if use_firestore:
         try:
             papers = [d for _, d in load_firestore(READING_PAPERS, firestore_cred)]
+            issues = [d for _, d in load_firestore(READING_ISSUES, firestore_cred)]
         except Exception as err:  # the reading list must never break the site build
-            print(f"Could not read {READING_PAPERS}: {err}")
+            print(f"Could not read the reading list from Firestore: {err}")
     if not papers and READING_RECENT.exists():
         papers = json.loads(READING_RECENT.read_text(encoding="utf-8"))
+    papers = [p for p in papers if p.get("title") and reading_relevant(p)]
+    by_id = {str(p["pmid"]): p for p in papers if p.get("pmid")}
+    issues = sorted((i for i in issues if i.get("id")), key=lambda i: i["id"], reverse=True)
     # "New" means the last READING_DAYS days. A local build has only the snapshot, so it counts
     # back from the snapshot's newest paper instead of from today.
     end = date.today() if use_firestore else max((date.fromisoformat(p["date"]) for p in papers if p.get("date")),
                                                   default=date.today())
     since = (end - timedelta(days=READING_DAYS)).isoformat()
-    keep = [p for p in papers if (p.get("date") or "") >= since and p.get("abstract") and p.get("title")]
-    return sorted(keep, key=lambda p: (p.get("date") or "", p.get("pmid") or ""), reverse=True)
+    keep = [p for p in papers if (p.get("date") or "") >= since and p.get("abstract")]
+    return sorted(keep, key=lambda p: (p.get("date") or "", p.get("pmid") or ""), reverse=True), by_id, issues
 
 
 TRAINING_LEVELS = ["Medical student", "Resident", "Fellow", "Attending", "Other"]
@@ -1356,7 +1464,7 @@ def build_privacy() -> str:
   </section>
   <section>
     <h2>guidewIRe Reads</h2>
-    <p>If you subscribe to the weekly reading email on the <a href="/reading/">reading list</a>, we store your email address, what you chose to get (new papers, a seminal paper or both), when you signed up and confirmed, and which issues we've sent you, so you get each seminal paper once and in order. We send it through Resend, an email delivery service, which receives your address and the email in order to deliver it. Every issue has an unsubscribe link; once you use it we stop sending and keep only a record that you unsubscribed, so we don't email you again.</p>
+    <p>If you subscribe to the weekly reading email on the <a href="/reading/">reading list</a>, we store your email address, what you chose to get (new papers, a seminal paper or both), when you signed up, and which issues we've sent you, so you get each seminal paper once and in order. We send it through Resend, an email delivery service, which receives your address and the email in order to deliver it. Every issue has an unsubscribe link; once you use it we stop sending and keep only a record that you unsubscribed, so we don't email you again.</p>
   </section>
   <section>
     <h2>Contributor applications</h2>
@@ -1489,10 +1597,13 @@ def main() -> None:
     write(OUT / "calculators" / "index.html", build_calculators())
     (OUT / "guidelines").mkdir()
     write(OUT / "guidelines" / "index.html", build_periprocedural())
-    reading_new = load_reading_papers(args.cred, args.firestore)
-    print(f"Reading list: {len(SEMINAL['papers'])} seminal papers, {len(reading_new)} new papers")
-    for sub, page in (("", build_reading(reading_new)), ("confirm", build_reading_action("confirm")),
-                      ("unsubscribe", build_reading_action("unsubscribe"))):
+    reading_new, reading_by_id, reading_issues = load_reading(args.cred, args.firestore)
+    guides = {a["_stem"]: (a["name"], f"/articles/{a['slug']}/") for a in articles}
+    print(f"Reading list: {len(SEMINAL['papers'])} seminal papers, {len(reading_new)} new papers, {len(reading_issues)} issues")
+    pages = [("", build_reading(reading_new, reading_issues, guides)), ("confirm", build_reading_action("confirm")),
+             ("unsubscribe", build_reading_action("unsubscribe")), ("issues", build_issues_index(reading_issues, reading_by_id))]
+    pages += [(f"issues/{it['id']}", build_issue(it, reading_by_id, guides)) for it in reading_issues]
+    for sub, page in pages:
         (OUT / "reading" / sub).mkdir(parents=True, exist_ok=True)
         write(OUT / "reading" / sub / "index.html", page)
     (OUT / "contribute").mkdir()
