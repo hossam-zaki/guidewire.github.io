@@ -46,3 +46,18 @@ class Resend:
         except urllib.error.HTTPError as e:
             raise RuntimeError(f"Resend refused the email ({e.code}): {e.read().decode()[:300]}") from None
         self.sent.append({"to": to, "subject": subject, "kind": kind})
+
+
+class Preview:
+    """Sends only the first email to one address, marked as a preview. For trying a new design on
+    real data: the run around it is a dry run, so nothing is saved and no subscriber gets anything."""
+
+    def __init__(self, inner, to: str):
+        self.inner, self.to = inner, to
+        self.sent = []
+
+    def send(self, to: str, subject: str, html: str, text: str, kind: str, headers: dict | None = None) -> None:
+        if self.sent:
+            return
+        self.inner.send(self.to, f"[Preview] {subject}", html, text, kind)
+        self.sent.append({"to": self.to, "subject": subject, "kind": kind})

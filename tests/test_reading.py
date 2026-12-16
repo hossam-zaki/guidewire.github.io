@@ -450,6 +450,18 @@ class Issues(unittest.TestCase):
         self.assertEqual(nl.guide_url("https://x.test", "ivc_filter_placement"), "https://x.test/articles/ivc-filter-placement/")
 
 
+class PreviewMail(unittest.TestCase):
+    def test_a_preview_sends_one_email_to_one_address(self):
+        from reading.mailer import Preview
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        box = Outbox(Path(tmp.name))
+        p = Preview(box, "me@example.test")
+        p.send("a@example.test", "Issue", "<p>x</p>", "x", "issue")
+        p.send("b@example.test", "Issue", "<p>x</p>", "x", "issue")
+        self.assertEqual(box.sent, [{"to": "me@example.test", "subject": "[Preview] Issue", "kind": "issue"}])
+
+
 class Labels(unittest.TestCase):
     def test_labels_are_constrained_and_cleaned(self):
         sch = digests.schema({"tace": "TACE"})

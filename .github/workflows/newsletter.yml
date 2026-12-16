@@ -3,7 +3,7 @@
 # Runs once a week, Monday 11:00 UTC (6am in New York, 7am in summer), with a backup try at 12:30
 # in case GitHub delays or drops the first (it does, under load). The run:
 #   1. takes in the week's sign-ups and unsubscribe clicks,
-#   2. pulls the last 10 days of JVIR/CVIR papers from PubMed and summarizes the new ones,
+#   2. pulls the last 60 days of IR papers (JVIR, CVIR, major journals) and summarizes new ones,
 #   3. rebuilds the site (deploy.yml) so /reading/ has them for the email's Full summary links,
 #   4. sends the issue.
 # Every step is safe to repeat: the backup run, or any extra run that week, sends nothing twice.
@@ -16,6 +16,7 @@
 #   RESEND_API_KEY            from resend.com, for a verified sending domain
 #   ANTHROPIC_API_KEY         summaries (Claude Haiku 5.5); without it papers go out as title and link
 #   NCBI_API_KEY              optional, raises the PubMed rate limit
+#   PREVIEW_TO                optional, the address a "preview" run sends to
 # Repository variables (Settings > Secrets and variables > Actions > Variables):
 #   MAIL_FROM                 (variable or secret) e.g. guidewIRe Reads <reads@guidewireapp.com>
 #   MAIL_REPLY_TO             optional, defaults to team@guidewireapp.com
@@ -36,6 +37,10 @@ on:
       dry_run:
         description: "Dry run: send nothing, save nothing, upload the emails as an artifact"
         default: true
+        type: boolean
+      preview:
+        description: "Preview: like a dry run, but email last week's issue in the current design to PREVIEW_TO"
+        default: false
         type: boolean
 
 permissions:
@@ -74,12 +79,15 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
             echo "::error::Add the FIREBASE_SERVICE_ACCOUNT repository secret."
             exit 1
           fi
-          if [ "$DRY_RUN" = "true" ]; then
+          if [ "$PREVIEW" = "true" ]; then
+            echo "mode=preview" >> "$GITHUB_OUTPUT"
+          elif [ "$DRY_RUN" = "true" ]; then
             echo "mode=dry" >> "$GITHUB_OUTPUT"
           elif [ -z "$RESEND_API_KEY" ] || [ -z "$MAIL_FROM" ] || [ -z "$NEWSLETTER_SECRET" ]; then
             echo "::notice::guidewIRe Reads is not set up yet (needs NEWSLETTER_SECRET, RESEND_API_KEY and MAIL_FROM). Nothing sent."
@@ -93,6 +101,19 @@ jobs:
       - name: Dry run
         if: steps.setup.outputs.mode == 'dry'
         run: python -m reading.newsletter "$STEP" --cred "$RUNNER_TEMP/firebase-key.json" --dry-run --outbox "$RUNNER_TEMP/outbox"
+
+      # Last Monday's issue as the current code would make it (papers from the week before), sent
+      # only to PREVIEW_TO. Saves nothing; subscribers get nothing.
+      - name: Preview
+        if: steps.setup.outputs.mode == 'preview'
+        env:
+          PREVIEW_TO: ${{ secrets.PREVIEW_TO }}
+        run: |
+          if [ -z "$PREVIEW_TO" ]; then echo "::error::Add the PREVIEW_TO repository secret."; exit 1; fi
+          monday=$(date -u -d "last monday" +%Y-%m-%d)
+          week_before=$(date -u -d "$monday - 7 days" +%Y-%m-%d)
+          python -m reading.newsletter weekly --cred "$RUNNER_TEMP/firebase-key.json" \
+            --now "${monday}T11:05:00Z" --new-from "$week_before" --preview-to "$PREVIEW_TO"
 
       - name: Sign-ups and papers
         id: prepare

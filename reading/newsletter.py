@@ -164,7 +164,8 @@ def refresh(store, now: dt.datetime, client=None, days: int = LOOKBACK_DAYS, ope
     known = store.all(PAPERS)
     core_ids = {p["pmid"] for p in core}
     calls = 0
-    for p in core + [m for m in major if m["pmid"] not in core_ids]:
+    # Newest first: if the cap is reached, what waits is the oldest papers, not this week's.
+    for p in sorted(core + [m for m in major if m["pmid"] not in core_ids], key=lambda p: p.get("date") or "", reverse=True):
         old = known.get(p["pmid"]) or {}
         doc = {k: p[k] for k in ("pmid", "title", "journal", "date", "year", "doi", "kind", "abstract")}
         doc["title"] = doc["title"] or "(untitled)"
@@ -330,17 +331,39 @@ def main(argv=None) -> None:
     ap.add_argument("--dry-run", action="store_true", help="read Firestore, write nothing, emails to --outbox")
     ap.add_argument("--outbox", default=str(HERE / "outbox"))
     ap.add_argument("--now", help="pretend time, ISO 8601 (for trying the schedule)")
+    ap.add_argument("--preview-to", metavar="EMAIL",
+                    help="dry run, but send one issue to EMAIL as if a new subscriber, marked [Preview] "
+                         "(with --dry-run too: write it to the outbox instead)")
+    ap.add_argument("--new-from", metavar="DATE",
+                    help="dry runs only: consider papers from DATE (YYYY-MM-DD) instead of NEW_FROM")
     ap.add_argument("--part", choices=["all", "prepare", "send"], default="all",
                     help="prepare: sign-ups and papers only; send: sign-ups and the issue only")
     args = ap.parse_args(argv)
+    local_preview = args.preview_to and args.dry_run  # with --dry-run, the preview goes to the outbox
+    if args.preview_to:
+        args.dry_run = True
+    if args.new_from:
+        if not args.dry_run:
+            sys.exit("--new-from is for dry runs and previews only.")
+        global NEW_FROM
+        NEW_FROM = args.new_from
 
-    from .mailer import Outbox, Resend
+    from .mailer import Outbox, Preview, Resend
     now = parse(args.now) if args.now else dt.datetime.now(dt.timezone.utc)
     cfg = config_from_env(args.dry_run)
     live = FirestoreStore(args.cred)
     if args.dry_run:
         store = MemoryStore({c: live.all(c) for c in (SIGNUPS, ACTIONS, SUBSCRIBERS, PAPERS, ISSUES, GUIDES, META)})
+        if args.preview_to:  # one stand-in subscriber who gets both lists and hasn't had this issue
+            store = MemoryStore({**{c: store.all(c) for c in (PAPERS, ISSUES, GUIDES, META)},
+                                 SUBSCRIBERS: {"preview": {"email": args.preview_to, "status": "active",
+                                                           "lists": ["new", "seminal"]}}})
         mailer = Outbox(Path(args.outbox))
+        if args.preview_to and not local_preview:
+            if not (os.environ.get("RESEND_API_KEY") and os.environ.get("MAIL_FROM")):
+                sys.exit("Set RESEND_API_KEY and MAIL_FROM to send a preview.")
+            mailer = Preview(Resend(os.environ["RESEND_API_KEY"], os.environ["MAIL_FROM"], cfg["reply_to"]),
+                             args.preview_to)
     else:
         store = live
         if not (os.environ.get("RESEND_API_KEY") and os.environ.get("MAIL_FROM")):
@@ -367,7 +390,7 @@ def main(argv=None) -> None:
         print("weekly:", send_issues(store, mailer, now, cfg))
         store.set(META, "job", {"lastIssue": issue_id(now), "lastIssueAt": iso(now)})
     if args.dry_run:
-        print(f"Dry run: {len(mailer.sent)} email(s) written to {args.outbox}; nothing saved.")
+        print(f"Dry run: {len(mailer.sent)} email(s) {'sent as a preview' if args.preview_to and not local_preview else 'written to ' + args.outbox}; nothing saved.")
 
 
 if __name__ == "__main__":
