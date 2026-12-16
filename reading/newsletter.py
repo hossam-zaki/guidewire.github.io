@@ -39,8 +39,8 @@ CATCH_UP_DAYS = 2                     # a run as late as Wednesday still sends a
 LOOKBACK_DAYS = 60                    # each pull rechecks two months: late-indexed papers and abstracts
                                       # that reach PubMed weeks after the paper still make an issue
 NEW_FROM = "2026-12-15"               # papers before this went out under the old weekly-window rule
-IN_EMAIL = 8                          # papers in an email: the paper of the week and 7 more
-PER_AREA = 3                          # at most this many from one area in an email, if others are waiting
+IN_EMAIL = 5                          # papers in an email: the paper of the week and 4 more; the rest on the web
+PER_AREA = 2                          # at most this many from one area in an email, if others are waiting
 MAX_SUMMARIES = 120                   # Claude calls per run, at most (a normal week needs about 25):
                                       # a cap on cost if PubMed or a bug ever floods the pull
 FINAL = ("ok", "failed_check")        # digest results that are never retried
@@ -243,18 +243,39 @@ def issue_id(now: dt.datetime) -> str:
     return (now.date() - dt.timedelta(days=now.weekday())).isoformat()
 
 
+def earlier_candidates(store, now: dt.datetime) -> list:
+    """Papers from recent issues that were only on the web page, never in an email, best first.
+    A light week's email is filled up from these, so nobody gets a paper twice and no slot sits empty."""
+    since = max(NEW_FROM, (now - dt.timedelta(days=LOOKBACK_DAYS)).date().isoformat())
+    out = [p for p in store.all(PAPERS).values()
+           if p.get("issue") and not p.get("emailed") and (p.get("date") or "") >= since and relevant(p)
+           and p.get("digestStatus") == "ok"]
+    return sorted(out, key=rank)
+
+
 def prepare_issue(store, now: dt.datetime) -> dict:
     """Decide this week's issue once, before the site is rebuilt and the email goes out: choose its
-    papers and mark them as sent in it. Running it again in the same week returns the same issue."""
+    papers and mark them as sent in it. Running it again in the same week returns the same issue.
+
+    Every new paper goes on the issue's page (issue=<id>); the ones in the email are also marked
+    emailed=<id>. If fewer than IN_EMAIL new papers made the email, the room left goes to the best
+    papers from recent weeks that were only on the web ("earlier")."""
     iid = issue_id(now)
     have = store.get(ISSUES, iid)
     if have:
         return have
     featured, listed, more = pick(candidates(store, now))
+    room = IN_EMAIL - (1 if featured else 0) - len(listed)
+    earlier = earlier_candidates(store, now)[:max(room, 0)]
     doc = {"id": iid, "createdAt": iso(now), "featured": featured["pmid"] if featured else None,
-           "papers": [p["pmid"] for p in listed], "more": [p["pmid"] for p in more]}
-    for p in ([featured] if featured else []) + listed + more:
+           "papers": [p["pmid"] for p in listed], "more": [p["pmid"] for p in more],
+           "earlier": [p["pmid"] for p in earlier]}
+    for p in ([featured] if featured else []) + listed:
+        store.set(PAPERS, p["pmid"], {"issue": iid, "emailed": iid})
+    for p in more:
         store.set(PAPERS, p["pmid"], {"issue": iid})
+    for p in earlier:
+        store.set(PAPERS, p["pmid"], {"emailed": iid})
     store.set(ISSUES, iid, doc)
     return doc
 
@@ -263,7 +284,7 @@ def issue_papers(store, issue: dict) -> tuple:
     papers = store.all(PAPERS)
     get = lambda ids: [papers[i] for i in ids if i in papers]
     featured = papers.get(issue.get("featured") or "")
-    return featured, get(issue.get("papers") or []), get(issue.get("more") or [])
+    return featured, get(issue.get("papers") or []), get(issue.get("more") or []), get(issue.get("earlier") or [])
 
 
 def issue_url(site: str, iid: str) -> str:
@@ -273,11 +294,12 @@ def issue_url(site: str, iid: str) -> str:
 def send_issues(store, mailer, now: dt.datetime, cfg: dict) -> dict:
     issue = prepare_issue(store, now)
     iid = issue["id"]
-    featured, listed, more = issue_papers(store, issue)
+    featured, listed, more, earlier = issue_papers(store, issue)
     guides = load_guides(store)
     order = seminal_order()
     label = f"{dt.date.fromisoformat(iid):%b} {dt.date.fromisoformat(iid).day}"
-    report = {"issue": iid, "sent": 0, "featured": bool(featured), "papers": len(listed), "more": len(more)}
+    report = {"issue": iid, "sent": 0, "featured": bool(featured), "papers": len(listed), "more": len(more),
+              "earlier": len(earlier)}
     for sid, s in sorted(store.all(SUBSCRIBERS).items()):
         if s.get("status") != "active" or s.get("lastIssue") == iid:
             continue
@@ -288,8 +310,7 @@ def send_issues(store, mailer, now: dt.datetime, cfg: dict) -> dict:
         news = "new" in lists
         subject, html, text = emails.issue(
             cfg["site"], label, issue_url(cfg["site"], iid), featured if news else None, listed if news else None,
-            len(more) if news else 0, sem, unsub, cfg["postal"], seminal_number=(k % len(order)) + 1,
-            seminal_total=len(order), guides=guides)
+            len(more) if news else 0, sem, unsub, cfg["postal"], guides=guides, earlier=earlier if news else None)
         headers = {"List-Unsubscribe": f"<{unsub}>" + (f", <mailto:{cfg['reply_to']}?subject=unsubscribe>" if cfg.get("reply_to") else "")}
         mailer.send(s["email"], subject, html, text, "issue", headers)
         store.set(SUBSCRIBERS, sid, {"lastIssue": iid, "lastIssueAt": iso(now), "issues": int(s.get("issues") or 0) + 1,

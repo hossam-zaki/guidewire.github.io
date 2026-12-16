@@ -154,11 +154,13 @@ def _plural(n: int, word: str) -> str:
 
 
 def issue(site: str, date_label: str, page: str, featured: dict | None, papers: list | None, more: int,
-          seminal: dict | None, unsubscribe_url: str, postal: str = "", seminal_number: int | None = None,
-          seminal_total: int | None = None, guides: dict | None = None) -> tuple:
+          seminal: dict | None, unsubscribe_url: str, postal: str = "", guides: dict | None = None,
+          earlier: list | None = None) -> tuple:
     """(subject, html, text) of one subscriber's issue. featured and papers are None for a subscriber
-    who gets only the seminal paper; page is the issue's web page."""
+    who gets only the seminal paper; page is the issue's web page. earlier: papers from recent weeks
+    that were only on the web, filling a light week's email."""
     guides = guides or {}
+    earlier = earlier or []
     parts = [f'<p style="margin:0 0 4px;font-size:13px;color:{MUTED};">{e(date_label)} &nbsp;·&nbsp; '
              f'<a href="{e(page)}" style="color:{MUTED};">View on the web</a></p>']
     text = [f"{NAME} · {date_label}", f"On the web: {page}", ""]
@@ -188,18 +190,30 @@ def issue(site: str, date_label: str, page: str, featured: dict | None, papers: 
             if summary_url(page, p):
                 text.append(f"  Full summary: {summary_url(page, p)}")
         text.append("")
+    if news and earlier:
+        intro = ("A quiet week for new research, so here are" if not featured and not papers else "A light week, so here are also")
+        parts.append(_section("From recent weeks", f"{intro} papers from the last two months that were on the web but not in an email."))
+        parts.append('<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+                     + "".join(_new_paper_html(p, site, page, guides) for p in earlier) + "</table>")
+        text.append("FROM RECENT WEEKS")
+        for p in earlier:
+            text.append(f"- {p['title']} ({cite(p)})\n  {paper_url(p)}")
+            if (p.get("digest") or {}).get("takeaway"):
+                text.append(f"  {p['digest']['takeaway']}")
+            if summary_url(page, p):
+                text.append(f"  Full summary: {summary_url(page, p)}")
+        text.append("")
     if news and more:
         parts.append(f'<p style="margin:14px 0 0;font-size:14px;"><a href="{e(page)}#more" style="color:{TEAL};font-weight:600;">'
                      f'{_plural(more, "more paper")} this week on the web &rarr;</a></p>')
         text += [f"{_plural(more, 'more paper')} this week: {page}#more", ""]
-    if news and not total:
+    if news and not total and not earlier:
         parts.append(_section("New in IR", ""))
         parts.append('<p style="margin:4px 0 0;font-size:14px;">A quiet week: no new IR research reached PubMed with an abstract. '
                      'We never pad an issue with papers you\'ve already had, so this week it\'s just the classic below.</p>')
         text += ["NEW IN IR", "A quiet week: no new IR research reached PubMed with an abstract.", ""]
     if seminal:
-        n = f"Paper {seminal_number} of {seminal_total} on the list every IR should know." if seminal_number else "From the list every IR should know."
-        parts.append(_section("Seminal paper", n))
+        parts.append(_section("Seminal paper", "From the list every IR should know."))
         parts.append(_seminal_html(seminal))
         text += ["SEMINAL PAPER", seminal["title"], cite(seminal), paper_url(seminal), f"Why it matters: {seminal['why']}"]
         dg = seminal.get("digest") or {}
@@ -209,8 +223,11 @@ def issue(site: str, date_label: str, page: str, featured: dict | None, papers: 
         text.append("")
     lead = ((featured.get("digest") or {}).get("headline") or featured["title"]) if news and featured else ""
     if lead:
-        rest = total - 1
+        rest = len(papers or []) + len(earlier)  # what's in this email, not the web page
         subject = f"{lead}" + (f", plus {rest} more" if rest else "")
+    elif news and earlier:
+        lead = (earlier[0].get("digest") or {}).get("headline") or earlier[0]["title"]
+        subject = f"{lead}" + (f", plus {len(earlier) - 1} more from recent weeks" if len(earlier) > 1 else "")
     elif seminal:
         subject = f"A classic: {seminal.get('tag') or seminal['title']}"
     else:

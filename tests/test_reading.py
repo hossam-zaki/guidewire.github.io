@@ -331,7 +331,7 @@ class Page(unittest.TestCase):
         page = "https://x.test/reading/issues/2026-12-14/"
         subject, html, text = emails.issue("https://x.test", "Dec 14", page, feat, [other], 3, None, "https://x.test/u",
                                            guides=guides)
-        self.assertEqual(subject, "guidewIRe Reads · Dec 14: X for liver cancer, plus 4 more")
+        self.assertEqual(subject, "guidewIRe Reads · Dec 14: X for liver cancer, plus 1 more")
         self.assertIn("PAPER OF THE WEEK", html)
         self.assertIn("Does X help?", html, "the paper of the week shows its full summary")
         self.assertIn("https://x.test/articles/tace/", html)
@@ -416,10 +416,10 @@ class Issues(unittest.TestCase):
         featured, listed, more = nl.pick(nl.candidates(self.store(*neuro, *other), self.now))
         areas = [((p.get("digest") or {}).get("area")) for p in [featured] + listed]
         self.assertEqual(len(areas), nl.IN_EMAIL)
-        self.assertEqual(areas.count("Neurointervention"), 6, "3 in the first pass; with nothing else waiting, neuro fills the rest")
+        self.assertEqual(areas.count("Neurointervention"), 3, "2 in the first pass; with nothing else waiting, neuro fills the rest")
         self.assertIn("o0", [p["pmid"] for p in listed])
         self.assertIn("o1", [p["pmid"] for p in listed])
-        self.assertEqual(len(more), 3)
+        self.assertEqual(len(more), 6)
 
     def test_an_issue_is_decided_once_and_marks_its_papers(self):
         s = self.store(paper("1", kind="RCT"), paper("2"))
@@ -431,6 +431,30 @@ class Issues(unittest.TestCase):
         self.assertEqual(again, first, "the backup run sends the same issue")
         nxt = nl.prepare_issue(s, self.now + dt.timedelta(days=7))
         self.assertEqual((nxt["featured"], nxt["papers"]), ("3", []), "next week: only the new paper")
+
+    def test_a_light_week_fills_up_from_papers_that_were_only_on_the_web(self):
+        s = self.store(*[paper(f"w1-{i}", area=f"Area {i}") for i in range(8)])
+        first = nl.prepare_issue(s, self.now)
+        self.assertEqual((len(first["papers"]), len(first["more"]), first["earlier"]), (4, 3, []))
+        s.set(PAPERS, "w2-new", paper("w2-new", date="2026-12-23"))
+        second = nl.prepare_issue(s, self.now + dt.timedelta(days=7))
+        self.assertEqual(second["featured"], "w2-new")
+        self.assertEqual(sorted(second["earlier"]), sorted(first["more"]), "the 3 web-only papers fill the room")
+        self.assertEqual(s.get(PAPERS, first["more"][0])["issue"], "2026-12-21", "their page stays the first issue")
+        third = nl.prepare_issue(s, self.now + dt.timedelta(days=14))
+        self.assertEqual((third["featured"], third["papers"], third["earlier"]), (None, [], []), "never twice")
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        s.set(SUBSCRIBERS, "a" * 24, {"email": "r@example.test", "status": "active", "lists": ["new"]})
+        r = nl.send_issues(s, Outbox(Path(tmp.name)), self.now + dt.timedelta(days=7), CFG)
+        self.assertEqual((r["papers"], r["earlier"]), (0, 3))
+        text = next(Path(tmp.name).glob("*.txt")).read_text()
+        self.assertIn("FROM RECENT WEEKS", text)
+        self.assertIn("issues/2026-12-28/#p-w1-", text, "full summaries open on this week's page")
+        page = build.build_issue(second, s.all(PAPERS), {})
+        self.assertIn('id="earlier"', page)
+        self.assertIn(f'id="p-{first["more"][0]}"', page)
 
     def test_a_quiet_week_still_sends_the_seminal_paper(self):
         s = self.store()

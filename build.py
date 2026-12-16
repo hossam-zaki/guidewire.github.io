@@ -1264,7 +1264,7 @@ def build_reading(new_papers: list[dict], issues: list[dict] | None = None, guid
   <section class="rd-section rd-how">
     <h2>How this list is made</h2>
     <p>Every paper links to its PubMed record or DOI, and every citation was checked against PubMed or OpenAlex. No title, result or number here was written from memory.</p>
-    <p>New papers come from PubMed every week: everything in JVIR and CVIR, and papers in {n_major} major journals whose title or abstract names an IR procedure. A paper from a major journal is kept only if it's about IR practice, not, say, a cardiac or drug trial that mentions a catheter in passing. Each issue carries the papers that haven't been in an issue before, so nothing is sent twice. The search looks back two months, so a paper whose abstract reaches PubMed late still makes an issue. The paper of the week is the strongest study of the week (trials and meta-analyses first, then the bigger journals), and no single area takes more than three of the papers in an email.</p>
+    <p>New papers come from PubMed every week: everything in JVIR and CVIR, and papers in {n_major} major journals whose title or abstract names an IR procedure. A paper from a major journal is kept only if it's about IR practice, not, say, a cardiac or drug trial that mentions a catheter in passing. Each issue carries the papers that haven't been in an issue before, so nothing is sent twice. The email leads with the strongest study of the week and four more, ranked by study type (trials and meta-analyses first), then journal, then newest, with no more than two from one area; every other paper is on the issue's page. In a light week, the email fills up with papers from recent weeks that were only on the web. The search looks back two months, so a paper whose abstract reaches PubMed late still makes an issue.</p>
     <p>The summaries are written by Claude, an AI model, from the paper's PubMed abstract only, and are checked by software: every number in a summary must appear in the abstract, or the summary is thrown away. Claude also tags each paper's area and the guidewIRe procedure guide it relates to. Summaries can still miss nuance or contain errors, so read the paper before relying on it. "What came after" lists the two most-cited later papers that cite each classic, from OpenAlex.</p>
     <p class="muted">Think a paper is missing? <a href="/contribute/">Tell us</a>.</p>
   </section>
@@ -1285,6 +1285,7 @@ def build_issue(issue: dict, papers: dict, guides: dict) -> str:
     featured = papers.get(issue.get("featured") or "")
     listed = [papers[i] for i in issue.get("papers") or [] if i in papers]
     more = [papers[i] for i in issue.get("more") or [] if i in papers]
+    earlier = [papers[i] for i in issue.get("earlier") or [] if i in papers]
     parts = []
     if featured:
         parts.append(f'<section class="rd-section" id="featured"><div class="section-head"><p class="eyebrow">Paper of the week</p></div>'
@@ -1292,12 +1293,16 @@ def build_issue(issue: dict, papers: dict, guides: dict) -> str:
     if listed:
         parts.append(f'<section class="rd-section" id="papers"><div class="section-head"><p class="eyebrow">Also new</p></div>'
                      f'<ol class="rd-new-list">{"".join(reading_item(p, guides) for p in listed)}</ol></section>')
+    if earlier:
+        parts.append(f'<section class="rd-section" id="earlier"><div class="section-head"><p class="eyebrow">From recent weeks</p>'
+                     f'<p>Papers from earlier issues that were on the web but not in an email, sent this week to fill the room.</p></div>'
+                     f'<ol class="rd-new-list">{"".join(reading_item(p, guides) for p in earlier)}</ol></section>')
     if more:
         parts.append(f'<section class="rd-section" id="more"><div class="section-head"><p class="eyebrow">More this week</p>'
                      f'<p>Papers that didn\'t fit in the email.</p></div>'
                      f'<ol class="rd-new-list">{"".join(reading_item(p, guides) for p in more)}</ol></section>')
-    if not parts:
-        parts.append('<p class="empty">A quiet week: no new IR research reached PubMed with an abstract. Subscribers got their seminal paper.</p>')
+    if not (featured or listed or more):
+        parts.insert(0, '<p class="empty">A quiet week: no new IR research reached PubMed with an abstract. Subscribers got their seminal paper.</p>')
     n = (1 if featured else 0) + len(listed) + len(more)
     desc = (f"{(featured.get('digest') or {}).get('headline') or featured['title']}, and {n - 1} more new IR papers." if featured
             else "The week's new interventional radiology research.")

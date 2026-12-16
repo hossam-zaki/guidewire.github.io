@@ -6,7 +6,7 @@ medical students to attendings. Every Monday morning a subscriber gets either or
 - **New papers.** The week's new IR research: everything in JVIR and CVIR, plus IR papers from 31
   major journals (NEJM, Lancet, JAMA, Radiology, J Hepatol, Stroke, JNIS, J Vasc Surg and more;
   `data/major_journals.json`). The strongest study of the week is the **paper of the week**, with
-  its full summary in the email; up to 7 more follow with a one-line takeaway, an area label, a
+  its full summary in the email; 4 more follow with a one-line takeaway, an area label, a
   link to the full summary and, where one exists, the matching guidewIRe procedure guide. The rest
   are on the issue's web page.
 - **A seminal paper.** One paper from the list every IR should know (54 papers), with why it
@@ -23,6 +23,10 @@ for summaries.
 - **Every paper once.** A paper goes in the first issue after it reaches PubMed with its abstract,
   and is marked with that issue. Nothing is re-sent, so a quiet week is a short issue (or just the
   seminal paper, with a line saying so), never a rerun.
+- **Five in the email, the rest on the web.** Every new paper goes on the issue's page; the email
+  carries the paper of the week and 4 more. In a light week the empty slots go to the best papers
+  from the last two months that were on a page but never in an email, under "From recent weeks".
+  A paper is in at most one email.
 - **Two months of lookback.** Each Monday's pull covers the last 60 days, so a paper indexed late,
   or whose abstract reaches PubMed weeks after the paper, still makes an issue.
 - **Only IR.** Major-journal papers are found by IR terms in the title or abstract, with structural
@@ -32,7 +36,7 @@ for summaries.
 - **Best first.** RCTs, then meta-analyses, guidelines, cohorts, reviews; within a type, the big
   general and specialty journals (tier 1), then JVIR/CVIR, then the rest; then papers with a
   summary; then newest. The paper of the week is the top paper with a summary.
-- **Spread out.** No area (oncology, neuro, venous and PE, ...) takes more than 3 of the 8 papers in
+- **Spread out.** No area (oncology, neuro, venous and PE, ...) takes more than 2 of the 5 papers in
   an email while papers from other areas are waiting.
 - JVIR and CVIR put out 4 to 16 research papers a week with abstracts (median 10, June to December
   2026); the major journals add roughly 5 to 10 IR papers after filtering.
