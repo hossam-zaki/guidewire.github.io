@@ -1175,7 +1175,8 @@ def build_reading(new_papers: list[dict]) -> str:
         take = f'<p class="rd-take">{e(dg["takeaway"])}</p>' if dg and dg.get("takeaway") else ""
         kind = f'<span class="rd-kind">{e(p["kind"])}</span>' if p.get("kind") not in (None, "", "Other") else ""
         when = date.fromisoformat(p["date"]).strftime("%b %d, %Y").replace(" 0", " ") if p.get("date") else ""
-        return f"""<li class="rd-new">
+        anchor = f' id="p-{e(str(p["pmid"]))}"' if p.get("pmid") else ""
+        return f"""<li class="rd-new"{anchor}>
   <div class="rd-meta">{kind}<span>{e(p.get('journal') or '')}</span><span>{e(when)}</span></div>
   <a class="rd-title" href="{e(paper_link(p))}" rel="noopener" target="_blank">{e(p['title'])}</a>
   {take}{digest_details(dg)}

@@ -296,6 +296,15 @@ class Page(unittest.TestCase):
         _, html, _ = emails.issue("https://x.test", "Dec 14", [p], 0, None, "https://x.test/u")
         self.assertIn("A &lt;b&gt; &amp; C", html)
 
+    def test_full_summary_link_matches_the_page_anchor(self):
+        with_digest = {**PAPER, "pmid": "42", "digestStatus": "ok", "digest": {"takeaway": "Short.", "question": "Q?"}}
+        without = {**PAPER, "pmid": "43", "digest": None}
+        _, html, text = emails.issue("https://x.test", "Dec 14", [with_digest, without], 0, None, "https://x.test/u")
+        self.assertIn('href="https://x.test/reading/#p-42"', html)
+        self.assertIn("Full summary: https://x.test/reading/#p-42", text)
+        self.assertNotIn("#p-43", html)
+        self.assertIn('id="p-42"', build.build_reading([with_digest]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -81,13 +81,20 @@ def confirmation(site: str, confirm_url: str, lists: list, postal: str = "") -> 
 
 # ---------------------------------------------------------------- weekly issue
 
-def _new_paper_html(p: dict) -> str:
+def summary_url(site: str, p: dict) -> str:
+    """The paper's entry on /reading/, which opens its full summary (static/site.js)."""
+    return f"{site}/reading/#p-{p['pmid']}" if p.get("pmid") and p.get("digest") else ""
+
+
+def _new_paper_html(p: dict, site: str) -> str:
     dg = p.get("digest") or {}
     take = dg.get("takeaway") or ""
+    full = summary_url(site, p)
     return f"""<tr><td style="padding:14px 0;border-bottom:1px solid {LINE};">
 <a href="{e(paper_url(p))}" style="color:{INK};text-decoration:none;font-weight:600;font-size:15px;">{e(p['title'])}</a>
 <div style="color:{MUTED};font-size:12px;margin-top:3px;">{e(cite(p))}</div>
 {f'<div style="margin-top:6px;font-size:14px;">{e(take)}</div>' if take else ''}
+{f'<div style="margin-top:6px;font-size:13px;"><a href="{e(full)}" style="color:{TEAL};font-weight:600;text-decoration:none;">Full summary &rarr;</a></div>' if full else ''}
 </td></tr>"""
 
 
@@ -124,7 +131,7 @@ def issue(site: str, date_label: str, new_papers: list, more: int, seminal: dict
         parts.append(_section("New in IR this week", "From JVIR and CVIR, the last 7 days in PubMed. The one-line summaries restate each abstract."))
         if new_papers:
             parts.append('<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
-                         + "".join(_new_paper_html(p) for p in new_papers) + "</table>")
+                         + "".join(_new_paper_html(p, site) for p in new_papers) + "</table>")
             if more:
                 parts.append(f'<p style="margin:12px 0 0;font-size:14px;"><a href="{e(site)}/reading/#new" style="color:{TEAL};">{more} more on the reading list</a></p>')
         else:
@@ -134,6 +141,8 @@ def issue(site: str, date_label: str, new_papers: list, more: int, seminal: dict
             text.append(f"- {p['title']} ({cite(p)})\n  {paper_url(p)}")
             if (p.get("digest") or {}).get("takeaway"):
                 text.append(f"  {p['digest']['takeaway']}")
+            if summary_url(site, p):
+                text.append(f"  Full summary: {summary_url(site, p)}")
         if more:
             text.append(f"{more} more: {site}/reading/#new")
         text.append("")
