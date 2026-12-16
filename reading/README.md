@@ -19,12 +19,13 @@ site: no server, Firestore for storage, GitHub Actions for the schedule, Resend 
 /reading/ form   ──create──▶ reading_signups ─┐
 unsubscribe page ──create──▶ reading_actions ─┤
                                               ▼
-            .github/workflows/newsletter.yml (hourly) runs reading/newsletter.py
-              │ sync: sign-ups -> reading_subscribers (active at once), signed clicks -> unsubscribed
-              │ daily 06:00 UTC: PubMed pull (last 10 days) -> Claude summaries -> reading_papers
-              │ Monday 11:00 UTC: one issue per active subscriber
+            .github/workflows/newsletter.yml, Monday 11:00 UTC (backup try 12:30)
+              │ 1. sync: sign-ups -> reading_subscribers (active at once), signed clicks -> unsubscribed
+              │ 2. PubMed pull (last 10 days) -> Claude summaries (new papers only) -> reading_papers
+              │ 3. starts deploy.yml and waits, so /reading/ has this week's papers
+              │ 4. one issue per active subscriber
               ▼
-            Resend ──▶ inbox            reading_papers ──▶ nightly site build ──▶ /reading/
+            Resend ──▶ inbox            reading_papers ──▶ site build ──▶ /reading/
 ```
 
 - The public can only *create* documents in `reading_signups` and `reading_actions` (rules in
@@ -36,6 +37,8 @@ unsubscribe page ──create──▶ reading_actions ─┤
   unsubscribe someone else. A forged click is counted and ignored.
 - Every step is idempotent: issue ids are the Monday's date, and each subscriber records the last
   issue sent, so a late, doubled or re-run job never sends twice.
+- GitHub sometimes delays or drops scheduled runs. Hence the 12:30 backup, and a run as late as
+  Wednesday (a manual "auto" run from the Actions tab, say) still sends a missed Monday issue.
 
 | File | What it is |
 | --- | --- |
@@ -50,7 +53,7 @@ unsubscribe page ──create──▶ reading_actions ─┤
 
 ## Launch checklist
 
-Nothing sends until these are done; until then the hourly job logs a notice and exits.
+Nothing sends until these are done; until then the weekly job logs a notice and exits.
 
 1. **Firestore rules.** Paste the `reading_signups` and `reading_actions` rules from
    `static/config.js` into Firebase console → Firestore → Rules, next to the existing ones, and

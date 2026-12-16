@@ -264,14 +264,23 @@ class Subscribers(unittest.TestCase):
 
 
 class Schedule(unittest.TestCase):
-    def test_due(self):
-        s = MemoryStore()
+    def test_due_once_a_week(self):
         mon = dt.datetime(2026, 12, 14, 11, 5, tzinfo=UTC)
-        self.assertEqual(nl.due(s, mon), {"refresh": True, "weekly": True})
-        s.set(nl.META, "job", {"lastIssue": "2026-12-14", "lastRefresh": "2026-12-14T11:05:00+00:00"})
-        self.assertEqual(nl.due(s, mon.replace(hour=12)), {"refresh": False, "weekly": False})
+        self.assertEqual(nl.due(MemoryStore(), mon), {"refresh": True, "weekly": True})
+        sent = MemoryStore()
+        sent.set(nl.META, "job", {"lastIssue": "2026-12-14"})
+        self.assertEqual(nl.due(sent, mon.replace(hour=12, minute=30)), {"refresh": False, "weekly": False},
+                         "the backup run does nothing once the issue is out")
         self.assertFalse(nl.due(MemoryStore(), mon.replace(hour=9))["weekly"], "not before 11:00 UTC")
-        self.assertFalse(nl.due(MemoryStore(), dt.datetime(2026, 12, 15, 12, tzinfo=UTC))["weekly"], "Mondays only")
+        self.assertFalse(nl.due(MemoryStore(), dt.datetime(2026, 12, 13, 22, tzinfo=UTC))["refresh"], "nothing on Sunday")
+
+    def test_a_late_run_catches_up_until_wednesday(self):
+        self.assertTrue(nl.due(MemoryStore(), dt.datetime(2026, 12, 15, 3, tzinfo=UTC))["weekly"], "Tuesday")
+        self.assertTrue(nl.due(MemoryStore(), dt.datetime(2026, 12, 16, 23, tzinfo=UTC))["weekly"], "Wednesday")
+        self.assertFalse(nl.due(MemoryStore(), dt.datetime(2026, 12, 17, 1, tzinfo=UTC))["weekly"], "Thursday is too late")
+        sent = MemoryStore()
+        sent.set(nl.META, "job", {"lastIssue": "2026-12-14"})
+        self.assertFalse(nl.due(sent, dt.datetime(2026, 12, 15, 3, tzinfo=UTC))["weekly"])
 
 
 class Page(unittest.TestCase):

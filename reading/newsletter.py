@@ -1,6 +1,7 @@
-"""guidewIRe Reads: the weekly IR reading email. Run by .github/workflows/newsletter.yml every hour.
+"""guidewIRe Reads: the weekly IR reading email. Run by .github/workflows/newsletter.yml every Monday.
 
     python -m reading.newsletter auto    --cred key.json   # what the workflow runs; does whatever is due
+                                     [--part prepare|send]     # the workflow splits it to rebuild the site in between
     python -m reading.newsletter sync    --cred key.json   # sign-ups and unsubscribes
     python -m reading.newsletter refresh --cred key.json   # pull new JVIR/CVIR papers, summarize them
     python -m reading.newsletter weekly  --cred key.json   # send this week's issue to everyone due one
@@ -32,7 +33,7 @@ JOURNALS = json.loads((HERE / "data" / "journals.json").read_text(encoding="utf-
 META = "reading_meta"
 
 SEND_WEEKDAY, SEND_HOUR_UTC = 0, 11   # Monday 11:00 UTC: 6am in New York (7am in summer)
-REFRESH_HOUR_UTC = 6                  # daily paper pull, before the 07:00 site build
+CATCH_UP_DAYS = 2                     # a run as late as Wednesday still sends a missed Monday issue
 PULL_DAYS = 10                        # look back far enough to catch abstracts that arrive late
 ISSUE_DAYS = 7
 MAX_NEW = 8                           # new papers listed in an email; the rest are on the site
@@ -198,21 +199,23 @@ def send_issues(store, mailer, now: dt.datetime, cfg: dict) -> dict:
 # ---------------------------------------------------------------- running it
 
 def due(store, now: dt.datetime) -> dict:
-    """What `auto` should do at this time, from the job's own record of its last runs."""
+    """What `auto` should do at this time, from the job's own record of its last runs.
+
+    Once a week: from Monday 11:00 UTC, if this week's issue hasn't gone out, pull the week's papers
+    and send it. A run that comes late (GitHub sometimes delays or drops scheduled runs) still
+    sends it, up to CATCH_UP_DAYS after Monday."""
     meta = store.get(META, "job") or {}
-    monday = now.weekday() == SEND_WEEKDAY and now.hour >= SEND_HOUR_UTC
-    return {
-        "refresh": (now.hour >= REFRESH_HOUR_UTC and (meta.get("lastRefresh") or "")[:10] != now.date().isoformat())
-        or (monday and meta.get("lastIssue") != issue_id(now)),
-        "weekly": monday and meta.get("lastIssue") != issue_id(now),
-    }
+    days_in = (now.weekday() - SEND_WEEKDAY) % 7
+    in_window = (days_in == 0 and now.hour >= SEND_HOUR_UTC) or 0 < days_in <= CATCH_UP_DAYS
+    send = in_window and meta.get("lastIssue") != issue_id(now)
+    return {"refresh": send, "weekly": send}
 
 
 def config_from_env(dry_run: bool) -> dict:
     secret = os.environ.get("NEWSLETTER_SECRET", "")
     if not secret:
         if not dry_run:
-            sys.exit("Set NEWSLETTER_SECRET: it signs the confirm and unsubscribe links.")
+            sys.exit("Set NEWSLETTER_SECRET: it signs the unsubscribe links.")
         secret = "dry-run-secret"
     return {"site": os.environ.get("SITE_URL", "https://guidewireapp.com").rstrip("/"),
             "secret": secret, "postal": os.environ.get("MAIL_POSTAL_ADDRESS", ""),
@@ -226,6 +229,8 @@ def main(argv=None) -> None:
     ap.add_argument("--dry-run", action="store_true", help="read Firestore, write nothing, emails to --outbox")
     ap.add_argument("--outbox", default=str(HERE / "outbox"))
     ap.add_argument("--now", help="pretend time, ISO 8601 (for trying the schedule)")
+    ap.add_argument("--part", choices=["all", "prepare", "send"], default="all",
+                    help="prepare: sign-ups and papers only; send: sign-ups and the issue only")
     args = ap.parse_args(argv)
 
     from .mailer import Outbox, Resend
@@ -245,13 +250,16 @@ def main(argv=None) -> None:
                                                         "weekly": args.step == "weekly"}
     print(f"{iso(now)} step={args.step} dry_run={args.dry_run} due={todo}")
     print("sync:", sync(store, now, cfg["secret"]))
-    if todo["refresh"] or args.step == "refresh":
+    if args.part == "prepare" and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            out.write(f"send={'true' if todo['weekly'] else 'false'}\n")
+    if todo["refresh"] and args.part != "send":
         client = digests.Claude() if os.environ.get("ANTHROPIC_API_KEY") else None
         if client is None:
             print("No ANTHROPIC_API_KEY: papers are saved without summaries.")
         print("refresh:", refresh(store, now, client))
         store.set(META, "job", {"lastRefresh": iso(now)})
-    if todo["weekly"]:
+    if todo["weekly"] and args.part != "prepare":
         print("weekly:", send_issues(store, mailer, now, cfg))
         store.set(META, "job", {"lastIssue": issue_id(now), "lastIssueAt": iso(now)})
     if args.dry_run:
