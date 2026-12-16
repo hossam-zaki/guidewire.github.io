@@ -1,15 +1,17 @@
-"""guidewIRe Reads: the weekly IR reading email. Run by .github/workflows/newsletter.yml every hour.
+"""guidewIRe Reads: the weekly IR reading email. Run by .github/workflows/newsletter.yml every Monday.
 
     python -m reading.newsletter auto    --cred key.json   # what the workflow runs; does whatever is due
-    python -m reading.newsletter sync    --cred key.json   # sign-ups, confirmations, unsubscribes
-    python -m reading.newsletter refresh --cred key.json   # pull new JVIR/CVIR papers, summarize them
+                                     [--part prepare|send]     # the workflow splits it to rebuild the site in between
+    python -m reading.newsletter sync    --cred key.json   # sign-ups and unsubscribes
+    python -m reading.newsletter refresh --cred key.json   # pull new IR papers (JVIR, CVIR, major journals), summarize them
     python -m reading.newsletter weekly  --cred key.json   # send this week's issue to everyone due one
     add --dry-run to read Firestore but write nothing and put emails in reading/outbox/ instead of sending
 
-Every step is safe to repeat: a subscriber gets one confirmation email per sign-up (at most one a
-day) and one issue per week, however often the job runs.
+A sign-up on /reading/ subscribes that address straight away (no confirmation email); the next
+Monday issue is its first. Every step is safe to repeat: a subscriber gets one issue per week,
+however often the job runs.
 
-Environment: NEWSLETTER_SECRET (signs confirm and unsubscribe links), RESEND_API_KEY and MAIL_FROM
+Environment: NEWSLETTER_SECRET (signs unsubscribe links), RESEND_API_KEY and MAIL_FROM
 (sending), ANTHROPIC_API_KEY (summaries; without it papers go out as title and link), NCBI_API_KEY
 (optional), SITE_URL, MAIL_REPLY_TO, MAIL_POSTAL_ADDRESS.
 """
@@ -33,12 +35,14 @@ MAJOR = json.loads((HERE / "data" / "major_journals.json").read_text(encoding="u
 META = "reading_meta"
 
 SEND_WEEKDAY, SEND_HOUR_UTC = 0, 11   # Monday 11:00 UTC: 6am in New York (7am in summer)
-REFRESH_HOUR_UTC = 6                  # daily paper pull, before the 07:00 site build
+CATCH_UP_DAYS = 2                     # a run as late as Wednesday still sends a missed Monday issue
 LOOKBACK_DAYS = 60                    # each pull rechecks two months: late-indexed papers and abstracts
                                       # that reach PubMed weeks after the paper still make an issue
 NEW_FROM = "2026-12-15"               # papers before this went out under the old weekly-window rule
 IN_EMAIL = 8                          # papers in an email: the paper of the week and 7 more
 PER_AREA = 3                          # at most this many from one area in an email, if others are waiting
+MAX_SUMMARIES = 120                   # Claude calls per run, at most (a normal week needs about 25):
+                                      # a cap on cost if PubMed or a bug ever floods the pull
 FINAL = ("ok", "failed_check")        # digest results that are never retried
 KIND_RANK = {"RCT": 0, "Meta-analysis": 1, "Guideline": 2, "Cohort": 3, "Review": 4, "Other": 5}
 
@@ -81,7 +85,9 @@ def seminal_order() -> list:
 # ---------------------------------------------------------------- sign-ups and actions
 
 def sync(store, now: dt.datetime, secret: str) -> dict:
-    """Turn new sign-ups into pending subscribers and apply confirm/unsubscribe clicks."""
+    """Turn new sign-ups into active subscribers and apply unsubscribe clicks.
+
+    Confirm clicks are still honoured for links sent before sign-ups became instant."""
     report = {"signups": 0, "confirmed": 0, "unsubscribed": 0, "bad_tokens": 0}
     subs = store.all(SUBSCRIBERS)
     for doc_id, s in sorted(store.all(SIGNUPS).items(), key=lambda kv: str(kv[1].get("createdAt"))):
@@ -96,7 +102,7 @@ def sync(store, now: dt.datetime, secret: str) -> dict:
         lists = [x for x in (s.get("lists") or ["new", "seminal"]) if x in ("new", "seminal")] or ["new", "seminal"]
         upd = {"email": email, "lastSignupAt": iso(at), "lastSignupId": doc_id}
         if cur.get("status") != "active":  # an active subscriber signing up again changes nothing
-            upd.update(status="pending", lists=lists)
+            upd.update(status="active", lists=lists, subscribedAt=iso(at))
         upd.setdefault("createdAt", cur.get("createdAt") or iso(at))
         if not cur:
             upd.update(seminalNext=0, issues=0)
@@ -115,7 +121,9 @@ def sync(store, now: dt.datetime, secret: str) -> dict:
             report["bad_tokens"] += 1
             continue
         upd = {"lastActionAt": iso(at)}
-        if action == "confirm" and cur.get("status") == "pending":
+        if cur.get("lastSignupAt") and parse(cur["lastSignupAt"]) > at:
+            pass  # a click from before their latest sign-up: the sign-up wins
+        elif action == "confirm" and cur.get("status") == "pending":
             upd.update(status="active", confirmedAt=iso(at))
             report["confirmed"] += 1
         elif action == "unsubscribe" and cur.get("status") != "unsubscribed":
@@ -124,22 +132,6 @@ def sync(store, now: dt.datetime, secret: str) -> dict:
         store.set(SUBSCRIBERS, sid, upd)
         subs[sid] = {**cur, **upd}
     return report
-
-
-def send_confirmations(store, mailer, now: dt.datetime, cfg: dict) -> int:
-    n = 0
-    for sid, s in store.all(SUBSCRIBERS).items():
-        if s.get("status") != "pending":
-            continue
-        last = parse(s.get("confirmSentAt"))
-        if last and (last >= parse(s["lastSignupAt"]) or now - last < CONFIRM_EVERY):
-            continue
-        subject, html, text = emails.confirmation(cfg["site"], link(cfg["site"], cfg["secret"], "confirm", sid),
-                                                  s.get("lists") or ["new", "seminal"], cfg["postal"])
-        mailer.send(s["email"], subject, html, text, "confirm")
-        store.set(SUBSCRIBERS, sid, {"confirmSentAt": iso(now)})
-        n += 1
-    return n
 
 
 # ---------------------------------------------------------------- new papers
@@ -167,10 +159,11 @@ def refresh(store, now: dt.datetime, client=None, days: int = LOOKBACK_DAYS, ope
         skipped[k] = skipped.get(k, 0) + v
     tier = {j["name"]: j.get("tier", 2) for j in MAJOR["journals"]}
     guides = load_guides(store)
-    report = {"pulled": len(core) + len(major), "core": len(core), "major": 0, "skipped": skipped, "summarized": 0,
+    report = {"pulled": len({p["pmid"] for p in core + major}), "core": len(core), "major": 0, "skipped": skipped, "summarized": 0,
               "failed_check": 0, "no_abstract": 0, "errors": 0}
     known = store.all(PAPERS)
     core_ids = {p["pmid"] for p in core}
+    calls = 0
     for p in core + [m for m in major if m["pmid"] not in core_ids]:
         old = known.get(p["pmid"]) or {}
         doc = {k: p[k] for k in ("pmid", "title", "journal", "date", "year", "doi", "kind", "abstract")}
@@ -179,15 +172,19 @@ def refresh(store, now: dt.datetime, client=None, days: int = LOOKBACK_DAYS, ope
         doc["tier"] = 0 if doc["source"] == "core" else tier.get(doc["journal"], 2)
         doc["pulledAt"] = old.get("pulledAt") or iso(now)
         status = old.get("digestStatus")
-        if status not in FINAL and client is not None:
+        if status not in FINAL and client is not None and doc["abstract"] and calls < MAX_SUMMARIES:
+            calls += 1
             dg, status = digests.summarize(doc, client, guides)
             doc.update(digest=dg, digestStatus=status, digestModel=digests.MODEL, digestPrompt=digests.PROMPT_VERSION)
             report[{"ok": "summarized", "failed_check": "failed_check", "no_source": "no_abstract", "error": "errors"}[status]] += 1
         elif status not in FINAL:
-            doc.setdefault("digestStatus", "no_source" if not doc["abstract"] else "pending")
+            doc["digestStatus"] = "no_source" if not doc["abstract"] else "pending"
+            report["no_abstract"] += not doc["abstract"]
         store.set(PAPERS, p["pmid"], doc)
         if doc["source"] == "major" and relevant({**old, **doc}):
             report["major"] += 1
+    if calls >= MAX_SUMMARIES:
+        report["capped"] = True  # the rest stay pending and are summarized next week
     if client is not None and hasattr(client, "cost_usd"):
         report["claude_cost_usd"] = round(client.cost_usd(), 5)
     return report
@@ -303,21 +300,23 @@ def send_issues(store, mailer, now: dt.datetime, cfg: dict) -> dict:
 # ---------------------------------------------------------------- running it
 
 def due(store, now: dt.datetime) -> dict:
-    """What `auto` should do at this time, from the job's own record of its last runs."""
+    """What `auto` should do at this time, from the job's own record of its last runs.
+
+    Once a week: from Monday 11:00 UTC, if this week's issue hasn't gone out, pull the week's papers
+    and send it. A run that comes late (GitHub sometimes delays or drops scheduled runs) still
+    sends it, up to CATCH_UP_DAYS after Monday."""
     meta = store.get(META, "job") or {}
-    monday = now.weekday() == SEND_WEEKDAY and now.hour >= SEND_HOUR_UTC
-    return {
-        "refresh": (now.hour >= REFRESH_HOUR_UTC and (meta.get("lastRefresh") or "")[:10] != now.date().isoformat())
-        or (monday and meta.get("lastIssue") != issue_id(now)),
-        "weekly": monday and meta.get("lastIssue") != issue_id(now),
-    }
+    days_in = (now.weekday() - SEND_WEEKDAY) % 7
+    in_window = (days_in == 0 and now.hour >= SEND_HOUR_UTC) or 0 < days_in <= CATCH_UP_DAYS
+    send = in_window and meta.get("lastIssue") != issue_id(now)
+    return {"refresh": send, "weekly": send}
 
 
 def config_from_env(dry_run: bool) -> dict:
     secret = os.environ.get("NEWSLETTER_SECRET", "")
     if not secret:
         if not dry_run:
-            sys.exit("Set NEWSLETTER_SECRET: it signs the confirm and unsubscribe links.")
+            sys.exit("Set NEWSLETTER_SECRET: it signs the unsubscribe links.")
         secret = "dry-run-secret"
     return {"site": os.environ.get("SITE_URL", "https://guidewireapp.com").rstrip("/"),
             "secret": secret, "postal": os.environ.get("MAIL_POSTAL_ADDRESS", ""),
@@ -331,6 +330,8 @@ def main(argv=None) -> None:
     ap.add_argument("--dry-run", action="store_true", help="read Firestore, write nothing, emails to --outbox")
     ap.add_argument("--outbox", default=str(HERE / "outbox"))
     ap.add_argument("--now", help="pretend time, ISO 8601 (for trying the schedule)")
+    ap.add_argument("--part", choices=["all", "prepare", "send"], default="all",
+                    help="prepare: sign-ups and papers only; send: sign-ups and the issue only")
     args = ap.parse_args(argv)
 
     from .mailer import Outbox, Resend
@@ -338,7 +339,7 @@ def main(argv=None) -> None:
     cfg = config_from_env(args.dry_run)
     live = FirestoreStore(args.cred)
     if args.dry_run:
-        store = MemoryStore({c: live.all(c) for c in (SIGNUPS, ACTIONS, SUBSCRIBERS, PAPERS, META)})
+        store = MemoryStore({c: live.all(c) for c in (SIGNUPS, ACTIONS, SUBSCRIBERS, PAPERS, ISSUES, GUIDES, META)})
         mailer = Outbox(Path(args.outbox))
     else:
         store = live
@@ -350,14 +351,19 @@ def main(argv=None) -> None:
                                                         "weekly": args.step == "weekly"}
     print(f"{iso(now)} step={args.step} dry_run={args.dry_run} due={todo}")
     print("sync:", sync(store, now, cfg["secret"]))
-    print("confirmations sent:", send_confirmations(store, mailer, now, cfg))
-    if todo["refresh"] or args.step == "refresh":
+    if args.part == "prepare" and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            out.write(f"send={'true' if todo['weekly'] else 'false'}\n")
+    if todo["refresh"] and args.part != "send":
         client = digests.Claude() if os.environ.get("ANTHROPIC_API_KEY") else None
         if client is None:
             print("No ANTHROPIC_API_KEY: papers are saved without summaries.")
         print("refresh:", refresh(store, now, client))
         store.set(META, "job", {"lastRefresh": iso(now)})
-    if todo["weekly"]:
+    if todo["weekly"] and args.part != "send":
+        issue = prepare_issue(store, now)  # decided now, so the site rebuild can show it before it's sent
+        print("issue:", {k: (len(v) if isinstance(v, list) else v) for k, v in issue.items()})
+    if todo["weekly"] and args.part != "prepare":
         print("weekly:", send_issues(store, mailer, now, cfg))
         store.set(META, "job", {"lastIssue": issue_id(now), "lastIssueAt": iso(now)})
     if args.dry_run:

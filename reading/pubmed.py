@@ -135,7 +135,7 @@ def fetch_abstracts(pmids, api_key=None, opener=urllib.request.urlopen):
 
 
 def journal_query(journals, start, end):
-    """esearch term: the specialty's core journals, entered PubMed between start and end, no letters etc.
+    """esearch term: the core journals (JVIR, CVIR), entered PubMed between start and end, no letters etc.
     journals: dicts with "issn" (matched by ISSN, the reliable way) or plain names (matched by [jour])."""
     terms = []
     for j in journals:
@@ -196,9 +196,9 @@ def _pull(term, journals, start, end, api_key, opener, exclude=EXCLUDE_TYPES):
 
 
 def pull_new(journals, start, end, api_key=None, opener=urllib.request.urlopen):
-    """New papers from a specialty's core journals. Returns (papers, skipped {reason: count}).
-    Papers with no abstract yet are returned too: some journals (Gut, JBJS) send the abstract to
-    PubMed weeks later, and the weekly pull checks them again."""
+    """New papers from the core journals. Returns (papers, skipped {reason: count}).
+    Papers with no abstract yet are returned too: some journals send the abstract to PubMed weeks
+    later, and the weekly pull checks them again."""
     return _pull(journal_query(journals, start, end), journals, start, end, api_key, opener)
 
 

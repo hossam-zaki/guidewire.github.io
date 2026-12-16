@@ -1,7 +1,7 @@
 """Short structured digests of new IR papers, written by Claude from the PubMed abstract only.
 
-The digest fields and number check match the seminal digests imported from Prerounds (digest-v3):
-every number in a digest must appear in the paper's title, journal, year or abstract. digest-v4 adds
+Every number in a digest must appear in the paper's title, journal, year or abstract (the number
+check); the seminal list's summaries use the same fields. digest-v4 adds
 four labels for the newsletter: a short headline (the subject line of an issue it leads), whether
 the paper is about IR practice (papers from outside the IR journals are kept only if so), its
 area, and the guidewIRe procedure guide it relates to, if any. A digest that
