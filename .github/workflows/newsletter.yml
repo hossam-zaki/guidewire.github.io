@@ -1,13 +1,13 @@
 # guidewIRe Reads: the weekly IR reading email (reading/README.md).
 #
-# Runs every hour. Each run handles new sign-ups, confirm and unsubscribe clicks, and sends
-# confirmation emails. Once a day it pulls new JVIR/CVIR papers from PubMed and summarizes them
+# Runs every hour. Each run handles new sign-ups (active at once, no confirmation email) and
+# unsubscribe clicks. Once a day it pulls new JVIR/CVIR papers from PubMed and summarizes them
 # (the 07:00 site build then shows them on /reading/). On Mondays from 11:00 UTC it sends the
 # week's issue. Every step is safe to repeat, so a late or doubled run never sends twice.
 #
 # Repository secrets:
 #   FIREBASE_SERVICE_ACCOUNT  same key the site build uses
-#   NEWSLETTER_SECRET         any long random string; signs confirm/unsubscribe links. Never change it
+#   NEWSLETTER_SECRET         any long random string; signs unsubscribe links. Never change it
 #                             once emails have gone out, or their links stop working.
 #   RESEND_API_KEY            from resend.com, for a verified sending domain
 #   ANTHROPIC_API_KEY         summaries (Claude Haiku 5.5); without it papers go out as title and link

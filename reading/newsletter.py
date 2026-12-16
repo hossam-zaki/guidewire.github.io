@@ -1,15 +1,16 @@
 """guidewIRe Reads: the weekly IR reading email. Run by .github/workflows/newsletter.yml every hour.
 
     python -m reading.newsletter auto    --cred key.json   # what the workflow runs; does whatever is due
-    python -m reading.newsletter sync    --cred key.json   # sign-ups, confirmations, unsubscribes
+    python -m reading.newsletter sync    --cred key.json   # sign-ups and unsubscribes
     python -m reading.newsletter refresh --cred key.json   # pull new JVIR/CVIR papers, summarize them
     python -m reading.newsletter weekly  --cred key.json   # send this week's issue to everyone due one
     add --dry-run to read Firestore but write nothing and put emails in reading/outbox/ instead of sending
 
-Every step is safe to repeat: a subscriber gets one confirmation email per sign-up (at most one a
-day) and one issue per week, however often the job runs.
+A sign-up on /reading/ subscribes that address straight away (no confirmation email); the next
+Monday issue is its first. Every step is safe to repeat: a subscriber gets one issue per week,
+however often the job runs.
 
-Environment: NEWSLETTER_SECRET (signs confirm and unsubscribe links), RESEND_API_KEY and MAIL_FROM
+Environment: NEWSLETTER_SECRET (signs unsubscribe links), RESEND_API_KEY and MAIL_FROM
 (sending), ANTHROPIC_API_KEY (summaries; without it papers go out as title and link), NCBI_API_KEY
 (optional), SITE_URL, MAIL_REPLY_TO, MAIL_POSTAL_ADDRESS.
 """
@@ -35,7 +36,6 @@ REFRESH_HOUR_UTC = 6                  # daily paper pull, before the 07:00 site 
 PULL_DAYS = 10                        # look back far enough to catch abstracts that arrive late
 ISSUE_DAYS = 7
 MAX_NEW = 8                           # new papers listed in an email; the rest are on the site
-CONFIRM_EVERY = dt.timedelta(hours=24)
 FINAL = ("ok", "failed_check")        # digest results that are never retried
 KIND_RANK = {"RCT": 0, "Meta-analysis": 1, "Guideline": 2, "Cohort": 3, "Review": 4, "Other": 5}
 
@@ -78,7 +78,9 @@ def seminal_order() -> list:
 # ---------------------------------------------------------------- sign-ups and actions
 
 def sync(store, now: dt.datetime, secret: str) -> dict:
-    """Turn new sign-ups into pending subscribers and apply confirm/unsubscribe clicks."""
+    """Turn new sign-ups into active subscribers and apply unsubscribe clicks.
+
+    Confirm clicks are still honoured for links sent before sign-ups became instant."""
     report = {"signups": 0, "confirmed": 0, "unsubscribed": 0, "bad_tokens": 0}
     subs = store.all(SUBSCRIBERS)
     for doc_id, s in sorted(store.all(SIGNUPS).items(), key=lambda kv: str(kv[1].get("createdAt"))):
@@ -93,7 +95,7 @@ def sync(store, now: dt.datetime, secret: str) -> dict:
         lists = [x for x in (s.get("lists") or ["new", "seminal"]) if x in ("new", "seminal")] or ["new", "seminal"]
         upd = {"email": email, "lastSignupAt": iso(at), "lastSignupId": doc_id}
         if cur.get("status") != "active":  # an active subscriber signing up again changes nothing
-            upd.update(status="pending", lists=lists)
+            upd.update(status="active", lists=lists, subscribedAt=iso(at))
         upd.setdefault("createdAt", cur.get("createdAt") or iso(at))
         if not cur:
             upd.update(seminalNext=0, issues=0)
@@ -112,7 +114,9 @@ def sync(store, now: dt.datetime, secret: str) -> dict:
             report["bad_tokens"] += 1
             continue
         upd = {"lastActionAt": iso(at)}
-        if action == "confirm" and cur.get("status") == "pending":
+        if cur.get("lastSignupAt") and parse(cur["lastSignupAt"]) > at:
+            pass  # a click from before their latest sign-up: the sign-up wins
+        elif action == "confirm" and cur.get("status") == "pending":
             upd.update(status="active", confirmedAt=iso(at))
             report["confirmed"] += 1
         elif action == "unsubscribe" and cur.get("status") != "unsubscribed":
@@ -121,22 +125,6 @@ def sync(store, now: dt.datetime, secret: str) -> dict:
         store.set(SUBSCRIBERS, sid, upd)
         subs[sid] = {**cur, **upd}
     return report
-
-
-def send_confirmations(store, mailer, now: dt.datetime, cfg: dict) -> int:
-    n = 0
-    for sid, s in store.all(SUBSCRIBERS).items():
-        if s.get("status") != "pending":
-            continue
-        last = parse(s.get("confirmSentAt"))
-        if last and (last >= parse(s["lastSignupAt"]) or now - last < CONFIRM_EVERY):
-            continue
-        subject, html, text = emails.confirmation(cfg["site"], link(cfg["site"], cfg["secret"], "confirm", sid),
-                                                  s.get("lists") or ["new", "seminal"], cfg["postal"])
-        mailer.send(s["email"], subject, html, text, "confirm")
-        store.set(SUBSCRIBERS, sid, {"confirmSentAt": iso(now)})
-        n += 1
-    return n
 
 
 # ---------------------------------------------------------------- new papers
@@ -257,7 +245,6 @@ def main(argv=None) -> None:
                                                         "weekly": args.step == "weekly"}
     print(f"{iso(now)} step={args.step} dry_run={args.dry_run} due={todo}")
     print("sync:", sync(store, now, cfg["secret"]))
-    print("confirmations sent:", send_confirmations(store, mailer, now, cfg))
     if todo["refresh"] or args.step == "refresh":
         client = digests.Claude() if os.environ.get("ANTHROPIC_API_KEY") else None
         if client is None:

@@ -62,23 +62,6 @@ def _text_footer(site: str, unsubscribe_url: str | None, postal: str) -> str:
     return "\n".join(out)
 
 
-# ---------------------------------------------------------------- confirmation
-
-def confirmation(site: str, confirm_url: str, lists: list, postal: str = "") -> tuple:
-    what = {("new",): "new papers from JVIR and CVIR", ("seminal",): "one seminal IR paper",
-            ("new", "seminal"): "new papers from JVIR and CVIR and one seminal IR paper"}[tuple(sorted(lists))]
-    subject = f"Confirm your {NAME} subscription"
-    body = f"""<p style="margin:0 0 16px;font-size:22px;font-weight:700;letter-spacing:-0.01em;">One click to confirm</p>
-<p style="margin:0 0 20px;">You asked for {NAME}: every Monday, {e(what)}. Confirm this address and the first issue arrives next Monday.</p>
-<p style="margin:0 0 24px;"><a href="{e(confirm_url)}" style="display:inline-block;background:{INK};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;">Confirm my subscription</a></p>
-<p style="margin:0;color:{MUTED};font-size:13px;">If you didn't sign up, ignore this email and you won't hear from us again.</p>"""
-    text = (f"You asked for {NAME}: every Monday, {what}.\n\nConfirm your subscription:\n{confirm_url}\n\n"
-            "If you didn't sign up, ignore this email and you won't hear from us again.\n\n"
-            + _text_footer(site, None, postal))
-    return subject, _shell("Confirm your subscription to get IR papers every Monday.", body,
-                           _footer(site, None, postal)), text
-
-
 # ---------------------------------------------------------------- weekly issue
 
 def summary_url(site: str, p: dict) -> str:

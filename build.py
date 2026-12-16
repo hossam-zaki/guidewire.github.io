@@ -1162,7 +1162,7 @@ def reading_signup() -> str:
     <button class="btn" type="submit">Subscribe</button>
   </div>
   <p class="signup-status" role="status" aria-live="polite"></p>
-  <p class="rd-fine">Free. We'll email you once to confirm. Unsubscribe from any issue.</p>
+  <p class="rd-fine">Free. One email every Monday. Unsubscribe from any issue.</p>
 </form>"""
 
 
@@ -1356,7 +1356,7 @@ def build_privacy() -> str:
   </section>
   <section>
     <h2>guidewIRe Reads</h2>
-    <p>If you subscribe to the weekly reading email on the <a href="/reading/">reading list</a>, we store your email address, what you chose to get (new papers, a seminal paper or both), when you signed up and confirmed, and which issues we've sent you, so you get each seminal paper once and in order. We send it through Resend, an email delivery service, which receives your address and the email in order to deliver it. Every issue has an unsubscribe link; once you use it we stop sending and keep only a record that you unsubscribed, so we don't email you again.</p>
+    <p>If you subscribe to the weekly reading email on the <a href="/reading/">reading list</a>, we store your email address, what you chose to get (new papers, a seminal paper or both), when you signed up, and which issues we've sent you, so you get each seminal paper once and in order. We send it through Resend, an email delivery service, which receives your address and the email in order to deliver it. Every issue has an unsubscribe link; once you use it we stop sending and keep only a record that you unsubscribed, so we don't email you again.</p>
   </section>
   <section>
     <h2>Contributor applications</h2>

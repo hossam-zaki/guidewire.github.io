@@ -16,12 +16,11 @@ site: no server, Firestore for storage, GitHub Actions for the schedule, Resend 
 ## How it fits together
 
 ```
-/reading/ form ──create──▶ reading_signups ─┐
-confirm / unsubscribe pages ──create──▶ reading_actions ─┤
-                                                         ▼
+/reading/ form   ──create──▶ reading_signups ─┐
+unsubscribe page ──create──▶ reading_actions ─┤
+                                              ▼
             .github/workflows/newsletter.yml (hourly) runs reading/newsletter.py
-              │ sync: sign-ups -> reading_subscribers (pending), signed clicks -> active / unsubscribed
-              │ confirmation emails (one per sign-up, at most one a day)
+              │ sync: sign-ups -> reading_subscribers (active at once), signed clicks -> unsubscribed
               │ daily 06:00 UTC: PubMed pull (last 10 days) -> Claude summaries -> reading_papers
               │ Monday 11:00 UTC: one issue per active subscriber
               ▼
@@ -30,8 +29,11 @@ confirm / unsubscribe pages ──create──▶ reading_actions ─┤
 
 - The public can only *create* documents in `reading_signups` and `reading_actions` (rules in
   `static/config.js`). Nobody but the job can read who signed up.
-- Confirm and unsubscribe links carry an HMAC of the subscriber id (`NEWSLETTER_SECRET`), so
-  nobody can confirm or unsubscribe someone else. A forged click is counted and ignored.
+- Sign-up is single opt-in: there is no confirmation email, so a sign-up is active straight away
+  and its first issue is the next Monday's. (The confirm page and the `confirm` action still work
+  for links sent before this changed.)
+- Unsubscribe links carry an HMAC of the subscriber id (`NEWSLETTER_SECRET`), so nobody can
+  unsubscribe someone else. A forged click is counted and ignored.
 - Every step is idempotent: issue ids are the Monday's date, and each subscriber records the last
   issue sent, so a late, doubled or re-run job never sends twice.
 
@@ -60,8 +62,8 @@ Nothing sends until these are done; until then the hourly job logs a notice and 
    `RESEND_API_KEY`, `ANTHROPIC_API_KEY`, optionally `NCBI_API_KEY`; variable `MAIL_FROM`
    (e.g. `guidewIRe Reads <reads@guidewireapp.com>`), optionally `MAIL_POSTAL_ADDRESS`.
 4. **Try it:** Actions → Newsletter → Run workflow with dry run on. The emails it would send come
-   back as an artifact. Then sign up yourself on `/reading/`, wait for the hourly run, confirm,
-   and run `weekly` once with dry run off.
+   back as an artifact. Then sign up yourself on `/reading/` and run `weekly` once with dry run
+   off.
 
 Costs: Claude is about $0.0004 a paper (31 papers for $0.012 on Dec 13), so under $0.10 a month.
 Resend is free at this size. GitHub Actions minutes are free for a public repo.

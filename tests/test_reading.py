@@ -187,33 +187,24 @@ class Subscribers(unittest.TestCase):
     def t(self, s):
         return dt.datetime.fromisoformat(s).replace(tzinfo=UTC)
 
-    def test_double_opt_in(self):
+    def test_signup_is_active_at_once_with_no_email(self):
         signup(self.store, "a", "Res@Example.test ", "2026-12-10T10:00:00Z")
-        nl.sync(self.store, self.t("2026-12-10T11:00"), SECRET)
-        self.assertEqual(self.store.get(SUBSCRIBERS, self.sid)["status"], "pending")
-        self.assertEqual(nl.send_confirmations(self.store, self.mail, self.t("2026-12-10T11:00"), CFG), 1)
-        self.assertEqual(nl.send_confirmations(self.store, self.mail, self.t("2026-12-10T12:00"), CFG), 0, "one email per sign-up")
-        body = (Path(self.tmp.name) / "001-confirm-res@example.test.txt").read_text()
-        self.assertIn(nl.link(CFG["site"], SECRET, "confirm", self.sid), body)
-        # nobody pending gets an issue
-        self.assertEqual(nl.send_issues(self.store, self.mail, self.t("2026-12-14T11:30"), CFG)["sent"], 0)
-        click(self.store, "c", "confirm", self.sid, "2026-12-10T12:30:00Z")
-        r = nl.sync(self.store, self.t("2026-12-10T13:00"), SECRET)
-        self.assertEqual(r["confirmed"], 1)
-        self.assertEqual(self.store.get(SUBSCRIBERS, self.sid)["status"], "active")
+        r = nl.sync(self.store, self.t("2026-12-10T11:00"), SECRET)
+        self.assertEqual(r["signups"], 1)
+        s = self.store.get(SUBSCRIBERS, self.sid)
+        self.assertEqual((s["status"], s["email"]), ("active", "res@example.test"))
+        self.assertEqual(self.mail.sent, [], "no confirmation email")
+        self.assertEqual(nl.send_issues(self.store, self.mail, self.t("2026-12-14T11:30"), CFG)["sent"], 1)
 
     def test_forged_click_is_ignored(self):
-        signup(self.store, "a", "res@example.test", "2026-12-10T10:00:00Z")
-        nl.sync(self.store, self.t("2026-12-10T11:00"), SECRET)
-        click(self.store, "c", "confirm", self.sid, "2026-12-10T12:00:00Z", secret="guess")
-        self.assertEqual(nl.sync(self.store, self.t("2026-12-10T13:00"), SECRET)["bad_tokens"], 1)
-        self.assertEqual(self.store.get(SUBSCRIBERS, self.sid)["status"], "pending")
+        self.active()
+        click(self.store, "u", "unsubscribe", self.sid, "2026-12-11T12:00:00Z", secret="guess")
+        self.assertEqual(nl.sync(self.store, self.t("2026-12-11T13:00"), SECRET)["bad_tokens"], 1)
+        self.assertEqual(self.store.get(SUBSCRIBERS, self.sid)["status"], "active")
 
     def active(self, lists=("new", "seminal")):
         signup(self.store, "a", "res@example.test", "2026-12-10T10:00:00Z", lists)
         nl.sync(self.store, self.t("2026-12-10T11:00"), SECRET)
-        click(self.store, "c", "confirm", self.sid, "2026-12-10T12:00:00Z")
-        nl.sync(self.store, self.t("2026-12-10T13:00"), SECRET)
 
     def test_one_issue_a_week_and_the_list_in_order(self):
         self.active()
@@ -239,19 +230,30 @@ class Subscribers(unittest.TestCase):
         self.assertNotIn("SEMINAL PAPER", text)
         self.assertEqual(self.store.get(SUBSCRIBERS, self.sid)["seminalNext"], 0)
 
-    def test_unsubscribe_stops_issues_and_a_new_signup_needs_confirming_again(self):
+    def test_unsubscribe_stops_issues_and_signing_up_again_resubscribes(self):
         self.active()
         click(self.store, "u", "unsubscribe", self.sid, "2026-12-11T09:00:00Z")
         self.assertEqual(nl.sync(self.store, self.t("2026-12-11T10:00"), SECRET)["unsubscribed"], 1)
         self.assertEqual(nl.send_issues(self.store, self.mail, self.t("2026-12-14T11:30"), CFG)["sent"], 0)
-        signup(self.store, "b", "res@example.test", "2026-12-20T10:00:00Z")
+        signup(self.store, "b", "res@example.test", "2026-12-20T10:00:00Z", ("new",))
         nl.sync(self.store, self.t("2026-12-20T11:00"), SECRET)
         s = self.store.get(SUBSCRIBERS, self.sid)
-        self.assertEqual(s["status"], "pending")
-        # an old confirm click can't re-activate them: it predates their last action
-        click(self.store, "old", "confirm", self.sid, "2026-12-10T12:00:00Z")
-        nl.sync(self.store, self.t("2026-12-20T12:00"), SECRET)
-        self.assertEqual(self.store.get(SUBSCRIBERS, self.sid)["status"], "pending")
+        self.assertEqual((s["status"], s["lists"]), ("active", ["new"]))
+        self.assertEqual(nl.send_issues(self.store, self.mail, self.t("2026-12-21T11:30"), CFG)["sent"], 1)
+
+    def test_unsubscribe_then_signup_in_one_run_stays_subscribed(self):
+        self.active()
+        click(self.store, "u", "unsubscribe", self.sid, "2026-12-11T09:00:00Z")
+        signup(self.store, "b", "res@example.test", "2026-12-11T09:30:00Z")
+        nl.sync(self.store, self.t("2026-12-11T10:00"), SECRET)
+        self.assertEqual(self.store.get(SUBSCRIBERS, self.sid)["status"], "active")
+
+    def test_old_confirm_link_still_activates_a_pending_subscriber(self):
+        self.store.set(SUBSCRIBERS, self.sid, {"email": "res@example.test", "status": "pending",
+                                               "lastSignupAt": "2026-12-10T10:00:00+00:00", "lists": ["new"]})
+        click(self.store, "c", "confirm", self.sid, "2026-12-16T12:00:00Z")
+        self.assertEqual(nl.sync(self.store, self.t("2026-12-16T13:00"), SECRET)["confirmed"], 1)
+        self.assertEqual(self.store.get(SUBSCRIBERS, self.sid)["status"], "active")
 
     def test_signing_up_again_while_active_changes_nothing(self):
         self.active()
