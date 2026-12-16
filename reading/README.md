@@ -36,7 +36,7 @@ for summaries.
 - **Best first.** RCTs, then meta-analyses, guidelines, cohorts, reviews; within a type, the big
   general and specialty journals (tier 1), then JVIR/CVIR, then the rest; then papers with a
   summary; then newest. The paper of the week is the top paper with a summary.
-- **Spread out.** No area (oncology, neuro, venous and PE, ...) takes more than 2 of the 5 papers in
+- **Spread out.** No area (oncology, neuro, venous and PE, ...) takes more than 1 of the 5 papers in
   an email while papers from other areas are waiting.
 - JVIR and CVIR put out 4 to 16 research papers a week with abstracts (median 10, June to December
   2026); the major journals add roughly 5 to 10 IR papers after filtering.

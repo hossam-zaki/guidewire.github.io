@@ -416,10 +416,18 @@ class Issues(unittest.TestCase):
         featured, listed, more = nl.pick(nl.candidates(self.store(*neuro, *other), self.now))
         areas = [((p.get("digest") or {}).get("area")) for p in [featured] + listed]
         self.assertEqual(len(areas), nl.IN_EMAIL)
-        self.assertEqual(areas.count("Neurointervention"), 3, "2 in the first pass; with nothing else waiting, neuro fills the rest")
+        self.assertEqual(areas.count("Neurointervention"), 3, "1 per area first; with nothing else waiting, neuro fills the rest")
         self.assertIn("o0", [p["pmid"] for p in listed])
         self.assertIn("o1", [p["pmid"] for p in listed])
         self.assertEqual(len(more), 6)
+
+    def test_five_areas_five_papers(self):
+        areas = ["Neurointervention", "Venous and PE", "Embolization", "Interventional oncology", "Arterial and aortic"]
+        ps = [paper(f"{a[:4]}{i}", kind="RCT", area=a) for a in areas for i in range(2)]
+        featured, listed, more = nl.pick(nl.candidates(self.store(*ps), self.now))
+        got = [(p.get("digest") or {}).get("area") for p in [featured] + listed]
+        self.assertEqual(sorted(got), sorted(areas))
+        self.assertEqual(len(more), 5)
 
     def test_an_issue_is_decided_once_and_marks_its_papers(self):
         s = self.store(paper("1", kind="RCT"), paper("2"))

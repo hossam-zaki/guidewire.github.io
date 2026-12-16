@@ -40,7 +40,7 @@ LOOKBACK_DAYS = 60                    # each pull rechecks two months: late-inde
                                       # that reach PubMed weeks after the paper still make an issue
 NEW_FROM = "2026-12-15"               # papers before this went out under the old weekly-window rule
 IN_EMAIL = 5                          # papers in an email: the paper of the week and 4 more; the rest on the web
-PER_AREA = 2                          # at most this many from one area in an email, if others are waiting
+PER_AREA = 1                          # one paper per area in an email, unless no other area has papers waiting
 MAX_SUMMARIES = 120                   # Claude calls per run, at most (a normal week needs about 25):
                                       # a cap on cost if PubMed or a bug ever floods the pull
 FINAL = ("ok", "failed_check")        # digest results that are never retried
@@ -266,7 +266,16 @@ def prepare_issue(store, now: dt.datetime) -> dict:
         return have
     featured, listed, more = pick(candidates(store, now))
     room = IN_EMAIL - (1 if featured else 0) - len(listed)
-    earlier = earlier_candidates(store, now)[:max(room, 0)]
+    used = {(p.get("digest") or {}).get("area") for p in ([featured] if featured else []) + listed}
+    back = earlier_candidates(store, now)
+    earlier = []
+    for p in back:  # areas not yet in the email first, then the best of the rest
+        a = (p.get("digest") or {}).get("area")
+        if len(earlier) < room and a not in used:
+            earlier.append(p)
+            used.add(a)
+    earlier += [p for p in back if p not in earlier][:max(room - len(earlier), 0)]
+    earlier.sort(key=back.index)
     doc = {"id": iid, "createdAt": iso(now), "featured": featured["pmid"] if featured else None,
            "papers": [p["pmid"] for p in listed], "more": [p["pmid"] for p in more],
            "earlier": [p["pmid"] for p in earlier]}
