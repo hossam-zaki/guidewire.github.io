@@ -23,19 +23,22 @@ import sys
 from pathlib import Path
 
 from . import digests, emails, pubmed
-from .store import ACTIONS, PAPERS, SIGNUPS, SUBSCRIBERS, FirestoreStore, MemoryStore, subscriber_id
+from .store import (ACTIONS, GUIDES, ISSUES, PAPERS, SIGNUPS, SUBSCRIBERS, FirestoreStore, MemoryStore,
+                    subscriber_id)
 
 HERE = Path(__file__).resolve().parent
 SEMINAL = json.loads((HERE / "data" / "seminal.json").read_text(encoding="utf-8"))
-JOURNALS = json.loads((HERE / "data" / "journals.json").read_text(encoding="utf-8"))
+JOURNALS = json.loads((HERE / "data" / "journals.json").read_text(encoding="utf-8"))  # JVIR, CVIR: every paper
+MAJOR = json.loads((HERE / "data" / "major_journals.json").read_text(encoding="utf-8"))  # other journals: IR papers only
 META = "reading_meta"
 
 SEND_WEEKDAY, SEND_HOUR_UTC = 0, 11   # Monday 11:00 UTC: 6am in New York (7am in summer)
 REFRESH_HOUR_UTC = 6                  # daily paper pull, before the 07:00 site build
-PULL_DAYS = 10                        # look back far enough to catch abstracts that arrive late
-ISSUE_DAYS = 7
-MAX_NEW = 8                           # new papers listed in an email; the rest are on the site
-CONFIRM_EVERY = dt.timedelta(hours=24)
+LOOKBACK_DAYS = 60                    # each pull rechecks two months: late-indexed papers and abstracts
+                                      # that reach PubMed weeks after the paper still make an issue
+NEW_FROM = "2026-12-15"               # papers before this went out under the old weekly-window rule
+IN_EMAIL = 8                          # papers in an email: the paper of the week and 7 more
+PER_AREA = 3                          # at most this many from one area in an email, if others are waiting
 FINAL = ("ok", "failed_check")        # digest results that are never retried
 KIND_RANK = {"RCT": 0, "Meta-analysis": 1, "Guideline": 2, "Cohort": 3, "Review": 4, "Other": 5}
 
@@ -141,54 +144,142 @@ def send_confirmations(store, mailer, now: dt.datetime, cfg: dict) -> int:
 
 # ---------------------------------------------------------------- new papers
 
-def refresh(store, now: dt.datetime, client=None, days: int = PULL_DAYS, opener=None) -> dict:
-    """Pull the last `days` of JVIR and CVIR from PubMed and summarize papers that need it."""
+def load_guides(store) -> dict:
+    """{id: name} of the published guidewIRe procedure guides, for linking papers to them."""
+    return {gid: g["name"] for gid, g in store.all(GUIDES).items()
+            if isinstance(g.get("name"), str) and g["name"] and g.get("published") is not False}
+
+
+def guide_url(site: str, gid: str) -> str:
+    return f"{site}/articles/{gid.replace('_', '-').lower()}/"  # build.py's slugify
+
+
+def refresh(store, now: dt.datetime, client=None, days: int = LOOKBACK_DAYS, opener=None) -> dict:
+    """Pull the last `days` of IR papers from PubMed and summarize the ones that need it: everything
+    in JVIR and CVIR ("core"), and papers in the major journals that name an IR procedure ("major",
+    kept only if Claude judges them to be about IR practice)."""
     start = (now - dt.timedelta(days=days)).date().isoformat()
     end = now.date().isoformat()
     kw = {"opener": opener} if opener else {}
-    papers, skipped = pubmed.pull_new(JOURNALS, start, end, **kw)
-    report = {"pulled": len(papers), "skipped": skipped, "summarized": 0, "failed_check": 0, "no_abstract": 0, "errors": 0}
+    core, skipped = pubmed.pull_new(JOURNALS, start, end, **kw)
+    major, skipped2 = pubmed.pull_topic(MAJOR["journals"], MAJOR["terms"], start, end, MAJOR.get("exclude_title", ()), **kw)
+    for k, v in skipped2.items():
+        skipped[k] = skipped.get(k, 0) + v
+    tier = {j["name"]: j.get("tier", 2) for j in MAJOR["journals"]}
+    guides = load_guides(store)
+    report = {"pulled": len(core) + len(major), "core": len(core), "major": 0, "skipped": skipped, "summarized": 0,
+              "failed_check": 0, "no_abstract": 0, "errors": 0}
     known = store.all(PAPERS)
-    for p in papers:
+    core_ids = {p["pmid"] for p in core}
+    for p in core + [m for m in major if m["pmid"] not in core_ids]:
         old = known.get(p["pmid"]) or {}
         doc = {k: p[k] for k in ("pmid", "title", "journal", "date", "year", "doi", "kind", "abstract")}
         doc["title"] = doc["title"] or "(untitled)"
+        doc["source"] = "core" if p["pmid"] in core_ids else "major"
+        doc["tier"] = 0 if doc["source"] == "core" else tier.get(doc["journal"], 2)
         doc["pulledAt"] = old.get("pulledAt") or iso(now)
         status = old.get("digestStatus")
         if status not in FINAL and client is not None:
-            dg, status = digests.summarize(doc, client)
+            dg, status = digests.summarize(doc, client, guides)
             doc.update(digest=dg, digestStatus=status, digestModel=digests.MODEL, digestPrompt=digests.PROMPT_VERSION)
             report[{"ok": "summarized", "failed_check": "failed_check", "no_source": "no_abstract", "error": "errors"}[status]] += 1
         elif status not in FINAL:
             doc.setdefault("digestStatus", "no_source" if not doc["abstract"] else "pending")
         store.set(PAPERS, p["pmid"], doc)
+        if doc["source"] == "major" and relevant({**old, **doc}):
+            report["major"] += 1
     if client is not None and hasattr(client, "cost_usd"):
         report["claude_cost_usd"] = round(client.cost_usd(), 5)
     return report
 
 
-def week_papers(store, now: dt.datetime) -> list:
-    """Research papers that entered PubMed in the last ISSUE_DAYS days, most useful first."""
-    since = (now - dt.timedelta(days=ISSUE_DAYS)).date().isoformat()
-    ps = [p for p in store.all(PAPERS).values() if (p.get("date") or "") >= since and p.get("abstract")]
-    ps.sort(key=lambda p: p.get("date") or "", reverse=True)  # newest first within each kind (stable sort)
-    ps.sort(key=lambda p: (KIND_RANK.get(p.get("kind"), 9), p.get("digestStatus") != "ok"))
-    return ps
+def relevant(p: dict) -> bool:
+    """Every JVIR/CVIR paper; a major-journal paper only once Claude has judged it IR."""
+    return p.get("source", "core") == "core" or (p.get("digest") or {}).get("ir_relevant") is True
 
 
-# ---------------------------------------------------------------- the weekly issue
+def rank(p: dict) -> tuple:
+    """Most useful first: study type, then the bigger journals, then papers with a summary, then newest."""
+    return (KIND_RANK.get(p.get("kind"), 9), p.get("tier", 0) if p.get("tier") != 0 else 1.5,
+            p.get("digestStatus") != "ok", "".join(chr(0x10FFFF - ord(c)) for c in (p.get("date") or "")))
+
+
+def candidates(store, now: dt.datetime) -> list:
+    """Papers that can go in this week's issue, best first: IR research with an abstract that entered
+    PubMed in the last LOOKBACK_DAYS (and since NEW_FROM) and has not been in an issue. A paper goes
+    out once, in the first issue after it reaches PubMed with its abstract; nothing is re-sent to fill
+    a quiet week. A summary that failed for a passing reason (status error/pending) waits a week."""
+    since = max(NEW_FROM, (now - dt.timedelta(days=LOOKBACK_DAYS)).date().isoformat())
+    out = [p for p in store.all(PAPERS).values()
+           if not p.get("issue") and (p.get("date") or "") >= since and p.get("abstract") and relevant(p)
+           and p.get("digestStatus") in FINAL]
+    return sorted(out, key=rank)
+
+
+def pick(cands: list) -> tuple:
+    """(paper of the week, the other papers in the email, the rest). The paper of the week is the
+    best-ranked paper with a summary. The email then takes the next best, at most PER_AREA from one
+    area while papers from other areas are waiting; everything else goes on the issue's web page."""
+    featured = next((p for p in cands if p.get("digestStatus") == "ok"), None)
+    rest = [p for p in cands if p is not featured]
+    listed, counts = [], {}
+    if featured:
+        a = (featured.get("digest") or {}).get("area") or ""
+        counts[a] = 1
+    room = IN_EMAIL - (1 if featured else 0)
+    for p in rest:  # first pass: spread across areas
+        a = (p.get("digest") or {}).get("area") or ""
+        if len(listed) < room and (not a or counts.get(a, 0) < PER_AREA):
+            listed.append(p)
+            counts[a] = counts.get(a, 0) + 1
+    for p in rest:  # second pass: fill any room left
+        if len(listed) < room and p not in listed:
+            listed.append(p)
+    listed.sort(key=lambda p: rest.index(p))
+    more = [p for p in rest if p not in listed]
+    return featured, listed, more
+
 
 def issue_id(now: dt.datetime) -> str:
     """The Monday of this week: one issue per subscriber per id."""
     return (now.date() - dt.timedelta(days=now.weekday())).isoformat()
 
 
-def send_issues(store, mailer, now: dt.datetime, cfg: dict) -> dict:
+def prepare_issue(store, now: dt.datetime) -> dict:
+    """Decide this week's issue once, before the site is rebuilt and the email goes out: choose its
+    papers and mark them as sent in it. Running it again in the same week returns the same issue."""
     iid = issue_id(now)
-    new = week_papers(store, now)
+    have = store.get(ISSUES, iid)
+    if have:
+        return have
+    featured, listed, more = pick(candidates(store, now))
+    doc = {"id": iid, "createdAt": iso(now), "featured": featured["pmid"] if featured else None,
+           "papers": [p["pmid"] for p in listed], "more": [p["pmid"] for p in more]}
+    for p in ([featured] if featured else []) + listed + more:
+        store.set(PAPERS, p["pmid"], {"issue": iid})
+    store.set(ISSUES, iid, doc)
+    return doc
+
+
+def issue_papers(store, issue: dict) -> tuple:
+    papers = store.all(PAPERS)
+    get = lambda ids: [papers[i] for i in ids if i in papers]
+    featured = papers.get(issue.get("featured") or "")
+    return featured, get(issue.get("papers") or []), get(issue.get("more") or [])
+
+
+def issue_url(site: str, iid: str) -> str:
+    return f"{site}/reading/issues/{iid}/"
+
+
+def send_issues(store, mailer, now: dt.datetime, cfg: dict) -> dict:
+    issue = prepare_issue(store, now)
+    iid = issue["id"]
+    featured, listed, more = issue_papers(store, issue)
+    guides = load_guides(store)
     order = seminal_order()
-    label = f"{now:%b} {now.day}"
-    report = {"issue": iid, "sent": 0, "new_papers": len(new)}
+    label = f"{dt.date.fromisoformat(iid):%b} {dt.date.fromisoformat(iid).day}"
+    report = {"issue": iid, "sent": 0, "featured": bool(featured), "papers": len(listed), "more": len(more)}
     for sid, s in sorted(store.all(SUBSCRIBERS).items()):
         if s.get("status") != "active" or s.get("lastIssue") == iid:
             continue
@@ -196,9 +287,11 @@ def send_issues(store, mailer, now: dt.datetime, cfg: dict) -> dict:
         k = int(s.get("seminalNext") or 0)
         sem = order[k % len(order)] if "seminal" in lists else None
         unsub = link(cfg["site"], cfg["secret"], "unsubscribe", sid)
+        news = "new" in lists
         subject, html, text = emails.issue(
-            cfg["site"], label, new[:MAX_NEW] if "new" in lists else None, max(0, len(new) - MAX_NEW) if "new" in lists else 0,
-            sem, unsub, cfg["postal"], seminal_number=(k % len(order)) + 1, seminal_total=len(order))
+            cfg["site"], label, issue_url(cfg["site"], iid), featured if news else None, listed if news else None,
+            len(more) if news else 0, sem, unsub, cfg["postal"], seminal_number=(k % len(order)) + 1,
+            seminal_total=len(order), guides=guides)
         headers = {"List-Unsubscribe": f"<{unsub}>" + (f", <mailto:{cfg['reply_to']}?subject=unsubscribe>" if cfg.get("reply_to") else "")}
         mailer.send(s["email"], subject, html, text, "issue", headers)
         store.set(SUBSCRIBERS, sid, {"lastIssue": iid, "lastIssueAt": iso(now), "issues": int(s.get("issues") or 0) + 1,

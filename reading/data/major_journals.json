@@ -1,0 +1,232 @@
+{
+ "about": "IR research published outside JVIR and CVIR. A paper is pulled if its title or abstract names an IR procedure (terms), then kept only if Claude judges it to be about IR practice. Tier 1 journals rank first among papers of the same study type. Titles naming structural heart or coronary procedures (exclude_title) are left out in the search itself.",
+ "terms": [
+  "emboliz*",
+  "embolis*",
+  "chemoemboli*",
+  "radioemboli*",
+  "transarterial",
+  "TACE",
+  "TARE",
+  "yttrium-90",
+  "selective internal radiation",
+  "transjugular intrahepatic",
+  "portosystemic shunt",
+  "TIPS",
+  "BRTO",
+  "balloon-occluded retrograde",
+  "thrombectomy",
+  "catheter-directed",
+  "vena cava filter",
+  "IVC filter",
+  "radiofrequency ablation",
+  "microwave ablation",
+  "cryoablation",
+  "irreversible electroporation",
+  "percutaneous ablation",
+  "image-guided",
+  "interventional radiology",
+  "interventional radiologist*",
+  "endovascular",
+  "stent graft*",
+  "stent-graft*",
+  "EVAR",
+  "TEVAR",
+  "drug-coated balloon",
+  "atherectomy",
+  "uterine artery",
+  "prostatic artery",
+  "genicular artery",
+  "vertebroplasty",
+  "kyphoplasty",
+  "percutaneous drainage",
+  "nephrostomy",
+  "gastrostomy",
+  "hepatic arterial infusion",
+  "portal vein embolization",
+  "venous stent*",
+  "dialysis access",
+  "arteriovenous fistula*",
+  "flow diverter*",
+  "coiling",
+  "percutaneous biliary",
+  "cholecystostomy",
+  "sclerotherapy",
+  "varicocele",
+  "lymphangiography",
+  "thoracic duct",
+  "angioplasty"
+ ],
+ "exclude_title": [
+  "left atrial appendage",
+  "transcatheter aortic",
+  "aortic valve",
+  "TAVR",
+  "TAVI",
+  "mitral",
+  "tricuspid",
+  "coronary",
+  "percutaneous coronary",
+  "PCI",
+  "myocardial infarction",
+  "atrial fibrillation",
+  "cardiac surgery"
+ ],
+ "journals": [
+  {
+   "abbr": "N Engl J Med",
+   "name": "New England Journal of Medicine",
+   "tier": 1
+  },
+  {
+   "abbr": "Lancet",
+   "name": "The Lancet",
+   "tier": 1
+  },
+  {
+   "abbr": "JAMA",
+   "name": "JAMA",
+   "tier": 1
+  },
+  {
+   "abbr": "BMJ",
+   "name": "BMJ",
+   "tier": 1
+  },
+  {
+   "abbr": "Radiology",
+   "name": "Radiology",
+   "tier": 1
+  },
+  {
+   "abbr": "Lancet Oncol",
+   "name": "Lancet Oncology",
+   "tier": 1
+  },
+  {
+   "abbr": "Lancet Gastroenterol Hepatol",
+   "name": "Lancet Gastroenterology & Hepatology",
+   "tier": 1
+  },
+  {
+   "abbr": "J Hepatol",
+   "name": "Journal of Hepatology",
+   "tier": 1
+  },
+  {
+   "abbr": "Hepatology",
+   "name": "Hepatology",
+   "tier": 1
+  },
+  {
+   "abbr": "Gastroenterology",
+   "name": "Gastroenterology",
+   "tier": 1
+  },
+  {
+   "abbr": "JAMA Oncol",
+   "name": "JAMA Oncology",
+   "tier": 1
+  },
+  {
+   "abbr": "J Clin Oncol",
+   "name": "Journal of Clinical Oncology",
+   "tier": 1
+  },
+  {
+   "abbr": "Circulation",
+   "name": "Circulation",
+   "tier": 1
+  },
+  {
+   "abbr": "J Am Coll Cardiol",
+   "name": "Journal of the American College of Cardiology",
+   "tier": 1
+  },
+  {
+   "abbr": "Eur Heart J",
+   "name": "European Heart Journal",
+   "tier": 1
+  },
+  {
+   "abbr": "Lancet Neurol",
+   "name": "Lancet Neurology",
+   "tier": 1
+  },
+  {
+   "abbr": "JAMA Neurol",
+   "name": "JAMA Neurology",
+   "tier": 1
+  },
+  {
+   "abbr": "Eur Urol",
+   "name": "European Urology",
+   "tier": 1
+  },
+  {
+   "abbr": "JACC Cardiovasc Interv",
+   "name": "JACC: Cardiovascular Interventions",
+   "tier": 2
+  },
+  {
+   "abbr": "Stroke",
+   "name": "Stroke",
+   "tier": 2
+  },
+  {
+   "abbr": "J Neurointerv Surg",
+   "name": "Journal of NeuroInterventional Surgery",
+   "tier": 2
+  },
+  {
+   "abbr": "J Vasc Surg",
+   "name": "Journal of Vascular Surgery",
+   "tier": 2
+  },
+  {
+   "abbr": "Eur J Vasc Endovasc Surg",
+   "name": "European Journal of Vascular and Endovascular Surgery",
+   "tier": 2
+  },
+  {
+   "abbr": "AJR Am J Roentgenol",
+   "name": "American Journal of Roentgenology",
+   "tier": 2
+  },
+  {
+   "abbr": "Eur Radiol",
+   "name": "European Radiology",
+   "tier": 2
+  },
+  {
+   "abbr": "Chest",
+   "name": "Chest",
+   "tier": 2
+  },
+  {
+   "abbr": "Am J Gastroenterol",
+   "name": "American Journal of Gastroenterology",
+   "tier": 2
+  },
+  {
+   "abbr": "Clin Gastroenterol Hepatol",
+   "name": "Clinical Gastroenterology and Hepatology",
+   "tier": 2
+  },
+  {
+   "abbr": "J Urol",
+   "name": "Journal of Urology",
+   "tier": 2
+  },
+  {
+   "abbr": "Am J Obstet Gynecol",
+   "name": "American Journal of Obstetrics & Gynecology",
+   "tier": 2
+  },
+  {
+   "abbr": "Blood",
+   "name": "Blood",
+   "tier": 2
+  }
+ ]
+}

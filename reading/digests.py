@@ -1,7 +1,10 @@
 """Short structured digests of new IR papers, written by Claude from the PubMed abstract only.
 
-Same prompt (digest-v3) and number check as the seminal digests imported from Prerounds: every
-number in a digest must appear in the paper's title, journal, year or abstract. A digest that
+The digest fields and number check match the seminal digests imported from Prerounds (digest-v3):
+every number in a digest must appear in the paper's title, journal, year or abstract. digest-v4 adds
+four labels for the newsletter: a short headline (the subject line of an issue it leads), whether
+the paper is about IR practice (papers from outside the IR journals are kept only if so), its
+area, and the guidewIRe procedure guide it relates to, if any. A digest that
 fails the check is retried once, telling the model which numbers were wrong, then dropped; the
 paper then goes out as title, journal and link only. Papers without an abstract are not sent to
 Claude at all.
@@ -10,10 +13,15 @@ import json
 import re
 
 MODEL = "claude-haiku-5-5"
-PROMPT_VERSION = "digest-v3"
+PROMPT_VERSION = "digest-v4"
 PRICE_PER_MTOK = (0.10, 0.50)  # Haiku 5.5 input, output (USD), prompts up to 100K tokens
 
 FIELDS = ["question", "design", "patients", "primary", "secondary", "caveats", "takeaway"]
+CHECKED = FIELDS + ["headline"]  # text fields whose numbers must appear in the source
+
+# Areas of IR, used to tag papers and to keep one area from filling an issue.
+AREAS = ["Interventional oncology", "Portal hypertension and GI", "Arterial and aortic", "Venous and PE",
+         "Neurointervention", "Embolization", "Drainage, biopsy and access", "Practice and safety"]
 
 SYSTEM = (
     "You write short structured digests of medical papers for a weekly reading newsletter for trainees. "
@@ -22,22 +30,41 @@ SYSTEM = (
     "Plain sentences, no markdown, no em dashes, no hype. Each field is one or two short sentences. "
     "Caveats: only limitations the source itself states; if it states none, return an empty string. "
     "Never write that the source does not state something. "
-    "Takeaway: one sentence of at most 25 words that a trainee should remember."
+    "Takeaway: one sentence of at most 25 words that a trainee should remember. "
+    "Readers range from medical students to attendings: spell out each abbreviation the first time it "
+    "appears in the digest. "
+    "Also label the paper. headline: at most 9 words naming what was studied, not the result, in sentence "
+    "case. ir_relevant: true if the paper is about interventional radiology practice, meaning image-guided "
+    "percutaneous or endovascular procedures (including neurointervention and vascular intervention) or "
+    "decisions about them; false if procedures are only mentioned in passing or it is mainly cardiac, "
+    "surgical, drug or laboratory research. Structural heart and coronary procedures (valve replacement, "
+    "left atrial appendage closure, coronary intervention) and open surgery are not IR. area: the one that "
+    "fits best. guide: the id of the listed guidewIRe procedure guide that covers the same procedure (any "
+    "device or variant of it), or an empty string if none does."
 )
 
-SCHEMA = {
-    "type": "object",
-    "properties": {f: {"type": "string"} for f in FIELDS},
-    "required": FIELDS,
-    "additionalProperties": False,
-}
+LABELS = ["headline", "ir_relevant", "area", "guide"]
 
 
-def request_params(paper: dict, bad_numbers=None) -> dict:
+def schema(guides: dict | None = None) -> dict:
+    """The digest fields plus the labels. guides: {id: name} of guidewIRe procedure guides."""
+    props = {f: {"type": "string"} for f in FIELDS}
+    props.update(headline={"type": "string"}, ir_relevant={"type": "boolean"},
+                 area={"type": "string", "enum": AREAS},
+                 guide={"type": "string", "enum": [""] + sorted(guides or {})})
+    return {"type": "object", "properties": props, "required": FIELDS + LABELS, "additionalProperties": False}
+
+
+SCHEMA = schema()
+
+
+def request_params(paper: dict, bad_numbers=None, guides: dict | None = None) -> dict:
+    listed = "\n".join(f"{gid}: {name}" for gid, name in sorted((guides or {}).items())) or "(none)"
     user = (f"Title: {paper.get('title')}\nJournal: {paper.get('journal')} {paper.get('year') or ''}\n\n"
             f"Source text:\n{paper.get('abstract', '').strip()}\n\n"
             "Fill each field: question, design, patients, primary (main result), secondary (other results), "
-            "caveats (limits the source itself states, else empty), takeaway (at most 25 words).")
+            "caveats (limits the source itself states, else empty), takeaway (at most 25 words), and the labels "
+            "headline, ir_relevant, area and guide.\n\nguidewIRe procedure guides (id: name):\n" + listed)
     if bad_numbers:
         user += ("\n\nA previous digest of this paper used numbers that do not appear in the source text: "
                  + ", ".join(bad_numbers) + ". Do not calculate, round or convert numbers. Use only numbers "
@@ -48,7 +75,7 @@ def request_params(paper: dict, bad_numbers=None) -> dict:
         "thinking": {"type": "disabled"},  # plain extraction; Haiku 5.5 allows this at its default effort
         "system": SYSTEM,
         "messages": [{"role": "user", "content": user}],
-        "output_config": {"format": {"type": "json_schema", "schema": SCHEMA}},
+        "output_config": {"format": {"type": "json_schema", "schema": schema(guides)}},
     }
 
 
@@ -89,7 +116,7 @@ def check_numbers(digest: dict, source: str) -> list:
     """Numbers in the digest that do not appear in the source."""
     src = numbers(source, words=True)
     found = set()
-    for f in FIELDS:
+    for f in CHECKED:
         found |= numbers(digest.get(f, ""))
     return sorted(found - src, key=lambda n: (len(n), n))
 
@@ -122,13 +149,14 @@ class Claude:
         return (self.usage["input_tokens"] * PRICE_PER_MTOK[0] + self.usage["output_tokens"] * PRICE_PER_MTOK[1]) / 1e6
 
 
-def summarize(paper: dict, client) -> tuple:
-    """(digest or None, status). Status: ok, failed_check, no_source or error."""
+def summarize(paper: dict, client, guides: dict | None = None) -> tuple:
+    """(digest or None, status). Status: ok, failed_check, no_source or error. The digest holds the
+    FIELDS plus headline, ir_relevant, area and guide."""
     if not (paper.get("abstract") or "").strip():
         return None, "no_source"
     bad = None
     for _ in range(2):
-        text = client.complete(request_params(paper, bad))
+        text = client.complete(request_params(paper, bad, guides))
         if text is None:
             return None, "error"
         try:
@@ -140,5 +168,10 @@ def summarize(paper: dict, client) -> tuple:
             continue
         bad = check_numbers(dg, check_source(paper))
         if not bad:
-            return {f: (dg.get(f) or "").strip() for f in FIELDS}, "ok"
+            out = {f: (dg.get(f) or "").strip() for f in FIELDS}
+            out["headline"] = (dg.get("headline") or "").strip().rstrip(".")
+            out["ir_relevant"] = dg.get("ir_relevant") is True
+            out["area"] = dg.get("area") if dg.get("area") in AREAS else ""
+            out["guide"] = dg.get("guide") if dg.get("guide") in (guides or {}) else ""
+            return out, "ok"
     return None, "failed_check"

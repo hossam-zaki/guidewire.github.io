@@ -7,6 +7,9 @@ Collections (all in the guidewire-d3be6 project):
   reading_subscribers  one per email (id = subscriber_id(email)); written only by the job
   reading_papers       new IR papers with their digests (id = PMID); written only by the job,
                        read by the site build
+  reading_issues       one per weekly issue (id = its Monday's date): which papers it carries;
+                       written only by the job, read by the site build for the issue pages
+  procedures_test      the app's procedure guides (read only), so papers can link to a guide
 """
 import hashlib
 
@@ -14,6 +17,8 @@ SIGNUPS = "reading_signups"
 ACTIONS = "reading_actions"
 SUBSCRIBERS = "reading_subscribers"
 PAPERS = "reading_papers"
+ISSUES = "reading_issues"
+GUIDES = "procedures_test"
 
 
 def subscriber_id(email: str) -> str:
