@@ -870,13 +870,19 @@
     tip.style.top = (pin.y > 44 ? pin.y - 36 : pin.y + 18) + 'px';
   }
 
-  /* The Selected card sits under the image whenever the side panel stacks
-     below the viewer, so the details are right there after a tap. */
+  /* The Selected card sits under the C-arm section in the side panel, and
+     under the image whenever the panel stacks below the viewer, so the
+     details are right there after a tap. */
   function placeSelected() {
     var stacked = window.matchMedia('(max-width: 1000px)').matches;
     var blk = $('selBlock');
-    var home = stacked ? $('selSlot') : $('panel');
-    if (blk.parentNode !== home) home.insertBefore(blk, home.firstChild);
+    if (stacked) {
+      if (blk.parentNode !== $('selSlot')) $('selSlot').appendChild(blk);
+      return;
+    }
+    /* Beside the image: right under the C-arm section. */
+    var carm = $('readout').closest('.block');
+    if (carm.nextElementSibling !== blk) carm.parentNode.insertBefore(blk, carm.nextElementSibling);
   }
 
   /* When the card is under the image (phones, foldables), bring it fully on
