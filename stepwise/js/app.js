@@ -842,14 +842,60 @@
     });
   }
 
+  function touchFirst() {
+    try { return window.matchMedia('(hover: none)').matches; } catch (e) { return false; }
+  }
+
   function shortName(v) {
     return v.name.split('—')[0].trim().replace(/ artery$/, '');
   }
 
+  /* Pinned label: the name of the vessel you tapped, held on the image at
+     the tap point. Touch screens have no hover, so without it a tap showed
+     nothing on the image. It goes when the selection or the view changes. */
+  var pin = null;
+  function pinFresh() {
+    return pin && pin.id === state.selected && pin.lao === state.lao &&
+      pin.cra === state.cra && pin.run === state.run && state.mode === 'anatomy';
+  }
+  function showPin() {
+    var tip = $('vtip');
+    if (!pinFresh()) { pin = null; tip.hidden = true; tip.classList.remove('pinned'); return; }
+    tip.textContent = pin.name;
+    tip.classList.add('pinned');
+    tip.hidden = false;
+    var w = $('fluoro').getBoundingClientRect().width;
+    var tw = tip.offsetWidth || 120;
+    tip.style.left = Math.max(4, Math.min(w - tw - 4, pin.x - tw / 2)) + 'px';
+    tip.style.top = (pin.y > 44 ? pin.y - 36 : pin.y + 18) + 'px';
+  }
+
+  /* The Selected card sits under the image whenever the side panel stacks
+     below the viewer, so the details are right there after a tap. */
+  function placeSelected() {
+    var stacked = window.matchMedia('(max-width: 1000px)').matches;
+    var blk = $('selBlock');
+    var home = stacked ? $('selSlot') : $('panel');
+    if (blk.parentNode !== home) home.insertBefore(blk, home.firstChild);
+  }
+
+  /* When the card is under the image (phones, foldables), bring it fully on
+     screen after a tap: only as far as needed, and not again once it shows. */
+  function revealSelected() {
+    var blk = $('selBlock');
+    if (!state.selected || blk.parentNode !== $('selSlot')) return;
+    var r = blk.getBoundingClientRect();
+    var over = r.bottom - window.innerHeight + 12;
+    if (over <= 0) return;
+    var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: Math.min(over, Math.max(0, r.top - 90)), behavior: smooth ? 'smooth' : 'auto' });
+  }
+
   function renderVinfo() {
     var box = $('vinfo');
+    if (!pinFresh()) showPin();
     if (!state.selected) {
-      box.innerHTML = '<p class="empty">Click a vessel in the image, or any fibroid, to identify it.</p>';
+      box.innerHTML = '<p class="empty">' + (touchFirst() ? 'Tap' : 'Click') + ' a vessel in the image, or any fibroid, to identify it.</p>';
       return;
     }
     if (state.selected.indexOf('fib:') === 0) {
@@ -1128,8 +1174,9 @@
         var tw = tip.offsetWidth || 120;
         tip.style.left = Math.max(4, Math.min(r.width - tw - 4, x + 14)) + 'px';
         tip.style.top = Math.max(4, y - 28) + 'px';
+        tip.classList.remove('pinned');
       } else {
-        tip.hidden = true;
+        showPin();
       }
       if (id === state.hover) return;
       state.hover = id;
@@ -1137,7 +1184,7 @@
       hoverRaf = requestAnimationFrame(function () { hoverRaf = null; paint(); });
     });
     cv.addEventListener('pointerleave', function () {
-      $('vtip').hidden = true;
+      showPin();
       cv.style.cursor = '';
       if (state.hover) { state.hover = null; paint(); }
     });
@@ -1162,8 +1209,16 @@
       if (!best) { state.selected = null; }
       else if (best.kind === 'fibroid') { state.selected = 'fib:' + best.data.id; }
       else { state.selected = best.data.id; }
+      pin = best ? {
+        id: state.selected, x: x, y: y, lao: state.lao, cra: state.cra, run: state.run,
+        name: best.kind === 'fibroid'
+          ? best.data.kind + (best.data.proc === 'uae' || best.data.proc === 'pae' ? ' fibroid' : '')
+          : best.data.name
+      } : null;
       syncControls();
       paint();
+      showPin();
+      revealSelected();
     }
 
     /* angle pad */
@@ -1290,6 +1345,11 @@
     wireDrill();
     buildLegend();
     setupCanvas();
+    placeSelected();
+    if (touchFirst()) $('hint').innerHTML = 'Drag to swing the C-arm &middot; tap a vessel to name it';
+    try { window.matchMedia('(max-width: 1000px)').addEventListener('change', placeSelected); }
+    catch (err) { window.addEventListener('resize', placeSelected); }
+    window.addEventListener('resize', showPin);
     syncControls();
 
     document.querySelectorAll('[data-mode]').forEach(function (b) {

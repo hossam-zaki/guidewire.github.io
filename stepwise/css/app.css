@@ -436,6 +436,22 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-overflow: ellipsis;
 }
 
+/* Name held on the image after a tap (see showPin in app.js) */
+.vtip.pinned {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.82);
+  border-color: var(--teal);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* Selected card under the image when the panel stacks below the viewer */
+#selSlot:empty { display: none; }
+#selSlot { margin-top: 12px; }
+#selSlot .vinfo .empty { font-size: 13.5px; }
+
 .hint {
   position: absolute;
   left: 10px;
@@ -808,7 +824,8 @@ body { font-family: var(--sans); font-size: 16px; }
 }
 .nav-menu-panel a { text-decoration: none; color: var(--fg-dim); font-size: 16px; font-weight: 500; padding: 12px 14px; border-radius: 12px; }
 .nav-menu-panel a:hover, .nav-menu-panel a[aria-current="page"] { color: var(--fg); background: rgba(255,255,255,0.06); }
-@media (max-width: 760px) {
+@media (max-width: 940px) {   /* same breakpoint as the site's own header */
+  .site-header { top: 8px; margin-top: 8px; width: calc(100% - 20px); padding: 6px 6px 6px 14px; gap: 8px; }
   .site-nav a:not(.nav-cta) { display: none; }
   .nav-menu { display: block; }
 }
@@ -875,5 +892,74 @@ body::before {
 }
 @media (max-width: 620px) {
   .sw-title h1 { font-size: 19px; }
-  .procs { flex-wrap: wrap; }
+}
+
+/* ---------- phones and foldables ---------- */
+
+/* Chip rows scroll sideways instead of wrapping into tall stacks or running
+   off the page. */
+@media (max-width: 840px) {
+  .topbar { gap: 10px; padding-block: 12px; }
+  .sw-title { flex-basis: 100%; }
+  .procs, .runbar {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .procs::-webkit-scrollbar, .runbar::-webkit-scrollbar { display: none; }
+  .procs { flex: 0 1 auto; max-width: 100%; }
+  .procs .chip, .modes .chip, .runbar .chip { flex: none; }
+  .runbar {
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding-inline: max(16px, env(safe-area-inset-left, 0px));
+    scroll-padding-inline: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .modes { flex: 1 1 100%; }
+  .modes .chip { flex: 1; }
+}
+
+/* Stacked layout (the panel sits under the image): keep the square image no
+   taller than the screen, so on an open foldable or a phone in landscape the
+   image, the playback bar and the Selected card fit together. */
+@media (max-width: 1000px) {
+  .anat .viewer {
+    --img-max: max(300px, calc(100svh - 210px));
+  }
+  .anat .imagewrap,
+  .anat .playbar,
+  .anat #selSlot,
+  .anat .caption { max-width: var(--img-max); margin-inline: auto; }
+  .anat .playbar { margin-top: 8px; }
+}
+
+@media (max-width: 620px) {
+  .playbar { row-gap: 8px; }
+  .playbar input[type=range] { flex: 1 1 120px; }
+  .pbread { min-width: 0; margin-right: auto; text-align: left; }
+  .pbmode { margin-left: 0; }
+}
+
+/* Bigger touch targets where there is no mouse. */
+@media (hover: none) and (pointer: coarse) {
+  .chip { min-height: 38px; }
+  .playbar .pb { min-width: 40px; min-height: 40px; }
+  .nav-menu summary { width: 44px; height: 44px; }
+}
+
+/* Small cover screens (Galaxy Z Fold folded, about 344px wide). */
+@media (max-width: 360px) {
+  .nav-menu-panel { right: 0; min-width: 0; width: calc(100vw - 32px); }
+  .sw-title .eyebrow { font-size: 10px; letter-spacing: 0.06em; }
+  .pbread { min-width: 0; }
+}
+
+/* Dual-screen / spanned foldables: viewer on one screen, controls on the
+   other, the hinge as the gap. */
+@media (horizontal-viewport-segments: 2) {
+  .anat {
+    grid-template-columns: calc(env(viewport-segment-width 0 0, 50vw) - 32px) minmax(0, 1fr);
+    column-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw) + 32px);
+  }
+  .anat .panel { display: flex; flex-direction: column; }
 }

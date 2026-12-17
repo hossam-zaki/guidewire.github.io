@@ -81,10 +81,18 @@
         </span>
       </div>
 
+      <div id="selSlot"></div>
       <p class="caption" id="caption"></p>
     </div>
 
-    <aside class="panel">
+    <aside class="panel" id="panel">
+
+      <!-- Selected vessel: first in the panel beside the image on wide
+           screens; moved under the image (#selSlot) when the panel stacks. -->
+      <section class="block wide selblock" id="selBlock">
+        <header><span class="eyebrow">Selected</span></header>
+        <div class="inner vinfo" id="vinfo"></div>
+      </section>
 
       <section class="block">
         <header>
@@ -180,11 +188,6 @@
       <section class="block">
         <header><span class="eyebrow">Display</span></header>
         <div class="inner"><div class="togglewrap" id="toggles"></div></div>
-      </section>
-
-      <section class="block wide">
-        <header><span class="eyebrow">Selected</span></header>
-        <div class="inner vinfo" id="vinfo"></div>
       </section>
 
       <section class="block wide" id="legendBlock" hidden>

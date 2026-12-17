@@ -728,3 +728,63 @@ a.cite:hover { text-decoration: underline; }
 .rd-issues-link a:not(.btn) { color: var(--teal-bright); font-weight: 600; text-decoration: none; }
 .rd-featured .rd-new { background: var(--surface); border-radius: var(--r-card); padding: 20px; border: 0; }
 .rd-featured .rd-title { font-size: 20px; }
+
+/* ---------- Phones, foldables and notches ---------- */
+
+/* Pages opt into viewport-fit=cover, so keep content clear of the notch and
+   rounded corners when a phone is in landscape. */
+.wrap {
+  padding-left: max(var(--pad), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--pad), env(safe-area-inset-right, 0px));
+}
+.site-footer { padding-bottom: max(56px, calc(env(safe-area-inset-bottom, 0px) + 24px)); }
+@media (max-width: 940px) {
+  .site-header { width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
+}
+
+/* Long guideline titles ("ACC/AHA/AACVPR/...") have no break points. */
+.rd-after a, .rd-title, .rd-paper h3, .refs, .prose { overflow-wrap: anywhere; }
+
+/* Open foldables and small tablets (about 640-900px wide, near-square): keep
+   the hero side by side rather than a full screen of phone mockup. */
+@media (min-width: 640px) and (max-width: 900px) {
+  .hero { padding-top: 56px; }
+  .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 28px; }
+  .hero h1 { font-size: clamp(36px, 6vw, 48px); }
+  .hero .lede { font-size: 17px; }
+  .hero-device { width: 100%; max-width: 260px; }
+  .signup-row { flex-direction: column; }
+  .signup-row input { flex: none; }
+}
+/* Swipeable phone rows: about two phones across on an open foldable. */
+@media (max-width: 760px) {
+  .trio figure { flex-basis: min(72%, 280px); }
+}
+/* Short landscape screens (phone on its side, Flip half-open). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero { padding: 40px 0 40px; }
+  .page-head { padding-top: 40px; }
+  .hero-device { max-width: 220px; }
+}
+
+/* Touch screens: no sticky hover tint after a tap. */
+@media (hover: none) {
+  .card:hover { border-color: transparent; background: var(--surface); }
+  .supply-tile:hover, .stepwise-cta:hover, .wide-shot:hover { border-color: transparent; }
+}
+
+/* Dual-screen and folded devices that report two side-by-side segments
+   (Surface Duo, foldables spanned across the hinge): put each half of a
+   two-panel page on its own screen, with the hinge as the gap. */
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    --seg-a: env(viewport-segment-width 0 0, 50vw);
+    --seg-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw));
+  }
+  .wrap { max-width: none; }
+  .hero-grid, .calc-layout, .peri-layout, .pe-layout, .rd-head {
+    grid-template-columns: calc(var(--seg-a) - var(--pad) - var(--seg-gap) / 2 - 24px) minmax(0, 1fr);
+    column-gap: calc(var(--seg-gap) + 48px);
+  }
+  .calc-results, .peri-side, .pe-result { position: sticky; }
+}
