@@ -215,6 +215,12 @@
   "sourceUrl": "https://www.goremedical.com/products/dryseal",
   "sourceSite": "goremedical.com"
  },
+ "lava": {
+  "image": "lava.jpg",
+  "credit": "Sirtex Medical",
+  "sourceUrl": "https://sirtex.com/us/products/lava-liquid-embolic-system/",
+  "sourceSite": "sirtex.com"
+ },
  "long_sheath": {
   "image": "long_sheath.jpg",
   "credit": "Cook Medical",
@@ -347,6 +353,12 @@
   "sourceUrl": "https://www.cookmedical.com/products/0eb93e9b-2820-4c3d-82d8-8ffe23d7dec8/",
   "sourceSite": "cookmedical.com"
  },
+ "pva": {
+  "image": "pva.jpg",
+  "credit": "Boston Scientific",
+  "sourceUrl": "https://www.bostonscientific.com/en-US/products/embolization/contour-pva-embolization-particles.html",
+  "sourceSite": "bostonscientific.com"
+ },
  "renegade": {
   "image": "renegade.jpg",
   "credit": "Boston Scientific",
@@ -394,6 +406,12 @@
   "credit": "Terumo",
   "sourceUrl": "https://tis.terumo.com/products/runthrough_ns_family",
   "sourceSite": "tis.terumo.com"
+ },
+ "sakura_beads": {
+  "image": "sakura_beads.jpg",
+  "credit": "CrannMed",
+  "sourceUrl": "https://crannmed.com/",
+  "sourceSite": "crannmed.com"
  },
  "self_expanding_peripheral": {
   "image": "self_expanding_peripheral.jpg",
