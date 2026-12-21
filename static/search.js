@@ -36,7 +36,7 @@
   wrap.innerHTML =
     '<div class="gw-search-panel" role="dialog" aria-modal="true" aria-label="Search guidewIRe">' +
     '<div class="gw-search-row"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
-    '<input type="search" placeholder="Search guides, devices, calculators, guidelines" aria-label="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="gw-search-list" aria-autocomplete="list"><kbd>esc</kbd></div>' +
+    '<input type="search" placeholder="Search guides, devices, papers, calculators" aria-label="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="gw-search-list" aria-autocomplete="list"><kbd>esc</kbd></div>' +
     '<ul class="gw-search-list" id="gw-search-list" role="listbox"></ul>' +
     '<div class="gw-search-foot"><span>↑↓ to move</span><span>↵ to open</span><span>esc to close</span></div></div>';
   document.body.appendChild(wrap);
@@ -61,18 +61,18 @@
       if (at === 0) total += 12;
       else if (at > 0) total += x.nt.charAt(at - 1) === " " ? 9 : 5;
       else if (x.ns.indexOf(w) >= 0) total += 2;
-      else return 0;
+      else return null;
     }
     return total + (x.k === "Guide" ? 2 : 0) - x.t.length / 100;
   }
 
   function mark(text, words) {
-    var out = esc(text);
-    words.forEach(function (w) {
-      if (w.length < 2) return;
-      out = out.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>");
-    });
-    return out;
+    // One pass over the plain text, so a word never matches inside a tag or entity added for another.
+    var pats = words.filter(function (w) { return w.length > 1; })
+      .map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
+    if (!pats.length) return esc(text);
+    return String(text).split(new RegExp("(" + pats.join("|") + ")", "ig"))
+      .map(function (part, i) { return i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part); }).join("");
   }
 
   function draw() {
@@ -81,10 +81,13 @@
     if (!words.length) {
       results = index.filter(function (x) { return x.k === "Guide"; }).slice(0, 8);
     } else {
-      results = index.map(function (x) { return [score(x, words), x]; })
-        .filter(function (p) { return p[0] > 0; })
+      var found = index.map(function (x) { return [score(x, words), x]; })
+        .filter(function (p) { return p[0] !== null; })
         .sort(function (a, b) { return b[0] - a[0]; })
-        .slice(0, 12).map(function (p) { return p[1]; });
+        .map(function (p) { return p[1]; });
+      // The site's own pages first, then papers, whose long titles would otherwise outrank the guides.
+      var isPaper = function (x) { return / paper$/.test(x.k); };
+      results = found.filter(function (x) { return !isPaper(x); }).slice(0, 12).concat(found.filter(isPaper).slice(0, 12));
     }
     active = 0;
     if (!results.length) {
@@ -124,14 +127,29 @@
   function close() {
     wrap.hidden = true;
     document.documentElement.style.overflow = "";
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
   input.addEventListener("input", draw);
   input.addEventListener("keydown", function (e) {
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
-    else if (e.key === "Enter" && results[active]) { e.preventDefault(); location.href = base + results[active].u; }
+    else if (e.key === "Enter" && results[active]) { e.preventDefault(); go(base + results[active].u); }
+  });
+  // A paper on the page already open only changes the hash: close the search and jump to it.
+  function go(url) {
+    var u = new URL(url, location.href);
+    if (u.hash && u.pathname === location.pathname && u.search === location.search) {
+      close();
+      if (u.hash === location.hash) window.dispatchEvent(new Event("hashchange"));
+      else location.hash = u.hash;
+    } else location.href = u.href;
+  }
+  list.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(a.href);
   });
   wrap.addEventListener("mousedown", function (e) { if (e.target === wrap) close(); });
   list.addEventListener("mousemove", function (e) {

@@ -1365,6 +1365,7 @@ def build_reading(new_papers: list[dict], issues: list[dict] | None = None, guid
     topics = [t for t in SEMINAL["topics"] if any(p["topic"] == t for p in seminal)]
     guides = guides or {}
     issues = issues or []
+    new_ids = {str(p.get("pmid")) for p in new_papers}  # a paper in both lists keeps one #p-<PMID> anchor
 
     def new_item(p: dict) -> str:
         return reading_item(p, guides)
@@ -1372,7 +1373,7 @@ def build_reading(new_papers: list[dict], issues: list[dict] | None = None, guid
     def seminal_card(p: dict) -> str:
         search = " ".join([p["title"], p["journal"], p["tag"], p["topic"], p["why"]]).lower()
         kind = p["kind"] if p["kind"] not in ("Other", "") else ""
-        return f"""<article class="rd-paper" data-article-card data-cat="{e(p['topic'])}" data-search="{e(search)}">
+        return f"""<article class="rd-paper"{f' id="p-{e(str(p["pmid"]))}"' if p.get("pmid") and str(p["pmid"]) not in new_ids else ''} data-article-card data-cat="{e(p['topic'])}" data-search="{e(search)}">
   <div class="rd-meta"><span class="rd-tag">{e(p['tag'])}</span>{f'<span class="rd-kind">{e(kind)}</span>' if kind else ''}</div>
   <h3><a href="{e(paper_link(p))}" rel="noopener" target="_blank">{e(p['title'])}</a></h3>
   <p class="rd-cite">{e(p['journal'])}, {p['year']} · {paper_links(p)}</p>
@@ -1685,7 +1686,7 @@ RETIRED = {"pe-systemic-lysis": "pe-cdt"}  # retired guide -> where its old link
 PAGES: list[str] = []  # every index.html written, for sitemap.xml
 
 
-def write_search_index(articles: list[dict], supply: list[dict]) -> None:
+def write_search_index(articles: list[dict], supply: list[dict], new_papers: list[dict]) -> None:
     """assets/search.json for the site-wide search (static/search.js): one entry per page worth finding."""
     idx = []
     for a in articles:
@@ -1705,6 +1706,21 @@ def write_search_index(articles: list[dict], supply: list[dict]) -> None:
             idx.append({"t": name, "k": "Calculator", "u": f"/calculators/?calc={quote(name)}", "d": f"{c['name']} calculator", "s": ""})
     idx.append({"t": "PE category (2026 AHA/ACC A–E)", "k": "Calculator", "u": "/calculators/?calc=pe-category",
                 "d": "Classify acute pulmonary embolism", "s": "pulmonary embolism risk category"})
+    # Papers open at their entry on the reading list (#p-<PMID>, see openPaperFromHash in site.js).
+    seen = set()
+    for kind, papers in (("Seminal paper", SEMINAL["papers"]), ("New paper", new_papers)):
+        for p in papers:
+            pmid = str(p.get("pmid") or "")
+            if not pmid or pmid in seen:
+                continue
+            seen.add(pmid)
+            dg = p.get("digest") or {}
+            if kind == "New paper" and p.get("digestStatus") != "ok":
+                dg = {}
+            year = p.get("year") or (p.get("date") or "")[:4]
+            idx.append({"t": p["title"], "k": kind, "u": f"/reading/#p-{pmid}", "d": f"{p.get('journal') or ''}, {year}".strip(", "),
+                        "s": " ".join(x for x in [p.get("tag"), p.get("topic"), p.get("why"), dg.get("area"), dg.get("headline"),
+                                                  dg.get("takeaway")] if x)})
     for u, t, d in (("/stepwise/", "IR Stepwise", "Interactive procedure walkthroughs"), ("/reading/", "Reading list", "Seminal IR papers and new research"),
                     ("/contribute/", "Contribute", "Write or review a guide")):
         idx.append({"t": t, "k": "Page", "u": u, "d": d, "s": ""})
@@ -1858,7 +1874,7 @@ def main() -> None:
                 f'<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{SITE_URL}{url}">'
                 f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={url}">'
                 f'<p>This guide has moved to <a href="{url}">{url}</a>.</p>', encoding="utf-8")
-    write_search_index(articles, supply)
+    write_search_index(articles, supply, reading_new)
     write_sitemap()
     print(f"Built {len(articles)} articles -> {OUT.relative_to(ROOT)}" + (f" (base path {BASE})" if BASE else ""))
     if skipped:

@@ -637,7 +637,7 @@ a.cite:hover { text-decoration: underline; }
 
 .rd-new-list { list-style: none; margin: 0; padding: 0; max-width: 860px; }
 .rd-new { padding: 18px 0; border-bottom: 1px solid var(--divider); }
-.rd-new { scroll-margin-top: 90px; }
+.rd-new, .rd-paper { scroll-margin-top: 90px; }
 .rd-flash { animation: rd-flash 2.4s ease-out; }
 @keyframes rd-flash { from { background: color-mix(in srgb, var(--teal) 18%, transparent); } to { background: transparent; } }
 .rd-new:first-child { border-top: 1px solid var(--divider); }

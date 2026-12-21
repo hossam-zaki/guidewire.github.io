@@ -159,16 +159,23 @@
     }
   });
 
-  // A "Full summary" link in the weekly email points at /reading/#p-<PMID>: open that paper's
+  // A "Full summary" link in the weekly email, or a paper in the site search, points at /reading/#p-<PMID>: open that paper's
   // summary (and the "Show N more" fold it may sit in), then scroll to it.
   function openPaperFromHash() {
     const m = /^#p-(\d+)$/.exec(location.hash);
     const item = m && document.getElementById("p-" + m[1]);
     if (!item) return;
+    if (item.hidden) {  // a seminal paper filtered out by the topic chips or the page's search box
+      const box = document.querySelector("[data-article-search]"), all = document.querySelector('[data-cat-chip="all"]');
+      if (box) box.value = "";
+      if (all) all.click();
+    }
     const fold = item.closest("details");
     if (fold) fold.open = true;
     const more = item.querySelector("details.rd-more");
     if (more) more.open = true;
+    item.classList.remove("rd-flash");
+    void item.offsetWidth;  // restart the highlight when the same paper is opened again
     item.classList.add("rd-flash");
     item.scrollIntoView({ block: "start" });
   }
