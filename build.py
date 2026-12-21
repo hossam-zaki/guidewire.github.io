@@ -1498,6 +1498,9 @@ def build_404() -> str:
 
 def write(path: Path, page: str) -> None:
     """Write a page, prefixing root-relative URLs with BASE for subfolder hosting."""
+    # "Get updates" jumps to this page's sign-up form; pages without one send it to the home page's.
+    if 'id="signup"' not in page:
+        page = page.replace('class="nav-cta" href="#signup"', 'class="nav-cta" href="/#signup"')
     if BASE:
         page = re.sub(r'((?:href|src|data-calculators|data-peri)=")/(?!/)', rf"\1{BASE}/", page)
         page = page.replace("url('/assets/", f"url('{BASE}/assets/")
