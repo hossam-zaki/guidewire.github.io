@@ -47,7 +47,7 @@ for summaries.
 /reading/ form   ──create──▶ reading_signups ─┐
 unsubscribe page ──create──▶ reading_actions ─┤
                                               ▼
-            .github/workflows/newsletter.yml, Monday 11:00 UTC (backup try 12:30)
+            .github/workflows/newsletter.yml, Monday 11:00 UTC (backups Mon 12:30 and 17:00, Tue and Wed 11:00)
               │ 1. sync: sign-ups -> reading_subscribers (active at once), signed clicks -> unsubscribed
               │ 2. PubMed pull (last 10 days) -> Claude summaries (new papers only) -> reading_papers
               │ 3. starts deploy.yml and waits, so /reading/ has this week's papers
@@ -65,8 +65,10 @@ unsubscribe page ──create──▶ reading_actions ─┤
   unsubscribe someone else. A forged click is counted and ignored.
 - Every step is idempotent: issue ids are the Monday's date, and each subscriber records the last
   issue sent, so a late, doubled or re-run job never sends twice.
-- GitHub sometimes delays or drops scheduled runs. Hence the 12:30 backup, and a run as late as
-  Wednesday (a manual "auto" run from the Actions tab, say) still sends a missed Monday issue.
+- GitHub sometimes delays or drops scheduled runs (on Dec 21, 2026 both Monday tries failed to
+  start). Hence the backup tries through Wednesday 11:00 UTC: a run as late as Wednesday, scheduled
+  or a manual "auto" run from the Actions tab, still sends a missed Monday issue, and once it is
+  out every later try does nothing.
 
 | File | What it is |
 | --- | --- |
