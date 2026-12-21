@@ -47,7 +47,7 @@ for summaries.
 /reading/ form   ──create──▶ reading_signups ─┐
 unsubscribe page ──create──▶ reading_actions ─┤
                                               ▼
-            .github/workflows/newsletter.yml, Monday 11:00 UTC (then hourly until it sends)
+            .github/workflows/newsletter.yml, Monday 11:23 UTC (then hourly until it sends)
               │ 1. sync: sign-ups -> reading_subscribers (active at once), signed clicks -> unsubscribed
               │ 2. PubMed pull (last 10 days) -> Claude summaries (new papers only) -> reading_papers
               │ 3. starts deploy.yml and waits, so /reading/ has this week's papers
@@ -66,8 +66,8 @@ unsubscribe page ──create──▶ reading_actions ─┤
 - Every step is idempotent: issue ids are the Monday's date, and each subscriber records the last
   issue sent, so a late, doubled or re-run job never sends twice.
 - GitHub delays and drops scheduled runs (it dropped both Monday runs on Dec 21, 2026). So after
-  11:00 the job is scheduled every hour through Wednesday; the first run that gets through sends,
-  the rest do nothing. A manual "auto" run from the Actions tab works the same way.
+  11:23 the job is scheduled every hour (at :23, off the busy top of the hour) through Wednesday;
+  the first run that gets through sends, the rest do nothing. A manual "auto" run from the Actions tab works the same way.
 
 | File | What it is |
 | --- | --- |

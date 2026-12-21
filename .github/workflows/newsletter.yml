@@ -1,8 +1,9 @@
 # guidewIRe Reads: the weekly IR reading email (reading/README.md).
 #
-# Sends once a week, Monday 11:00 UTC (6am in New York, 7am in summer). GitHub delays and drops
-# scheduled runs under load (on Dec 21, 2026 it dropped both the 11:00 run and a 12:30 backup), so
-# after 11:00 the job is also scheduled every hour until Wednesday night. The first run that gets
+# Sends once a week, Monday 11:23 UTC (6:23am in New York, 7:23am in summer). GitHub delays and
+# drops scheduled runs under load, most at the top of the hour (on Dec 21, 2026 it dropped both an
+# 11:00 run and a 12:30 backup), so the runs are at :23, and the job is scheduled every hour from
+# Monday 11:23 until Wednesday night. The first run that gets
 # through sends the issue; every later one finds it sent and stops after taking in sign-ups (about
 # 30 seconds of free Actions time, no Claude calls). The run that sends:
 #   1. takes in the week's sign-ups and unsubscribe clicks,
@@ -27,8 +28,7 @@ name: Newsletter
 
 on:
   schedule:
-    - cron: "0 11 * * 1"      # Monday 11:00 UTC
-    - cron: "23 12-23 * * 1"  # backups, hourly for the rest of Monday
+    - cron: "23 11-23 * * 1"  # Monday 11:23 UTC, then hourly as backups
     - cron: "23 * * * 2,3"    # and through Wednesday; each does nothing once the issue is sent
   workflow_dispatch:
     inputs:
