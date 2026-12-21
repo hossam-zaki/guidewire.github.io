@@ -330,10 +330,70 @@ body:has(.level-bar)::before {
 .equip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; list-style: none; padding: 0 !important; }
 @media (max-width: 600px) { .equip { grid-template-columns: 1fr; } }
 .equip li { background: var(--surface); border-radius: var(--r); padding: 12px 14px; margin: 0; font-size: 15px; }
-.figure { margin: 0 0 24px; background: var(--surface); border-radius: var(--r-card); overflow: hidden; }
-.figure img { width: 100%; background: #fff; }
-.figure figcaption { padding: 14px 16px; font-size: 14px; color: var(--text-2); }
+/* Figures: a two-up grid of framed images, each a fixed height so a tall angiogram can't take over the page.
+   Click (or a "Figure n" chip in the text) opens it full size in the lightbox (site.js). */
+.figure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) { .figure-grid { grid-template-columns: 1fr; } }
+.figure { margin: 0; background: var(--surface); border-radius: var(--r-card); overflow: hidden; display: flex; flex-direction: column;
+  border: 1px solid var(--divider); scroll-margin-top: 170px; transition: border-color .2s; }
+.figure:target, .figure.is-flash { border-color: var(--teal); }
+.figure-media { display: flex; align-items: center; justify-content: center; width: 100%; height: 320px; padding: 12px; border: 0;
+  background: #0a0a0a; cursor: zoom-in; position: relative; overflow: hidden; flex: none; }
+.figure-media img, .figure-media video { display: block; max-width: 100%; max-height: 296px; width: auto; height: auto; object-fit: contain;
+  border-radius: 6px; }
+.figure-media::after { content: ""; position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 8px;
+  background: rgba(0,0,0,.65) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6'/%3E%3C/svg%3E") center / 14px no-repeat;
+  opacity: 0; transition: opacity .2s; }
+.figure-media:hover::after, .figure-media:focus-visible::after { opacity: 1; }
+.figure figcaption { padding: 12px 14px 14px; font-size: 14px; line-height: 1.45; color: var(--text-2); }
 .figure figcaption strong { color: var(--text); font-weight: 600; }
+.fig-ref { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin: 0 2px; padding: 2px 9px 2px 3px;
+  border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 500; text-decoration: none;
+  line-height: 1.6; white-space: nowrap; }
+.fig-ref:not(:has(img)) { padding-left: 9px; }
+.fig-ref img { width: 22px; height: 22px; border-radius: 999px; object-fit: cover; background: #0a0a0a; }
+.fig-ref:hover { background: #3a3a3a; }
+.lightbox { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.88);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.lightbox[hidden] { display: none; }
+.lightbox figure { margin: 0; max-width: min(1100px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.lightbox img, .lightbox video { max-width: 100%; max-height: calc(100vh - 160px); object-fit: contain; border-radius: 8px; background: #0a0a0a; }
+.lightbox figcaption { max-width: 760px; text-align: center; color: var(--text-2); font-size: 15px; }
+.lightbox figcaption strong { color: var(--text); }
+.lightbox-close, .lightbox-nav { position: absolute; width: 44px; height: 44px; border-radius: 999px; border: 0; background: var(--surface-2);
+  color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+.lightbox-close { top: 20px; right: 20px; }
+.lightbox-nav { top: 50%; transform: translateY(-50%); }
+.lightbox-nav[data-dir="-1"] { left: 20px; } .lightbox-nav[data-dir="1"] { right: 20px; }
+.lightbox-nav:hover, .lightbox-close:hover { background: #3a3a3a; }
+@media (max-width: 640px) { .lightbox-nav { top: auto; bottom: 20px; transform: none; } }
+
+/* Warning / Pearl / Note items in the article text */
+.prose li.callout { list-style: none; padding: 10px 14px; border-radius: 10px; border-left: 3px solid var(--c-call);
+  background: color-mix(in srgb, var(--c-call) 12%, transparent); }
+.prose ul > li.callout { margin-left: -22px; }
+.prose li li.callout { margin-left: -22px; font-size: 15px; }
+.prose ol.steps > li.callout { padding: 10px 14px 10px 52px; border-left: 3px solid var(--c-call);
+  background: color-mix(in srgb, var(--c-call) 12%, transparent); }
+.prose ol.steps > li.callout::before { left: 12px; top: 8px; }
+.prose div.callout { margin: 10px 0 2px; padding: 9px 13px; border-radius: 10px; border-left: 3px solid var(--c-call);
+  background: color-mix(in srgb, var(--c-call) 12%, transparent); font-size: 15px; }
+.prose div.callout > strong:first-child { color: var(--c-call); }
+.callout-warn { --c-call: var(--warning); }
+.callout-pearl { --c-call: var(--teal); }
+.callout-note { --c-call: #7f8ea3; }
+.prose li.callout > strong:first-child { color: var(--c-call); }
+
+/* Equipment items that name a Supply Room device link to it */
+.device-link { color: var(--text); text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px; }
+.device-link:hover { color: var(--teal-bright, #7cc4bf); }
+.equip li ul { padding-left: 18px; margin-top: 6px; }
+
+/* Bylines: Name, MD, FSIR · Name, MD */
+.byline .author { white-space: nowrap; }
+.byline .cred { color: var(--text-2); }
+.byline .sep { color: #5a5a5a; }
 .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: var(--surface); margin-bottom: 16px; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .refs { font-size: 14px; color: var(--text-2) !important; }
@@ -377,6 +437,10 @@ a.chip:hover { color: var(--text); background: var(--surface-2); }
 
 /* ---------- homepage: library first ---------- */
 .hero-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 2px 0; font-size: 15px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-lg { padding: 0 28px; font-size: 17px; }
+.hero-signup { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--divider); max-width: 520px; }
+.hero-signup-label { margin: 0 0 12px; color: var(--text-2); font-size: 15px; }
 .hero-links a { color: var(--text-2); text-decoration: none; }
 .hero-links a:first-child { color: var(--text); font-weight: 600; }
 .hero-links a:hover { color: var(--text); }
@@ -787,4 +851,51 @@ a.cite:hover { text-decoration: underline; }
     column-gap: calc(var(--seg-gap) + 48px);
   }
   .calc-results, .peri-side, .pe-result { position: sticky; }
+}
+
+/* ---------- Skip link (keyboard and screen-reader users) ---------- */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 2000; padding: 10px 16px; border-radius: 10px;
+  background: var(--text); color: #000; font-weight: 600; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+
+/* ---------- Overview subheadings and list labels ---------- */
+.prose h3.sub { margin: 30px 0 10px; font-size: 18px; color: var(--text); }
+.prose h3.sub:first-child { margin-top: 0; }
+.prose li.list-label { list-style: none; margin: 22px 0 10px; font-weight: 600; color: var(--text); }
+.prose ul > li.list-label { margin-left: -22px; }
+.prose ol.steps > li.list-label { counter-increment: none; padding-left: 0; min-height: 0; }
+.prose ol.steps > li.list-label::before { content: none; }
+.prose li[data-grouped] { margin-left: 18px; }
+
+/* ---------- Print: just the guide, black on white, at the level being read ---------- */
+@media print {
+  @page { margin: 16mm 14mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body { font-size: 11pt; line-height: 1.45; }
+  .rise { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .site-header, .skip-link, .level-bar, .toc, .toc-menu, .article-cta, .article-cta + p, .signup, .site-footer, .search-btn,
+  .gw-search, .lightbox, #videos, .crumbs, .stepwise-cta, .peri-cta, .figure-media::after { display: none !important; }
+  .wrap, .article-grid { display: block !important; max-width: none !important; padding: 0 !important; }
+  .prose { max-width: none; }
+  .prose, .prose p, .prose li, .prose h2, .prose h3, h1, .byline, .byline strong, .refs, .figure figcaption,
+  .figure figcaption strong, .equip li, .muted { color: #000 !important; }
+  .byline .cred, .byline .sep, .muted, .refs { color: #444 !important; }
+  .prose section { border-color: #ccc; padding-bottom: 14px; margin-bottom: 14px; break-inside: auto; }
+  .prose h2, .prose h3 { break-after: avoid; }
+  .prose li, .figure { break-inside: avoid; }
+  .prose ol.steps > li::before { background: #eee !important; color: #000; }
+  .equip li, .figure, .figure-media { background: #fff !important; border: 1px solid #ccc; }
+  .figure-media { height: auto; max-height: 90mm; }
+  .figure-media img, .figure-media video { max-height: 85mm; }
+  .figure-grid { grid-template-columns: 1fr 1fr; }
+  .prose li.callout, .prose div.callout { background: #f4f4f4 !important; }
+  a, .cite, .fig-ref, .device-link { color: #000 !important; text-decoration: none !important; }
+  .fig-ref { background: none !important; padding: 0 !important; }
+  .fig-ref img { display: none; }
+  .article-head { padding: 0 0 8px; }
+  .article-title .tag, .tag { color: #444 !important; }
+  .refs a[href^="https://doi.org"]::after { content: ""; }
+  .prose::after { content: "From guidewIRe (guidewireapp.com). For educational purposes only."; display: block; margin-top: 12px;
+    font-size: 9pt; color: #444; }
 }
