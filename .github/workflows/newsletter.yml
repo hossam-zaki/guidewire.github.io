@@ -1,13 +1,16 @@
 # guidewIRe Reads: the weekly IR reading email (reading/README.md).
 #
-# Runs once a week, Monday 11:00 UTC (6am in New York, 7am in summer), with a backup try at 12:30
-# in case GitHub delays or drops the first (it does, under load). The run:
+# Sends once a week, Monday 11:23 UTC (6:23am in New York, 7:23am in summer). GitHub delays and
+# drops scheduled runs under load, most at the top of the hour (on Dec 21, 2026 it dropped both an
+# 11:00 run and a 12:30 backup), so the runs are at :23, and the job is scheduled every hour from
+# Monday 11:23 until Wednesday night. The first run that gets
+# through sends the issue; every later one finds it sent and stops after taking in sign-ups (about
+# 30 seconds of free Actions time, no Claude calls). The run that sends:
 #   1. takes in the week's sign-ups and unsubscribe clicks,
 #   2. pulls the last 60 days of IR papers (JVIR, CVIR, major journals) and summarizes new ones,
 #   3. rebuilds the site (deploy.yml) so /reading/ has them for the email's Full summary links,
 #   4. sends the issue.
-# Every step is safe to repeat: the backup run, or any extra run that week, sends nothing twice.
-# A run as late as Wednesday still sends a missed Monday issue.
+# Every step is safe to repeat: no run sends anything twice.
 #
 # Repository secrets:
 #   FIREBASE_SERVICE_ACCOUNT  same key the site build uses
@@ -25,8 +28,8 @@ name: Newsletter
 
 on:
   schedule:
-    - cron: "0 11 * * 1"    # Monday 11:00 UTC
-    - cron: "30 12 * * 1"   # backup; does nothing if the first run sent
+    - cron: "23 11-23 * * 1"  # Monday 11:23 UTC, then hourly as backups
+    - cron: "23 * * * 2,3"    # and through Wednesday; each does nothing once the issue is sent
   workflow_dispatch:
     inputs:
       step:

@@ -34,7 +34,7 @@ JOURNALS = json.loads((HERE / "data" / "journals.json").read_text(encoding="utf-
 MAJOR = json.loads((HERE / "data" / "major_journals.json").read_text(encoding="utf-8"))  # other journals: IR papers only
 META = "reading_meta"
 
-SEND_WEEKDAY, SEND_HOUR_UTC = 0, 11   # Monday 11:00 UTC: 6am in New York (7am in summer)
+SEND_WEEKDAY, SEND_HOUR_UTC = 0, 11   # Monday from 11:00 UTC; the schedule runs at 11:23 (6:23am in New York)
 CATCH_UP_DAYS = 2                     # a run as late as Wednesday still sends a missed Monday issue
 LOOKBACK_DAYS = 60                    # each pull rechecks two months: late-indexed papers and abstracts
                                       # that reach PubMed weeks after the paper still make an issue
