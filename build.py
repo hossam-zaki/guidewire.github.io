@@ -65,7 +65,7 @@ STEPWISE_PROCS = {
     "pae": ("Prostate Artery Embolization", ["pae"]),
     "ivc": ("IVC Filter Placement", ["ivc-filter-placement"]),
     "sae": ("Splenic Artery Embolization", ["splenic-embolization"]),
-    "pe":  ("Pulmonary Embolism Intervention", ["pe-cdt", "pe-flowtriever", "pe-indigo", "pe-systemic-lysis"]),
+    "pe":  ("Pulmonary Embolism Intervention", ["pe-cdt", "pe-flowtriever", "pe-indigo"]),
     "gi":  ("GI Bleed Embolization", []),
     "y90": ("Y90 Radioembolization", []),
 }
@@ -101,13 +101,13 @@ PRIVACY_UPDATED = "December 13, 2026"  # change when the privacy page's content 
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
-    "Cardiovascular": "#B5574B",
+    "Cardiovascular": "#BF6F64",  # lightened from #B5574B for 4.5:1 contrast on cards
     "Abdominal/GI": "#6E9B76",
     "GU": "#CFAE55",
     "MSK": "#C47A45",
     "Endocrine": "#C07A93",
     "Pulmonary": "#7FAFCB",
-    "Venous": "#4F6A99",
+    "Venous": "#6D86B3",  # lightened from #4F6A99 for 4.5:1 contrast on cards
 }
 NEUTRAL = "#8C8A85"
 
@@ -273,7 +273,18 @@ def render_list(items: list, cls: str = "", ordered: bool = False) -> str:
         return '<p class="muted">Not specified.</p>'
     tag = "ol" if ordered else "ul"
     c = f' class="{cls}"' if cls else ""
-    return f"<{tag}{c}>" + "".join(render_item(str(i)) for i in items) + f"</{tag}>"
+    out, grouped = [], False
+    for i in items:
+        t = str(i).strip()
+        if "\n" not in t and t.endswith(":"):
+            # e.g. 'Delayed complications:' or 'Location-specific considerations:': a label, not a step,
+            # with the items after it indented beneath it
+            out.append(f'<li class="list-label">{inline(t)}</li>')
+            grouped = True
+        else:
+            li = render_item(t)
+            out.append(li.replace("<li", '<li data-grouped', 1) if grouped else li)
+    return f"<{tag}{c}>" + "".join(out) + f"</{tag}>"
 
 
 BAD_CITATIONS: list[str] = []  # citations pointing past the reference list, reported after the build
@@ -320,8 +331,18 @@ def link_citations(html_text: str, refs: list, where: str) -> str:
     return "".join(out)
 
 
-def render_paragraphs(text: str) -> str:
-    return "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n|\n", text or "") if p.strip())
+def is_subheading(line: str) -> bool:
+    """A short line of its own with no closing punctuation or citation, e.g. 'Risk stratification'."""
+    return len(line) <= 60 and not re.search(r"[.:;!?,\])]$", line) and "[" not in line
+
+
+def render_paragraphs(text: str, headings: bool = False) -> str:
+    out = []
+    for p in re.split(r"\n\s*\n|\n", text or ""):
+        p = p.strip()
+        if p:
+            out.append(f'<h3 class="sub">{e(p)}</h3>' if headings and is_subheading(p) else f"<p>{e(p)}</p>")
+    return "".join(out)
 
 
 def plain(text: str, n: int = 180) -> str:
@@ -424,7 +445,15 @@ def analytics_tag() -> str:
 """
 
 
-def head(title: str, description: str, path: str) -> str:
+def json_ld(data: dict | None) -> str:
+    """Structured data for search engines (schema.org), so Google can show a guide as an article."""
+    if not data:
+        return ""
+    body = json.dumps({"@context": "https://schema.org", **data}, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{body}</script>'
+
+
+def head(title: str, description: str, path: str, jsonld: dict | None = None) -> str:
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -434,14 +463,21 @@ def head(title: str, description: str, path: str) -> str:
 <meta name="description" content="{e(description)}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{'article' if path.startswith('/articles/') and path != '/articles/' else 'website'}">
+<meta property="og:url" content="{SITE_URL}{BASE}{e(path)}">
+<meta property="og:site_name" content="{SITE_NAME}">
+<meta property="og:image" content="{SITE_URL}{BASE}/assets/app-icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="{SITE_URL}{BASE}{e(path)}">
+{json_ld(jsonld)}
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="/assets/app-icon.png">
 <link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="stylesheet" href="{asset('style.css')}">
 {analytics_tag()}</head>
 <body>
-{site_header(path)}<main>
+<a class="skip-link" href="#main">Skip to content</a>
+{site_header(path)}<main id="main" tabindex="-1">
 """
 
 
@@ -532,7 +568,8 @@ def build_index(articles: list[dict]) -> str:
     return (
         head(f"{SITE_NAME}: interventional radiology, step by step",
              "guidewIRe is an interventional radiology reference for medical students and residents: procedure guides at three levels of depth, equipment lists, calculators, and a procedure log.",
-             "/")
+             "/", {"@type": "WebSite", "name": SITE_NAME, "url": f"{SITE_URL}{BASE}/",
+                  "description": "Interventional radiology procedure guides for medical students and residents."})
         + f"""
 <section class="hero">
   <div class="wrap hero-grid">
@@ -802,7 +839,7 @@ def build_article(a: dict, figure_files: dict) -> str:
             for k, _, _ in LEVELS
         )
 
-    overview = by_level(lambda L: render_paragraphs(L.get("description", ""))
+    overview = by_level(lambda L: render_paragraphs(L.get("description", ""), headings=True)
                         + '<h3 class="ind">Indications</h3>' + render_list(L.get("indications", []))
                         + '<h3 class="contra">Contraindications</h3>' + render_list(L.get("contraindications", [])))
     workup = by_level(lambda L: render_list(L.get("prepNotes", [])))
@@ -880,7 +917,20 @@ def build_article(a: dict, figure_files: dict) -> str:
     sections = link_citations(body, a.get("references", []), a["slug"]) + '<section id="references">' + rest
 
     return (
-        head(f"{a['name']} · {SITE_NAME}", plain(a["hy"].get("description", ""), 160), f"/articles/{a['slug']}/")
+        head(f"{a['name']} · {SITE_NAME}", plain(a["hy"].get("description", ""), 160), f"/articles/{a['slug']}/", {
+            "@type": "MedicalWebPage",
+            "name": a["name"],
+            "headline": a["name"],
+            "description": plain(a["hy"].get("description", ""), 300),
+            "url": f"{SITE_URL}{BASE}/articles/{a['slug']}/",
+            "about": {"@type": "MedicalProcedure", "name": a["name"]},
+            "audience": {"@type": "MedicalAudience", "audienceType": "Medical students and residents"},
+            "author": [{"@type": "Person", "name": n} for n in authors],
+            "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL,
+                          "logo": f"{SITE_URL}{BASE}/assets/app-icon.png"},
+            "inLanguage": "en",
+            "citation": [plain(r.get("pub", ""), 300) for r in a.get("references", [])][:50],
+        })
         + f"""
 <div data-level-root data-level-remember>
 <div class="wrap">
@@ -1631,6 +1681,7 @@ def write(path: Path, page: str) -> None:
         PAGES.append("/" + path.parent.relative_to(OUT).as_posix().strip(".") + ("/" if path.parent != OUT else ""))
 
 
+RETIRED = {"pe-systemic-lysis": "pe-cdt"}  # retired guide -> where its old link goes
 PAGES: list[str] = []  # every index.html written, for sitemap.xml
 
 
@@ -1798,6 +1849,15 @@ def main() -> None:
                     figure_files[f"{m.group(1)}-poster" if m.group(2) else int(m.group(1))] = img.name
         write(dest / "index.html", build_article(a, figure_files))
 
+    # Retired guides: old links land on the guide that replaced them (not listed in the sitemap).
+    for old, new in RETIRED.items():
+        if not (OUT / "articles" / old).exists() and (OUT / "articles" / new).exists():
+            (OUT / "articles" / old).mkdir(parents=True)
+            url = f"{BASE}/articles/{new}/"
+            (OUT / "articles" / old / "index.html").write_text(
+                f'<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{SITE_URL}{url}">'
+                f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={url}">'
+                f'<p>This guide has moved to <a href="{url}">{url}</a>.</p>', encoding="utf-8")
     write_search_index(articles, supply)
     write_sitemap()
     print(f"Built {len(articles)} articles -> {OUT.relative_to(ROOT)}" + (f" (base path {BASE})" if BASE else ""))

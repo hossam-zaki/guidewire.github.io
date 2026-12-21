@@ -852,3 +852,50 @@ a.cite:hover { text-decoration: underline; }
   }
   .calc-results, .peri-side, .pe-result { position: sticky; }
 }
+
+/* ---------- Skip link (keyboard and screen-reader users) ---------- */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 2000; padding: 10px 16px; border-radius: 10px;
+  background: var(--text); color: #000; font-weight: 600; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+
+/* ---------- Overview subheadings and list labels ---------- */
+.prose h3.sub { margin: 30px 0 10px; font-size: 18px; color: var(--text); }
+.prose h3.sub:first-child { margin-top: 0; }
+.prose li.list-label { list-style: none; margin: 22px 0 10px; font-weight: 600; color: var(--text); }
+.prose ul > li.list-label { margin-left: -22px; }
+.prose ol.steps > li.list-label { counter-increment: none; padding-left: 0; min-height: 0; }
+.prose ol.steps > li.list-label::before { content: none; }
+.prose li[data-grouped] { margin-left: 18px; }
+
+/* ---------- Print: just the guide, black on white, at the level being read ---------- */
+@media print {
+  @page { margin: 16mm 14mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body { font-size: 11pt; line-height: 1.45; }
+  .rise { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .site-header, .skip-link, .level-bar, .toc, .toc-menu, .article-cta, .article-cta + p, .signup, .site-footer, .search-btn,
+  .gw-search, .lightbox, #videos, .crumbs, .stepwise-cta, .peri-cta, .figure-media::after { display: none !important; }
+  .wrap, .article-grid { display: block !important; max-width: none !important; padding: 0 !important; }
+  .prose { max-width: none; }
+  .prose, .prose p, .prose li, .prose h2, .prose h3, h1, .byline, .byline strong, .refs, .figure figcaption,
+  .figure figcaption strong, .equip li, .muted { color: #000 !important; }
+  .byline .cred, .byline .sep, .muted, .refs { color: #444 !important; }
+  .prose section { border-color: #ccc; padding-bottom: 14px; margin-bottom: 14px; break-inside: auto; }
+  .prose h2, .prose h3 { break-after: avoid; }
+  .prose li, .figure { break-inside: avoid; }
+  .prose ol.steps > li::before { background: #eee !important; color: #000; }
+  .equip li, .figure, .figure-media { background: #fff !important; border: 1px solid #ccc; }
+  .figure-media { height: auto; max-height: 90mm; }
+  .figure-media img, .figure-media video { max-height: 85mm; }
+  .figure-grid { grid-template-columns: 1fr 1fr; }
+  .prose li.callout, .prose div.callout { background: #f4f4f4 !important; }
+  a, .cite, .fig-ref, .device-link { color: #000 !important; text-decoration: none !important; }
+  .fig-ref { background: none !important; padding: 0 !important; }
+  .fig-ref img { display: none; }
+  .article-head { padding: 0 0 8px; }
+  .article-title .tag, .tag { color: #444 !important; }
+  .refs a[href^="https://doi.org"]::after { content: ""; }
+  .prose::after { content: "From guidewIRe (guidewireapp.com). For educational purposes only."; display: block; margin-top: 12px;
+    font-size: 9pt; color: #444; }
+}
