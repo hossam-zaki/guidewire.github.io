@@ -29,6 +29,7 @@ import re
 import shutil
 from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE
@@ -84,6 +85,7 @@ READING_SHOWN = 10  # new papers shown before "Show more"
 BASE = ""  # URL prefix when the site is served from a subfolder, e.g. "/guidewire.github.io"
 
 SITE_NAME = "guidewIRe"
+SITE_URL = "https://guidewireapp.com"  # for sitemap.xml and robots.txt
 FIREBASE_PROJECT = "guidewire-d3be6"
 FIREBASE_COLLECTION = "procedures_test"  # same collection lib/services/procedure_service.dart reads
 
@@ -147,6 +149,23 @@ def cat_color(cat: str) -> str:
     return CATEGORY_COLORS.get(cat, NEUTRAL)
 
 
+CREDENTIALS = {"MD", "DO", "MBBS", "MBChB", "PhD", "MS", "MSc", "MPH", "MBA", "FSIR", "FCIRSE", "RPVI", "FACR", "EBIR"}
+
+
+def byline(authors: list[str]) -> str:
+    """'Name, MD, FSIR · Name, MD': the same format for every article, credentials muted."""
+    parts = []
+    for full in authors:
+        words = full.split()
+        n = len(words)
+        while n > 1 and words[n - 1].strip(",.") in CREDENTIALS:
+            n -= 1
+        name, creds = " ".join(words[:n]).rstrip(","), [w.strip(",.") for w in words[n:]]
+        parts.append(f'<span class="author"><strong>{e(name)}</strong>'
+                     + (f'<span class="cred">, {e(", ".join(creds))}</span>' if creds else "") + "</span>")
+    return '<span class="sep" aria-hidden="true"> · </span>'.join(parts)
+
+
 def authors_of(a: dict) -> list[str]:
     return [a[k] for k in sorted(a, key=lambda k: int(re.sub(r"\D", "", k) or 0)) if a[k]]
 
@@ -205,26 +224,48 @@ def inline(text: str) -> str:
     return e(text)
 
 
+BULLETS = ("- ", "• ", "– ")
+CALLOUTS = {"Warning": "warn", "Caution": "warn", "Pitfall": "warn", "Pearl": "pearl", "Tip": "pearl", "Note": "note"}
+
+
+def callout_attr(text: str) -> str:
+    """' class="callout callout-…"' for an item that starts with Warning:, Pearl:, Note: and the like."""
+    m = re.match(r"(\w+):\s", text)
+    kind = CALLOUTS.get(m.group(1).capitalize()) if m else None
+    return f' class="callout callout-{kind}"' if kind else ""
+
+
 def render_item(text: str) -> str:
-    """One list item. Lines starting with '- ' become a nested list."""
+    """One list item. Lines starting with '- ' become a nested list; '  - ' (indented) nests one level deeper."""
     lines = [l.rstrip() for l in text.strip().split("\n") if l.strip()]
-    head, subs, paras = [], [], []
+    head, subs, paras = [], [], []  # subs: [text, [child texts]]
     for line in lines:
         stripped = line.lstrip()
-        if stripped.startswith(("- ", "• ", "– ")):
-            subs.append(stripped[2:].strip())
+        if stripped.startswith(BULLETS):
+            t = stripped[2:].strip()
+            if len(line) - len(stripped) >= 2 and subs:
+                subs[-1][1].append(t)
+            else:
+                subs.append([t, []])
         elif subs:
-            subs[-1] += " " + stripped
+            if subs[-1][1]:
+                subs[-1][1][-1] += " " + stripped
+            else:
+                subs[-1][0] += " " + stripped
         elif head:
             paras.append(stripped)
         else:
             head.append(stripped)
     out = inline(head[0]) if head else ""
-    for p in paras:
-        out += f"<br>{inline(p)}"
+    for p in paras:  # a 'Warning: …' line under an item gets its own box; other lines are a line break
+        cls = callout_attr(p)
+        out += f"<div{cls}>{inline(p)}</div>" if cls else f"<br>{inline(p)}"
     if subs:
-        out += "<ul>" + "".join(f"<li>{inline(s)}</li>" for s in subs) + "</ul>"
-    return f"<li>{out}</li>"
+        out += "<ul>" + "".join(
+            f"<li{callout_attr(t)}>{inline(t)}"
+            + ("<ul>" + "".join(f"<li{callout_attr(k)}>{inline(k)}</li>" for k in kids) + "</ul>" if kids else "")
+            + "</li>" for t, kids in subs) + "</ul>"
+    return f"<li{callout_attr(head[0]) if head else ''}>{out}</li>"
 
 
 def render_list(items: list, cls: str = "", ordered: bool = False) -> str:
@@ -344,6 +385,10 @@ def site_header(path: str) -> str:
     {links}
     <a class="nav-cta" href="{signup}">Get updates</a>
   </nav>
+  <button type="button" class="search-btn" data-search-open aria-label="Search guidewIRe" aria-keyshortcuts="Meta+K Control+K">
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="search-btn-label">Search</span><kbd>⌘K</kbd>
+  </button>
   <details class="nav-menu">
     <summary aria-label="Menu"><span class="nav-menu-icon"></span></summary>
     <nav class="nav-menu-panel" aria-label="Main">{links}</nav>
@@ -409,6 +454,7 @@ FOOT = f"""</main>
 </footer>
 <script src="{asset('config.js')}"></script>
 <script src="{asset('site.js')}"></script>
+<script src="{asset('search.js')}" defer></script>
 </body>
 </html>
 """
@@ -493,8 +539,12 @@ def build_index(articles: list[dict]) -> str:
     <div>
       <h1 class="rise d1">Interventional radiology, <span class="accent">step by step.</span></h1>
       <p class="lede rise d2">guidewIRe is a pocket reference for IR. Procedure guides written at three levels of depth, the equipment you'll be handed, the calculators you'll need, and a log for every case you scrub.</p>
-      <div class="rise d3">{signup_form("hero")}</div>
-      <p class="hero-links rise d3"><a href="/articles/">Read {n} procedure guides free →</a><a href="/calculators/">Calculators</a><a href="/supply-room/">Supply Room</a></p>
+      <div class="hero-actions rise d3">
+        <a class="btn btn-lg" href="/articles/">Read the {n} guides</a>
+        <a class="btn btn-ghost btn-lg" href="/stepwise/">Try IR Stepwise</a>
+      </div>
+      <p class="hero-links rise d3"><a href="/calculators/">Calculators</a><a href="/supply-room/">Supply Room</a><a href="/guidelines/">Guidelines</a><a href="/reading/">Reading list</a></p>
+      <div class="hero-signup rise d3"><p class="hero-signup-label">New guides and the weekly IR reading list, by email.</p>{signup_form("hero")}</div>
     </div>
     <div class="hero-device rise d2">{shot("procedures", "The IR Procedures list in the guidewIRe app").replace('loading="lazy"', 'loading="eager" fetchpriority="high"')}</div>
   </div>
@@ -713,7 +763,26 @@ def peri_callout(name: str) -> str:
     </aside>"""
 
 
-def build_article(a: dict, figure_files: dict[int, str]) -> str:
+FIG_MENTION = re.compile(r"\((?:[Ss]ee )?[Ff]ig(?:ure)?s?\.?\s*(\d+(?:\s*(?:,|&|and)\s*\d+)*)\)")
+
+
+def link_figures(html_text: str, thumbs: dict) -> str:
+    """Turn '(Figure 2)' and '(See Figure 1 & 2)' in the text into chips that open the figure."""
+    def chip(n: int) -> str:
+        img = f'<img src="{e(thumbs[n])}" alt="" loading="lazy" referrerpolicy="no-referrer">' if thumbs[n] else ""
+        return f'<a class="fig-ref" href="#figure-{n}" data-fig="{n}">{img}Figure {n}</a>'
+
+    def sub(m: re.Match) -> str:
+        nums = [int(x) for x in re.findall(r"\d+", m.group(1))]
+        if not all(n in thumbs for n in nums):
+            return m.group(0)
+        return " ".join(chip(n) for n in nums)
+
+    return "".join(part if part.startswith("<") else FIG_MENTION.sub(sub, part)
+                   for part in re.split(r"(<[^>]+>)", html_text))
+
+
+def build_article(a: dict, figure_files: dict) -> str:
     color = cat_color(a["category"])
     authors = authors_of(a["author"])
     toc_items = [("overview", "Overview"), ("workup", "Pre-procedural workup"), ("equipment", "Equipment"),
@@ -741,18 +810,30 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
     post = by_level(lambda L: render_list(L.get("postProceduralCare", []))
                     + "<h3>Complications</h3>" + render_list(L.get("complications", [])))
     equipment = (
-        '<ul class="equip">' + "".join(f"<li>{e(str(x))}</li>" for x in a.get("equipment", [])) + "</ul>"
+        link_devices('<ul class="equip">' + "".join(render_item(str(x)) for x in a.get("equipment", [])) + "</ul>")
         if a.get("equipment") else '<p class="muted">Not specified.</p>'
     )
 
-    figures = ""
+    figures, thumbs = "", {}  # thumbs: figure number -> small image for the "(Figure n)" chips in the text
     for i, f in enumerate(a.get("figures", []), 1):
         src = figure_files.get(i) or drive_image(f.get("url", ""))
         cap = f.get("caption", "")
+        alt = e(plain(cap, 120))
+        if src and src.endswith(".mp4"):
+            poster = figure_files.get(f"{i}-poster", "")
+            thumbs[i] = poster
+            media = (f'<video src="{e(src)}" poster="{e(poster)}" autoplay muted loop playsinline preload="metadata" '
+                     f'aria-label="{alt}"></video>')
+        elif src:
+            thumbs[i] = src
+            media = f'<img src="{e(src)}" alt="{alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
         if src:
-            figures += f'<figure class="figure"><img src="{e(src)}" alt="{e(plain(cap, 120))}" loading="lazy" referrerpolicy="no-referrer"><figcaption><strong>Figure {i}.</strong> {e(cap)}</figcaption></figure>'
+            figures += (f'<figure class="figure" id="figure-{i}"><button type="button" class="figure-media" data-fig="{i}" '
+                        f'aria-label="Enlarge figure {i}">{media}</button>'
+                        f'<figcaption><strong>Figure {i}.</strong> {e(cap)}</figcaption></figure>')
         elif f.get("url"):
-            figures += f'<figure class="figure"><figcaption><strong>Figure {i}.</strong> {e(cap)} <a href="{e(f["url"])}" rel="noopener" target="_blank">View figure</a></figcaption></figure>'
+            thumbs[i] = ""
+            figures += f'<figure class="figure" id="figure-{i}"><figcaption><strong>Figure {i}.</strong> {e(cap)} <a href="{e(f["url"])}" rel="noopener" target="_blank">View figure</a></figcaption></figure>'
 
     videos = ""
     for v in a.get("videos", []):
@@ -781,7 +862,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
 <section id="equipment"><h2>Equipment</h2>{equipment}</section>
 <section id="technique"><h2>Technique</h2>{technique}</section>
 <section id="post"><h2>Post-procedural care</h2>{post}</section>
-{f'<section id="figures"><h2>Figures</h2>{figures}</section>' if figures else ''}
+{f'<section id="figures"><h2>Figures</h2><div class="figure-grid">{figures}</div></section>' if figures else ''}
 {f'<section id="videos"><h2>Videos</h2><div class="video-grid">{videos}</div></section>' if videos else ''}
 <section id="references"><h2>References</h2><ol class="refs">{refs}</ol></section>
 <!--/BODY-->
@@ -795,6 +876,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
 """
     # Link [n] and "Reference n" in the body (not inside the reference list itself) to #ref-n.
     body, rest = sections.split('<section id="references">', 1)
+    body = link_figures(body, thumbs)
     sections = link_citations(body, a.get("references", []), a["slug"]) + '<section id="references">' + rest
 
     return (
@@ -808,7 +890,7 @@ def build_article(a: dict, figure_files: dict[int, str]) -> str:
       {icon_tile(a, color, large=True)}
       <div><div class="tag">{e(a['category'])}</div><h1 style="font-size:clamp(32px,4.4vw,48px)">{e(a['name'])}</h1></div>
     </div>
-    <p class="byline">By <strong>{e(', '.join(authors))}</strong></p>
+    <p class="byline">By {byline(authors)}</p>
     {stepwise_callout(a['slug'])}
     {peri_callout(a['name'])}
   </div>
@@ -865,12 +947,52 @@ def build_stepwise() -> str:
 {site_header("/stepwise/")}{body.strip()}
 
 {chr(10).join(scripts)}
+<script src="{asset('search.js')}" defer></script>
 </body>
 </html>
 """
 
 
 # ---------------------------------------------------------------- supply room
+
+# Names in an article's equipment list that point to a Supply Room page, besides each item's own name.
+DEVICE_TERMS = {
+    "Micropuncture": "micropuncture_kit", "micropuncture": "micropuncture_kit", "Cobra": "cobra", "Rosen": "rosen",
+    "Bentson": "bentson", "Glidewire": "glidewire", "Progreat": "progreat", "Renegade": "renegade", "Direxion": "direxion",
+    "Simmons 1": "simmons_1", "Simmons 2": "simmons_2", "Simmons 3": "simmons_3", "SOS Omni": "sos_omni",
+    "Embosphere": "embospheres", "PVA": "pva", "Gelfoam": "gelfoam", "AngioJet": "angiojet", "Indigo": "indigo",
+    "Lightning": "indigo", "CAT 16": "indigo", "CAT 12": "indigo", "FlowTriever": "flowtriever", "Fogarty": "fogarty",
+    "Viabahn": "viabahn", "Fluency": "covered_stent", "Roadrunner": "roadrunner", "pigtail catheter": "pigtail",
+    "Pigtail catheter": "pigtail", "Dawson-Mueller": "pigtail_drain", "snare": "snare", "Snare": "snare",
+    "peel-away sheath": "peel_away", "Peel-away sheath": "peel_away",
+}
+SUPPLY_NAMES: list[tuple[str, str]] = []  # (term, id), longest first; filled in main() once the Supply Room is read
+
+
+def set_supply_names(items: list[dict]) -> None:
+    ids = {it["_id"] for it in items}
+    generic = {"advance", "stride", "pilot", "ultrasound", "angiography", "fluoro_basics", "flow_stasis"}
+    terms = {it["name"]: it["_id"] for it in items if it["_id"] not in generic and it.get("name")}
+    terms.update({t: i for t, i in DEVICE_TERMS.items() if i in ids})
+    SUPPLY_NAMES[:] = sorted(terms.items(), key=lambda kv: -len(kv[0]))
+
+
+def link_devices(html_text: str) -> str:
+    """Link device names in rendered text (outside tags and links) to their Supply Room page."""
+    if not SUPPLY_NAMES:
+        return html_text
+    pat = re.compile(r"(?<![\w-])(" + "|".join(re.escape(e(t)) for t, _ in SUPPLY_NAMES) + r")(?![\w-])")
+    ids = {e(t): i for t, i in SUPPLY_NAMES}
+    out, in_link = [], False
+    for part in re.split(r"(<[^>]+>)", html_text):
+        if part.startswith("<"):
+            in_link = True if re.match(r"<a[\s>]", part) else False if part.startswith("</a") else in_link
+            out.append(part)
+        else:
+            out.append(part if in_link else pat.sub(
+                lambda m: f'<a class="device-link" href="/supply-room/{ids[m.group(1)]}/">{m.group(1)}</a>', part))
+    return "".join(out)
+
 
 def supply_slug(cat: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", cat.lower()).strip("-")
@@ -1505,6 +1627,46 @@ def write(path: Path, page: str) -> None:
         page = re.sub(r'((?:href|src|data-calculators|data-peri)=")/(?!/)', rf"\1{BASE}/", page)
         page = page.replace("url('/assets/", f"url('{BASE}/assets/")
     path.write_text(page, encoding="utf-8")
+    if path.name == "index.html":
+        PAGES.append("/" + path.parent.relative_to(OUT).as_posix().strip(".") + ("/" if path.parent != OUT else ""))
+
+
+PAGES: list[str] = []  # every index.html written, for sitemap.xml
+
+
+def write_search_index(articles: list[dict], supply: list[dict]) -> None:
+    """assets/search.json for the site-wide search (static/search.js): one entry per page worth finding."""
+    idx = []
+    for a in articles:
+        idx.append({"t": a["name"], "k": "Guide", "u": f"/articles/{a['slug']}/", "d": plain(a["hy"].get("description", ""), 110),
+                    "s": " ".join([a["category"], *authors_of(a["author"])])})
+    for it in supply:
+        idx.append({"t": it.get("name", ""), "k": "Supply Room", "u": f"/supply-room/{it['_id']}/",
+                    "d": it.get("subtitle") or plain(it.get("description", ""), 110),
+                    "s": " ".join([it.get("subcategory", ""), it.get("manufacturer") or "", it.get("brandName") or "",
+                                   *it.get("alternateNames", []), *it.get("tags", [])])})
+    for pr in PERI.get("procedures", []):
+        idx.append({"t": pr["name"], "k": "Guidelines", "u": f"/guidelines/?p={pr['id']}",
+                    "d": "Bleeding risk, anticoagulant holds and antibiotic prophylaxis", "s": " ".join(pr.get("terms", []))})
+    calcs = json.loads((STATIC / "calculators.json").read_text(encoding="utf-8"))
+    for c in calcs.get("categories", []):
+        for name in c.get("calculators", []):
+            idx.append({"t": name, "k": "Calculator", "u": f"/calculators/?calc={quote(name)}", "d": f"{c['name']} calculator", "s": ""})
+    idx.append({"t": "PE category (2026 AHA/ACC A–E)", "k": "Calculator", "u": "/calculators/?calc=pe-category",
+                "d": "Classify acute pulmonary embolism", "s": "pulmonary embolism risk category"})
+    for u, t, d in (("/stepwise/", "IR Stepwise", "Interactive procedure walkthroughs"), ("/reading/", "Reading list", "Seminal IR papers and new research"),
+                    ("/contribute/", "Contribute", "Write or review a guide")):
+        idx.append({"t": t, "k": "Page", "u": u, "d": d, "s": ""})
+    (OUT / "assets" / "search.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def write_sitemap() -> None:
+    urls = sorted({p.replace("//", "/") for p in PAGES}, key=lambda u: (u.count("/"), u))
+    (OUT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{SITE_URL}{BASE}{u}</loc><lastmod>{date.today().isoformat()}</lastmod></url>\n" for u in urls)
+        + "</urlset>\n", encoding="utf-8")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}{BASE}/sitemap.xml\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------- main
@@ -1539,6 +1701,7 @@ def main() -> None:
         d["_id"] = re.sub(r"[^A-Za-z0-9_-]", "-", sid)
         supply.append(d)
     print(f"Read {len(supply)} Supply Room items")
+    set_supply_names(supply)
     print(f"Read {len(source)} procedures from " + (f"Firestore/{args.collection}" if args.firestore else "articles/"))
 
     articles = []
@@ -1621,19 +1784,22 @@ def main() -> None:
     (OUT / ".nojekyll").write_text("")  # serve files as-is on GitHub Pages
 
     for a in articles:
-        # Local figures live in articles/<stem>_figures/figureN.png, matching figure order.
-        figure_files: dict[int, str] = {}
+        # Local figures live in articles/<stem>_figures/figureN.(webp|png|jpg|mp4), matching figure order;
+        # a video's still frame is figureN-poster.webp. They replace the Drive link of the same figure.
+        figure_files: dict = {}
         fig_dir = ARTICLES_DIR / f"{a['_stem']}_figures"
         dest = OUT / "articles" / a["slug"]
         dest.mkdir(parents=True)
         if fig_dir.is_dir():
             for img in fig_dir.iterdir():
-                m = re.match(r"figure(\d+)\.(png|jpe?g|webp|gif)$", img.name, re.I)
+                m = re.match(r"figure(\d+)(-poster)?\.(png|jpe?g|webp|gif|mp4)$", img.name, re.I)
                 if m:
                     shutil.copy2(img, dest / img.name)
-                    figure_files[int(m.group(1))] = img.name
+                    figure_files[f"{m.group(1)}-poster" if m.group(2) else int(m.group(1))] = img.name
         write(dest / "index.html", build_article(a, figure_files))
 
+    write_search_index(articles, supply)
+    write_sitemap()
     print(f"Built {len(articles)} articles -> {OUT.relative_to(ROOT)}" + (f" (base path {BASE})" if BASE else ""))
     if skipped:
         print(f"Skipped {len(skipped)} without content or unpublished: {', '.join(skipped)}")

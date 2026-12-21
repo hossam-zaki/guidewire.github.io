@@ -10,10 +10,10 @@
  ],
  "byProcedure": {
   "Aortoiliac Disease": "Cardiovascular",
-  "Peripheral Arterial Disease": "Cardiovascular",
+  "Peripheral Artery Disease": "Cardiovascular",
   "Biliary Drainage": "Abdominal/GI",
   "Gastrostomy Tube Placement": "Abdominal/GI",
-  "Hemorrhoid Artery Embolization": "Abdominal/GI",
+  "Hemorrhoidal Artery Embolization": "Abdominal/GI",
   "Liver Ablation": "Abdominal/GI",
   "Paracentesis": "Abdominal/GI",
   "Percutaneous Transesophageal Gastrostomy": "Abdominal/GI",

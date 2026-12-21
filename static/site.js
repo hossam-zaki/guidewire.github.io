@@ -386,3 +386,71 @@
     map.forEach(function (_, sec) { obs.observe(sec); });
   }
 })();
+
+// ---------- Figure lightbox ----------
+// A figure in the Figures section, or a "Figure n" chip in the text, opens the figure full size.
+(function () {
+  "use strict";
+  const figs = Array.prototype.slice.call(document.querySelectorAll(".figure[id^='figure-']"))
+    .filter(function (f) { return f.querySelector("img, video"); });
+  if (!figs.length) return;
+  const box = document.createElement("div");
+  box.className = "lightbox";
+  box.hidden = true;
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Figure");
+  box.innerHTML = '<button type="button" class="lightbox-close" aria-label="Close">×</button>' +
+    (figs.length > 1 ? '<button type="button" class="lightbox-nav" data-dir="-1" aria-label="Previous figure">‹</button>' +
+      '<button type="button" class="lightbox-nav" data-dir="1" aria-label="Next figure">›</button>' : "") +
+    "<figure></figure>";
+  document.body.appendChild(box);
+  const holder = box.querySelector("figure");
+  let at = -1, lastFocus = null;
+
+  function show(i) {
+    at = (i + figs.length) % figs.length;
+    const f = figs[at], media = f.querySelector("img, video").cloneNode(true);
+    media.removeAttribute("loading");
+    if (media.tagName === "VIDEO") { media.controls = true; media.autoplay = true; }
+    holder.innerHTML = "";
+    holder.appendChild(media);
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = f.querySelector("figcaption").innerHTML;
+    holder.appendChild(cap);
+    box.setAttribute("aria-label", "Figure " + f.id.split("-")[1]);
+  }
+  function open(i) {
+    lastFocus = document.activeElement;
+    show(i);
+    box.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    box.querySelector(".lightbox-close").focus();
+  }
+  function close() {
+    box.hidden = true;
+    holder.innerHTML = "";
+    document.documentElement.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.addEventListener("click", function (e) {
+    const t = e.target.closest("[data-fig]");
+    if (!t || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const i = figs.findIndex(function (f) { return f.id === "figure-" + t.getAttribute("data-fig"); });
+    if (i < 0) return;
+    e.preventDefault();
+    open(i);
+  });
+  box.addEventListener("click", function (e) {
+    const nav = e.target.closest(".lightbox-nav");
+    if (nav) show(at + Number(nav.getAttribute("data-dir")));
+    else if (e.target === box || e.target.closest(".lightbox-close")) close();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (box.hidden) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowRight" && figs.length > 1) show(at + 1);
+    else if (e.key === "ArrowLeft" && figs.length > 1) show(at - 1);
+  });
+})();
