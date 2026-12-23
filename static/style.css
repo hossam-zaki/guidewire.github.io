@@ -399,6 +399,9 @@ body:has(.level-bar)::before {
 /* guidewIRe's own overview film, at the top of a guide */
 .overview-video { margin: 0 0 32px; }
 .overview-video .video { display: block; margin-bottom: 12px; border: 1px solid var(--divider); background: #06141c; transition: border-color .2s; }
+/* Once playing: Drive's player cuts off the video and its controls in a box shorter than this, as on phones. */
+.overview-video div.video { background: #000; }
+@media (max-width: 640px) { .overview-video div.video { aspect-ratio: auto; height: 340px; } }
 .overview-video a.video:hover { border-color: var(--teal); }
 .overview-video a.video:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 .overview-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
