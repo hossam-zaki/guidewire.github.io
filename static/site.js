@@ -394,6 +394,25 @@
   }
 })();
 
+// ---------- Overview video ----------
+// Swap the still for Drive's player on click. Modified clicks still open the link in a new tab.
+document.querySelectorAll("a[data-overview-video]").forEach(function (a) {
+  "use strict";
+  a.addEventListener("click", function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    const box = document.createElement("div"), frame = document.createElement("iframe");
+    box.className = "video";
+    frame.src = "https://drive.google.com/file/d/" + a.dataset.overviewVideo + "/preview?autoplay=1";
+    frame.title = a.dataset.title;
+    frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+    frame.allowFullscreen = true;
+    box.appendChild(frame);
+    a.replaceWith(box);
+    frame.focus();
+  });
+});
+
 // ---------- Figure lightbox ----------
 // A figure in the Figures section, or a "Figure n" chip in the text, opens the figure full size.
 (function () {

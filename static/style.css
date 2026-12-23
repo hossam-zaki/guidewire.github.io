@@ -396,6 +396,20 @@ body:has(.level-bar)::before {
 .byline .sep { color: #5a5a5a; }
 .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: var(--surface); margin-bottom: 16px; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* guidewIRe's own overview film, at the top of a guide */
+.overview-video { margin: 0 0 32px; }
+.overview-video .video { display: block; margin-bottom: 12px; border: 1px solid var(--divider); background: #06141c; transition: border-color .2s; }
+.overview-video a.video:hover { border-color: var(--teal); }
+.overview-video a.video:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.overview-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.overview-video .play { position: absolute; right: 20px; bottom: 20px; width: 64px; height: 64px; border-radius: 999px;
+  background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%230a0a0a'%3E%3Cpath d='M6 3.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L7.2 2.9A.8.8 0 0 0 6 3.6z'/%3E%3C/svg%3E") 54% center / 28px no-repeat;
+  box-shadow: 0 4px 20px rgba(0,0,0,.45); transition: transform .2s; }
+.overview-video a.video:hover .play { transform: scale(1.06); }
+@media (max-width: 600px) { .overview-video .play { width: 48px; height: 48px; right: 12px; bottom: 12px; background-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .overview-video .play { transition: none; } .overview-video a.video:hover .play { transform: none; } }
+.overview-video figcaption { font-size: 14px; color: var(--text-2); }
+.overview-video figcaption strong { color: var(--text); font-weight: 600; }
 .refs { font-size: 14px; color: var(--text-2) !important; }
 .refs li { margin-bottom: 12px; overflow-wrap: anywhere; }
 .refs a { color: var(--teal); text-decoration: none; }
@@ -875,7 +889,7 @@ main:focus { outline: none; }
   body { font-size: 11pt; line-height: 1.45; }
   .rise { animation: none !important; opacity: 1 !important; transform: none !important; }
   .site-header, .skip-link, .level-bar, .toc, .toc-menu, .article-cta, .article-cta + p, .signup, .site-footer, .search-btn,
-  .gw-search, .lightbox, #videos, .crumbs, .stepwise-cta, .peri-cta, .figure-media::after { display: none !important; }
+  .gw-search, .lightbox, #videos, .overview-video, .crumbs, .stepwise-cta, .peri-cta, .figure-media::after { display: none !important; }
   .wrap, .article-grid { display: block !important; max-width: none !important; padding: 0 !important; }
   .prose { max-width: none; }
   .prose, .prose p, .prose li, .prose h2, .prose h3, h1, .byline, .byline strong, .refs, .figure figcaption,

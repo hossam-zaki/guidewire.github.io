@@ -356,6 +356,26 @@ def drive_image(url: str) -> str | None:
     return f"https://drive.google.com/thumbnail?id={m.group(1)}&sz=w1600" if m else None
 
 
+def drive_id(url: str) -> str | None:
+    """The file ID in a Google Drive link. Videos on Drive are guidewIRe's own procedure overviews."""
+    m = re.match(r"https://drive\.google\.com/(?:file/d/|open\?id=|uc\?id=)([\w-]{20,})", url or "")
+    return m.group(1) if m else None
+
+
+def overview_video(v: dict) -> str:
+    """Featured overview video. site.js swaps the still for Drive's player on click, so nothing heavy
+    loads until then; without JavaScript the link opens the video on Drive."""
+    vid = drive_id(v["url"])
+    title = v.get("title") or "Procedure overview"
+    sub = f' · {e(v["subtitle"])}' if v.get("subtitle") else ""
+    return (f'<figure class="overview-video"><a class="video" href="https://drive.google.com/file/d/{vid}/view" '
+            f'data-overview-video="{vid}" data-title="{e(title)}" aria-label="Play the overview video: {e(title)}" '
+            f'rel="noopener" target="_blank">'
+            f'<img src="https://drive.google.com/thumbnail?id={vid}&amp;sz=w1600" alt="" width="1600" height="900" '
+            f'decoding="async" referrerpolicy="no-referrer"><span class="play" aria-hidden="true"></span></a>'
+            f'<figcaption><strong>Watch the overview</strong>{sub}</figcaption></figure>')
+
+
 def load_local() -> list[tuple[str, dict]]:
     return [(p.stem, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(ARTICLES_DIR.glob("*.json"))]
 
@@ -826,7 +846,10 @@ def build_article(a: dict, figure_files: dict) -> str:
                  ("technique", "Technique"), ("post", "Post-procedural care")]
     if a.get("figures"):
         toc_items.append(("figures", "Figures"))
-    if a.get("videos"):
+    clips = [v for v in a.get("videos", []) if isinstance(v, dict) and v.get("url")]
+    overviews = "".join(overview_video(v) for v in clips if drive_id(v["url"]))
+    clips = [v for v in clips if not drive_id(v["url"])]
+    if clips:
         toc_items.append(("videos", "Videos"))
     toc_items.append(("references", "References"))
     toc = "".join(f'<a href="#{i}">{t}</a>' for i, t in toc_items)
@@ -873,7 +896,7 @@ def build_article(a: dict, figure_files: dict) -> str:
             figures += f'<figure class="figure" id="figure-{i}"><figcaption><strong>Figure {i}.</strong> {e(cap)} <a href="{e(f["url"])}" rel="noopener" target="_blank">View figure</a></figcaption></figure>'
 
     videos = ""
-    for v in a.get("videos", []):
+    for v in clips:
         vid = youtube_id(v.get("url", ""))
         if vid:
             label = v.get("title") or "Procedure video"
@@ -894,7 +917,7 @@ def build_article(a: dict, figure_files: dict) -> str:
     )
 
     sections = f"""
-<section id="overview"><h2>Overview</h2>{overview}</section>
+<section id="overview"><h2>Overview</h2>{overviews}{overview}</section>
 <section id="workup"><h2>Pre-procedural workup</h2>{workup}</section>
 <section id="equipment"><h2>Equipment</h2>{equipment}</section>
 <section id="technique"><h2>Technique</h2>{technique}</section>
@@ -1645,7 +1668,7 @@ def build_privacy() -> str:
   </section>{analytics}
   <section>
     <h2>Content from other sites</h2>
-    <p>Some guides include YouTube videos (in YouTube's privacy-enhanced mode) and figures hosted on Google Drive, and IR Stepwise loads a 3D graphics library from Cloudflare's CDN. Those services receive a request from your browser when that content loads.</p>
+    <p>Some guides include YouTube videos (in YouTube's privacy-enhanced mode) and figures and overview videos hosted on Google Drive, and IR Stepwise loads a 3D graphics library from Cloudflare's CDN. Those services receive a request from your browser when that content loads.</p>
   </section>
   <section>
     <h2>Your choices</h2>

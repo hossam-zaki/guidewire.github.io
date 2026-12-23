@@ -36,6 +36,10 @@ if you add a custom domain.
 Figures stored as Google Drive links are shown inline, which needs each file
 shared as "Anyone with the link".
 
+A Google Drive link in a guide's `videos` is one of guidewIRe's own overview
+films. It is featured at the top of the guide (YouTube links go in the Videos
+section) and also needs "Anyone with the link".
+
 ## Files
 
 - `build.py`: generates everything in `public/` (Python standard library, plus
