@@ -60,7 +60,8 @@ section) and also needs "Anyone with the link".
   full pass per guide and level is kept in the browser's localStorage
   (`gw-rehearse:<guide>:<level>`) and shown next time; nothing is sent anywhere. It only
   hides and shows the guide's own text. Check it with `node tests/rehearse.test.js` and
-  `python3 tests/test_rehearse.py`.
+  `python3 tests/test_rehearse.py`; `tests/rehearse_dom.test.js` clicks through a whole pass on a
+  built page (needs `npm install --no-save jsdom`, and skips without it).
 - Supply Room pages at `/supply-room/` are built from the Firestore
   `supply_room` collection (98 items), with category icons in `assets/supply/`.
   Device photos (`assets/supply-photos/`, copied from the app by

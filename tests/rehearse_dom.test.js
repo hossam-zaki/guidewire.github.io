@@ -1,0 +1,112 @@
+// End-to-end check of "Rehearse the steps" on a built guide page, in jsdom (a browser DOM
+// without layout or pixels). Builds the page with build.py from a long test guide, runs the
+// page's real site.js and rehearse.js, and clicks through a full pass.
+//
+// Needs jsdom, which the repo doesn't install:  npm install --no-save jsdom
+// then:                                         node tests/rehearse_dom.test.js
+// Without jsdom it prints a note and exits 0, so CI that installs nothing still passes.
+const path = require("path");
+const fs = require("fs");
+const { execFileSync } = require("child_process");
+let JSDOM;
+try { ({ JSDOM } = require("jsdom")); } catch (err) {
+  console.log("skipped: jsdom not installed (npm install --no-save jsdom)");
+  process.exit(0);
+}
+const ROOT = path.join(__dirname, "..");
+
+// A test guide shaped like the longest real ones: 22 Clinician steps with a group label,
+// nested bullets, a warning and a pearl. The text is placeholder, not clinical content.
+const long = ["Preparation:"];
+for (let i = 1; i <= 22; i++) {
+  if (i === 6) long.push("Warning: Placeholder warning step " + i + ".");
+  else if (i === 12) long.push("Pearl: Placeholder pearl step " + i + ".");
+  else if (i % 5 === 0) long.push("Placeholder step " + i + " with sub-points.\n- First sub-point.\n- Second sub-point.");
+  else long.push("Placeholder step " + i + ", long enough to wrap onto a second line on a phone screen.");
+}
+const guide = {
+  name: "Test Guide", category: "MSK", slug: "test-guide", _stem: "test-guide", iconName: "", author: {},
+  equipment: [], figures: [], videos: [], references: [],
+  hy: { description: "Test.", steps: ["One.", "Two.", "Three."] },
+  student: { steps: ["Only step."] },
+  clinician: { steps: long },
+};
+const html = execFileSync("python3", ["-c",
+  "import json,sys; sys.path.insert(0, sys.argv[1]); import build; print(build.build_article(json.loads(sys.argv[2]), {}))",
+  ROOT, JSON.stringify(guide)], { encoding: "utf8" }).replace(/<script[^>]*\bsrc=[^>]*><\/script>/g, "");
+
+const dom = new JSDOM(html, { runScripts: "outside-only", url: "https://guidewireapp.com/articles/test-guide/" });
+const w = dom.window, d = w.document;
+w.matchMedia = () => ({ matches: false, addEventListener() {} });
+w.IntersectionObserver = class { observe() {} };
+w.Element.prototype.scrollIntoView = function () {};
+for (const f of ["site.js", "rehearse.js"]) w.eval(fs.readFileSync(path.join(ROOT, "static", f), "utf8"));
+
+let fails = 0;
+const ok = (label, cond) => { if (!cond) fails++; console.log((cond ? "ok  " : "FAIL") + "  " + label); };
+const bar = d.querySelector("[data-rehearse]");
+const q = (s) => bar.querySelector(s);
+const status = () => q("[data-rh-status]").textContent;
+const sec = d.getElementById("technique");
+const steps = () => Array.from(sec.querySelector("[data-level]:not([hidden]) ol.steps").children)
+  .filter((li) => !li.classList.contains("list-label"));
+const text = (el) => el.textContent.replace(/\s+/g, " ").trim();
+const pick = (lvl) => d.querySelector(`[data-level-btn="${lvl}"]`).click();
+
+// Student level has one step: no bar.
+pick("student");
+ok("no bar for a one-step level", bar.hidden);
+
+pick("clinician");
+ok("bar shown for 22 steps", !bar.hidden);
+ok("idle prompt", status() === "Cover the steps and recall each one before you reveal it.");
+const before = text(sec.querySelector('[data-level="clinician"]'));
+
+q("[data-rh-start]").click();
+const s = steps();
+ok("22 steps covered", s.length === 22 && s.every((li) => li.classList.contains("rh-covered")));
+ok("group label left visible", !sec.querySelector('[data-level="clinician"] li.list-label.rh-covered'));
+ok("cover names step 12", s[11].querySelector(".rh-cover").textContent === "Step 12: recall it, then tap to show");
+ok("starts at 0 of 22", status() === "0 of 22 steps shown");
+
+q("[data-rh-next]").click();
+ok("next shows step 1 with grade chips", !s[0].classList.contains("rh-covered") && s[0].querySelectorAll(".rh-grade button").length === 2);
+s[9].querySelector(".rh-cover").click();
+ok("tapping a cover shows that step", !s[9].classList.contains("rh-covered"));
+ok("nested bullets come back", s[9].querySelectorAll("ul li").length === 2);
+ok("progress 2 of 22", status() === "2 of 22 steps shown");
+for (let i = 0; i < 25; i++) q("[data-rh-next]").click();
+ok("next button gone once all shown", q("[data-rh-next]").hidden);
+ok("asks to mark", status() === "All 22 shown. Mark each one to see your score.");
+
+const miss = [3, 6, 12, 20];
+s.forEach((li, i) => li.querySelector(`.rh-grade [data-g="${miss.includes(i + 1) ? 0 : 1}"]`).click());
+ok("score names missed steps", status() === "You had 18 of 22 steps. Review steps 3, 6, 12 and 20.");
+ok("missed steps tinted", s[2].dataset.rh === "missed" && s[0].dataset.rh === "had");
+const rec = JSON.parse(w.localStorage.getItem("gw-rehearse:test-guide:clinician"));
+ok("full pass saved", rec.had === 18 && rec.total === 22 && typeof rec.at === "number");
+ok("start becomes Rehearse again", q("[data-rh-start]").textContent === "Rehearse again");
+ok("missed-steps button offered", !q("[data-rh-missed]").hidden);
+
+q("[data-rh-missed]").click();
+const covered = steps().filter((li) => li.classList.contains("rh-covered"));
+ok("only the 4 missed are covered", covered.length === 4);
+ok("they keep their numbers", covered.map((li) => li.querySelector(".rh-cover").textContent.split(":")[0]).join() === "Step 3,Step 6,Step 12,Step 20");
+for (let i = 0; i < 4; i++) q("[data-rh-next]").click();
+covered.forEach((li, i) => li.querySelector(`.rh-grade [data-g="${i === 2 ? 0 : 1}"]`).click());
+ok("missed pass score", status() === "You had 3 of 4 steps. Review step 12.");
+ok("missed pass doesn't replace the full score", JSON.parse(w.localStorage.getItem("gw-rehearse:test-guide:clinician")).total === 22);
+
+q("[data-rh-start]").click();
+q("[data-rh-stop]").click();
+ok("stop shows every step, no controls left", steps().every((li) => !li.classList.contains("rh-covered") && !li.querySelector(".rh-cover, .rh-grade")));
+ok("guide text unchanged", text(sec.querySelector('[data-level="clinician"]')) === before);
+ok("last result shown on return", /^Last time: 18 of 22 steps \(\w{3} \d{1,2}\)$/.test(status()));
+
+q("[data-rh-start]").click();
+pick("hy");
+ok("switching level ends the pass", !sec.querySelector(".rh-covered, .rh-cover") && !q("[data-rh-idle]").hidden);
+ok("other level has no saved result", status().startsWith("Cover the steps"));
+
+console.log(fails ? fails + " failed" : "all passed");
+process.exit(fails ? 1 : 0);
