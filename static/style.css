@@ -886,6 +886,26 @@ main:focus { outline: none; }
 .prose li[data-grouped] { margin-left: 18px; }
 
 /* ---------- Print: just the guide, black on white, at the level being read ---------- */
+/* "Rehearse the steps" on the Technique section (static/rehearse.js) */
+.rehearse { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
+  margin: 0 0 18px; padding: 12px 14px; border-radius: var(--r); background: var(--surface); }
+.rehearse .rh-status { margin: 0; font-size: 14px; flex: 1 1 240px; }
+.rehearse .rh-status:focus { outline: none; }
+.rehearse .rh-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rehearse .rh-primary { background: var(--text); color: #000; }
+.rehearse .chip:not(.rh-primary) { background: var(--surface-2); color: var(--text); }
+.rh-body { display: contents; }
+.prose ol.steps > li.rh-covered > .rh-body { display: none; }
+.rh-cover { display: block; width: 100%; min-height: 28px; padding: 3px 12px; border: 1px dashed #3a3a3a; border-radius: 8px;
+  background: transparent; color: var(--text-2); font-size: 15px; text-align: left; cursor: pointer; }
+.rh-cover:hover { border-color: var(--teal); color: var(--text); }
+.rh-grade { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: var(--text-2); }
+.rh-grade .chip { height: 30px; padding: 0 12px; font-size: 13px; background: var(--surface-2); color: var(--text); }
+.rh-grade .chip[data-g="1"][aria-pressed="true"] { background: var(--success); color: #fff; }
+.rh-grade .chip[data-g="0"][aria-pressed="true"] { background: var(--warning); color: #000; }
+.prose ol.steps > li[data-rh="had"]::before { background: color-mix(in srgb, var(--success) 55%, var(--surface-2)); }
+.prose ol.steps > li[data-rh="missed"]::before { background: color-mix(in srgb, var(--warning) 55%, var(--surface-2)); color: #000; }
+
 @media print {
   @page { margin: 16mm 14mm; }
   html, body { background: #fff !important; color: #000 !important; }
@@ -893,6 +913,8 @@ main:focus { outline: none; }
   .rise { animation: none !important; opacity: 1 !important; transform: none !important; }
   .site-header, .skip-link, .level-bar, .toc, .toc-menu, .article-cta, .article-cta + p, .signup, .site-footer, .search-btn,
   .gw-search, .lightbox, #videos, .overview-video, .crumbs, .stepwise-cta, .peri-cta, .figure-media::after { display: none !important; }
+  .rehearse, .rh-cover, .rh-grade { display: none !important; }
+  .prose ol.steps > li.rh-covered > .rh-body { display: contents !important; }
   .wrap, .article-grid { display: block !important; max-width: none !important; padding: 0 !important; }
   .prose { max-width: none; }
   .prose, .prose p, .prose li, .prose h2, .prose h3, h1, .byline, .byline strong, .refs, .figure figcaption,

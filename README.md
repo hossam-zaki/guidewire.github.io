@@ -54,6 +54,13 @@ section) and also needs "Anyone with the link".
   JavaScript) both come from the app through `sync_from_app.py`, so every score
   and every line of result text is the app's own. `calculators.js` only draws the
   form and results. Check them with `node tests/calculators.test.js`.
+- `static/rehearse.js`: "Rehearse the steps" on every guide's Technique section. It
+  covers the steps of the reading level on screen; the reader recalls each one, reveals it,
+  and marks "Had it" or "Missed it", then can practice just the missed steps. The last
+  full pass per guide and level is kept in the browser's localStorage
+  (`gw-rehearse:<guide>:<level>`) and shown next time; nothing is sent anywhere. It only
+  hides and shows the guide's own text. Check it with `node tests/rehearse.test.js` and
+  `python3 tests/test_rehearse.py`.
 - Supply Room pages at `/supply-room/` are built from the Firestore
   `supply_room` collection (98 items), with category icons in `assets/supply/`.
   Device photos (`assets/supply-photos/`, copied from the app by
