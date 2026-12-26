@@ -1335,7 +1335,7 @@ def prep_callout(slug: str) -> str:
     return f"""<a class="stepwise-cta prep-cta" href="/articles/{e(slug)}/prep/">
       <span class="sw-badge" aria-hidden="true">{PREP_ICON}</span>
       <span><strong>Prep for the case</strong>
-      <span class="muted">A one-page checklist: workup, guideline labs and antibiotics, equipment, steps and aftercare. Print it or tick it off on your phone.</span></span>
+      <span class="muted">A printable checklist: workup, guideline labs and antibiotics, equipment, steps and aftercare. Print it or tick it off on your phone.</span></span>
       <span class="sw-arrow" aria-hidden="true">→</span>
     </a>"""
 
@@ -1399,7 +1399,7 @@ def build_prep(a: dict) -> str:
                  if a.get("equipment") else '<p class="muted">Not specified.</p>')
     who = ", ".join(authors_of(a["author"]))
     page = head(f"Case prep: {a['name']} · {SITE_NAME}",
-                f"A one-page case prep checklist for {a['name']}: workup, labs, antibiotics, equipment and steps.",
+                f"A case prep checklist for {a['name']}: workup, labs, antibiotics, equipment and steps.",
                 f"/articles/{slug}/prep/")
     style = f'<link rel="stylesheet" href="{asset("style.css")}">'
     page = page.replace(style, f'{style}\n<link rel="stylesheet" href="{asset("prep.css")}">\n<meta name="robots" content="noindex">', 1)

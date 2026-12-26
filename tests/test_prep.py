@@ -1,11 +1,12 @@
 """Checks for the case prep sheet (/articles/<slug>/prep/, build_prep() in build.py).
 
-Run: python3 tests/test_prep.py   (needs beautifulsoup4 for the page checks; they skip without it)
+Run: python3 tests/test_prep.py   (the checks that read page structure need beautifulsoup4 and skip without it)
 
 Builds the whole site from the placeholder guides in tests/fixtures/ into a temporary folder,
 then reads the prep sheets and guide pages back.
 """
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -86,7 +87,9 @@ class PeriSummary(unittest.TestCase):
         self.assertNotIn("pc-peri-proc", html)
 
 
-@unittest.skipIf(BeautifulSoup is None, "beautifulsoup4 not installed")
+NEEDS_BS4 = unittest.skipIf(BeautifulSoup is None, "beautifulsoup4 not installed")
+
+
 class BuiltSite(unittest.TestCase):
     """A full build from tests/fixtures/ (uae: linked to the guidelines; test-unmapped: not linked)."""
 
@@ -105,24 +108,36 @@ class BuiltSite(unittest.TestCase):
         build.PAGES[:] = pages
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
+    def html(self, rel):
+        return (build.OUT / rel / "index.html").read_text(encoding="utf-8")
+
     def page(self, rel):
-        return BeautifulSoup((build.OUT / rel / "index.html").read_text(encoding="utf-8"), "html.parser")
+        return BeautifulSoup(self.html(rel), "html.parser")
 
     def test_guide_links_to_its_prep_sheet(self):
         for slug in ("uae", "test-unmapped"):
-            cta = self.page(f"articles/{slug}").select_one("a.prep-cta")
-            self.assertIsNotNone(cta, slug)
-            self.assertEqual(cta["href"], f"/articles/{slug}/prep/")
-            self.assertIn("stepwise-cta", cta["class"])  # the guide's print styles hide this card
+            # stepwise-cta: the guide's print styles hide this card
+            self.assertIn(f'<a class="stepwise-cta prep-cta" href="/articles/{slug}/prep/">', self.html(f"articles/{slug}"))
 
-    def test_prep_sheet_head(self):
-        s = self.page("articles/uae/prep")
-        self.assertEqual(s.find("meta", attrs={"name": "robots"})["content"], "noindex")
-        sheets = [l["href"].split("?")[0] for l in s.head.find_all("link", rel="stylesheet")]
+    def test_prep_sheet_head_and_assets(self):
+        html = self.html("articles/uae/prep")
+        self.assertIn('<meta name="robots" content="noindex">', html)
+        sheets = re.findall(r'<link rel="stylesheet" href="([^"?]+)', html)
         self.assertEqual(sheets, ["/assets/style.css", "/assets/prep.css"])  # prep.css must come last
-        self.assertTrue(s.find("script", src=lambda v: v and v.startswith("/assets/prep.js?v=")))
+        self.assertRegex(html, r'<script src="/assets/prep\.js\?v=[0-9a-f]{8}" defer></script>')
         self.assertTrue((build.OUT / "assets" / "prep.js").exists())
         self.assertTrue((build.OUT / "assets" / "prep.css").exists())
+
+    def test_tick_box_ids(self):
+        ids = re.findall(r'class="pc-box" data-check="([^"]+)"', self.html("articles/uae/prep"))
+        self.assertEqual(len(ids), len(set(ids)), "tick box ids must be unique on the page")
+        # 3 workup to-dos per level (a label and a Pearl get none) and 3 equipment items (one label)
+        for prefix in ("workup-hy-", "workup-student-", "workup-clinician-", "equipment-"):
+            self.assertEqual(len([i for i in ids if i.startswith(prefix)]), 3, prefix)
+
+    @NEEDS_BS4
+    def test_prep_sheet_controls(self):
+        s = self.page("articles/uae/prep")
         self.assertEqual(s.h1.get_text(strip=True), "Uterine Artery Embolization")
         # the markup tests/prep.test.js models
         root = s.select_one("[data-prep]")
@@ -131,12 +146,14 @@ class BuiltSite(unittest.TestCase):
         self.assertTrue(root.select_one("button[data-pc-clear]").has_attr("hidden"))
         self.assertEqual(len(root.select("[data-level-btn]")), 3)
 
+    @NEEDS_BS4
     def test_sections_in_order(self):
         s = self.page("articles/uae/prep")
         heads = [h.get_text(strip=True) for h in s.select(".pc-grid > section > h2")]
         self.assertEqual(heads, ["Indications", "Contraindications", "Before the case", "Guidelines: labs and antibiotics",
                                  "Equipment", "Steps", "After the case", "Watch for", "Notes"])
 
+    @NEEDS_BS4
     def test_opens_at_high_yield(self):
         s = self.page("articles/uae/prep")
         root = s.select_one("[data-prep]")
@@ -149,23 +166,21 @@ class BuiltSite(unittest.TestCase):
                 self.assertEqual([d["data-level"] for d in levels], ["hy", "student", "clinician"])
                 self.assertEqual([d.has_attr("hidden") for d in levels], [False, True, True])
 
+    @NEEDS_BS4
     def test_content_comes_from_the_level(self):
         s = self.page("articles/uae/prep")
         self.assertIn("HY indication one", s.select_one('.pc-grid [data-level="hy"]').get_text())
         self.assertIn("Clinician indication one", s.select_one('.pc-grid [data-level="clinician"]').get_text())
 
-    def test_tick_boxes(self):
+    @NEEDS_BS4
+    def test_tick_boxes_lead_their_item(self):
         s = self.page("articles/uae/prep")
-        ids = [b["data-check"] for b in s.select(".pc-box")]
-        self.assertEqual(len(ids), len(set(ids)), "tick box ids must be unique on the page")
-        # 3 workup to-dos per level (a label and a Pearl get none) and 3 equipment items (one label)
-        self.assertEqual(len([i for i in ids if i.startswith("workup-hy-")]), 3)
-        self.assertEqual(len([i for i in ids if i.startswith("equipment-")]), 3)
         for b in s.select(".pc-box"):
             self.assertIs(b.parent.contents[0], b)
             self.assertTrue(b.get("aria-label"))
         self.assertEqual(len(s.select("ol.steps .pc-box")), 0)
 
+    @NEEDS_BS4
     def test_guidelines_box(self):
         s = self.page("articles/uae/prep")
         peri = s.select_one(".pc-peri")
@@ -174,6 +189,7 @@ class BuiltSite(unittest.TestCase):
         u = self.page("articles/test-unmapped/prep")
         self.assertEqual(u.select_one(".pc-peri a")["href"], "/guidelines/")
 
+    @NEEDS_BS4
     def test_empty_lists_say_so(self):
         u = self.page("articles/test-unmapped/prep")
         secs = {h.get_text(strip=True): h.parent for h in u.select(".pc-grid > section > h2")}
@@ -181,9 +197,8 @@ class BuiltSite(unittest.TestCase):
         self.assertIn("Not specified.", secs["Before the case"].select_one('[data-level="hy"]').get_text())
 
     def test_citations_link_to_the_full_guide(self):
-        s = self.page("articles/uae/prep")
-        cite = s.select_one(".pc-grid a.cite")
-        self.assertEqual(cite["href"], "/articles/uae/#ref-1")
+        self.assertIn('<a class="cite" href="/articles/uae/#ref-1"', self.html("articles/uae/prep"))
+        self.assertNotIn('href="#ref-', self.html("articles/uae/prep"))
         self.assertEqual(build.BAD_CITATIONS, [])
 
     def test_kept_out_of_sitemap_and_search(self):
