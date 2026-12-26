@@ -1,0 +1,230 @@
+// "Rehearse the steps" on guide pages: cover a guide's Technique steps, recall each one,
+// reveal it, and mark whether you had it. The result is kept in this browser only
+// (localStorage "gw-rehearse:<guide>:<level>") and shown the next time; nothing is sent anywhere.
+// The steps themselves are the guide's own text: this adds no content.
+// Pure helpers are on window.GWRehearse for tests/rehearse.test.js.
+(function (root) {
+  "use strict";
+
+  const KEY = "gw-rehearse:";
+
+  function storageKey(guide, level) {
+    return KEY + guide + ":" + level;
+  }
+
+  // results: one entry per step, true (had it), false (missed it) or null (not marked yet).
+  // numbers: each entry's step number on the page (defaults to 1, 2, 3, ...), so a pass over
+  // only the missed steps still names them by their real numbers.
+  function score(results, numbers) {
+    const missed = [];
+    let had = 0, marked = 0;
+    results.forEach(function (r, i) {
+      if (r === true) { had++; marked++; }
+      else if (r === false) { missed.push(numbers ? numbers[i] : i + 1); marked++; }
+    });
+    return { had: had, total: results.length, marked: marked, missed: missed, done: marked === results.length };
+  }
+
+  function listNumbers(nums) {
+    if (nums.length === 1) return String(nums[0]);
+    return nums.slice(0, -1).join(", ") + " and " + nums[nums.length - 1];
+  }
+
+  function summaryText(s) {
+    if (!s.total) return "";
+    if (!s.missed.length) return s.total === 2 ? "You had both steps." : "You had all " + s.total + " steps.";
+    return "You had " + s.had + " of " + s.total + " steps. Review step" +
+      (s.missed.length === 1 ? " " : "s ") + listNumbers(s.missed) + ".";
+  }
+
+  function progressText(shown, s) {
+    if (shown < s.total) return shown + " of " + s.total + " steps shown";
+    if (!s.done) return "All " + s.total + " shown. Mark each one to see your score.";
+    return summaryText(s);
+  }
+
+  // rec: {had, total, at}. "Last time: 9 of 12 steps (Dec 22)".
+  function lastText(rec) {
+    if (!rec || typeof rec.had !== "number" || typeof rec.total !== "number" || !rec.total) return "";
+    let when = "";
+    try {
+      when = " (" + new Date(rec.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ")";
+    } catch (err) { /* no date */ }
+    if (when === " (Invalid Date)") when = "";
+    return "Last time: " + rec.had + " of " + rec.total + " steps" + when;
+  }
+
+  function load(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (err) { return null; }
+  }
+  function save(key, rec) {
+    try { localStorage.setItem(key, JSON.stringify(rec)); } catch (err) { /* private mode: skip */ }
+  }
+
+  root.GWRehearse = { storageKey: storageKey, score: score, summaryText: summaryText,
+    progressText: progressText, lastText: lastText };
+
+  if (typeof document === "undefined" || !document.querySelectorAll) return;
+
+  document.querySelectorAll("[data-rehearse]").forEach(function (bar) {
+    const section = bar.closest("section");
+    const guide = bar.dataset.guide || "";
+    const startBtn = bar.querySelector("[data-rh-start]");
+    const nextBtn = bar.querySelector("[data-rh-next]");
+    const stopBtn = bar.querySelector("[data-rh-stop]");
+    const status = bar.querySelector("[data-rh-status]");
+    const idle = bar.querySelector("[data-rh-idle]");
+    const live = bar.querySelector("[data-rh-live]");
+    let items = [], numbers = [], results = [], level = "", fullPass = true;
+
+    function currentList() {
+      const box = section.querySelector("[data-level]:not([hidden])");
+      return box ? box.querySelector("ol.steps") : null;
+    }
+    function currentLevel() {
+      const box = section.querySelector("[data-level]:not([hidden])");
+      return box ? box.dataset.level : "";
+    }
+    function stepsOf(ol) {
+      return Array.from(ol.children).filter(function (li) {
+        return li.tagName === "LI" && !li.classList.contains("list-label");
+      });
+    }
+
+    // Shown only for a level whose steps are listed; says how the last pass went.
+    function refreshIdle() {
+      const ol = currentList();
+      bar.hidden = !ol || stepsOf(ol).length < 2;
+      const last = lastText(load(storageKey(guide, currentLevel())));
+      status.textContent = last || "Cover the steps and recall each one before you reveal it.";
+    }
+
+    function wrap(li) {
+      if (li.querySelector(":scope > .rh-body")) return;
+      const body = document.createElement("div");
+      body.className = "rh-body";
+      while (li.firstChild) body.appendChild(li.firstChild);
+      li.appendChild(body);
+    }
+
+    function clear() {
+      items.forEach(function (li) {
+        li.classList.remove("rh-covered");
+        li.removeAttribute("data-rh");
+        li.querySelectorAll(":scope > .rh-cover, :scope > .rh-grade").forEach(function (n) { n.remove(); });
+      });
+      items = []; numbers = []; results = [];
+      section.classList.remove("is-rehearsing");
+      idle.hidden = false; live.hidden = true;
+    }
+
+    function update() {
+      const shown = items.filter(function (li) { return !li.classList.contains("rh-covered"); }).length;
+      const s = score(results, numbers);
+      status.textContent = progressText(shown, s);
+      nextBtn.hidden = shown >= items.length;
+      if (s.done) finish(s);
+    }
+
+    function finish(s) {
+      if (fullPass) save(storageKey(guide, level), { had: s.had, total: s.total, at: Date.now() });
+      live.hidden = true; idle.hidden = false;
+      startBtn.textContent = "Rehearse again";
+      const again = bar.querySelector("[data-rh-missed]");
+      again.hidden = !s.missed.length;
+      again.dataset.missed = s.missed.join(",");
+      section.classList.remove("is-rehearsing");
+      status.textContent = summaryText(s);
+      status.focus();
+    }
+
+    function grade(i, had) {
+      results[i] = had;
+      const li = items[i];
+      li.dataset.rh = had ? "had" : "missed";
+      li.querySelectorAll(":scope > .rh-grade button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String((b.dataset.g === "1") === had));
+      });
+      update();
+    }
+
+    function reveal(i) {
+      const li = items[i];
+      if (!li || !li.classList.contains("rh-covered")) return;
+      li.classList.remove("rh-covered");
+      const cover = li.querySelector(":scope > .rh-cover");
+      if (cover) cover.remove();
+      const g = document.createElement("div");
+      g.className = "rh-grade";
+      g.innerHTML = '<span>Did you have it?</span>' +
+        '<button type="button" class="chip" data-g="1" aria-pressed="false">Had it</button>' +
+        '<button type="button" class="chip" data-g="0" aria-pressed="false">Missed it</button>';
+      g.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () { grade(i, b.dataset.g === "1"); });
+      });
+      li.appendChild(g);
+      update();
+    }
+
+    function start(only) {
+      const ol = currentList();
+      if (!ol) return;
+      const steps = stepsOf(ol);
+      clear();
+      level = currentLevel();
+      fullPass = !only;
+      section.classList.add("is-rehearsing");
+      steps.forEach(function (li, i) {
+        wrap(li);
+        if (only && only.indexOf(i + 1) === -1) return;
+        items.push(li);
+        numbers.push(i + 1);
+      });
+      results = items.map(function () { return null; });
+      items.forEach(function (li, i) {
+        const n = numbers[i];
+        li.classList.add("rh-covered");
+        const cover = document.createElement("button");
+        cover.type = "button";
+        cover.className = "rh-cover";
+        cover.textContent = "Step " + n + ": recall it, then tap to show";
+        cover.addEventListener("click", function () { reveal(i); });
+        li.insertBefore(cover, li.firstChild);
+      });
+      idle.hidden = true; live.hidden = false;
+      bar.querySelector("[data-rh-missed]").hidden = true;
+      update();
+      nextBtn.focus();
+    }
+
+    startBtn.addEventListener("click", function () { start(null); });
+    bar.querySelector("[data-rh-missed]").addEventListener("click", function (ev) {
+      const nums = (ev.currentTarget.dataset.missed || "").split(",").filter(Boolean).map(Number);
+      if (nums.length) start(nums);
+    });
+    nextBtn.addEventListener("click", function () {
+      const i = items.findIndex(function (li) { return li.classList.contains("rh-covered"); });
+      if (i !== -1) {
+        reveal(i);
+        if (items[i].scrollIntoView) items[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    });
+    stopBtn.addEventListener("click", function () {
+      clear();
+      startBtn.textContent = "Rehearse the steps";
+      refreshIdle();
+      startBtn.focus();
+    });
+    // Switching reading level shows other steps: end any pass and show that level's last result.
+    document.querySelectorAll("[data-level-btn]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        clear();
+        startBtn.textContent = "Rehearse the steps";
+        bar.querySelector("[data-rh-missed]").hidden = true;
+        refreshIdle();
+      });
+    });
+
+    refreshIdle();
+  });
+})(typeof window !== "undefined" ? window : globalThis);
