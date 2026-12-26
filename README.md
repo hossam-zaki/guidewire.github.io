@@ -62,6 +62,18 @@ section) and also needs "Anyone with the link".
 - `stepwise/`: IR Stepwise, the interactive walkthroughs published at
   `/stepwise/`. This repo is its only home (see `stepwise/README.md`). Articles with a matching walkthrough
   link to it via `STEPWISE_PROCS` in `build.py`.
+- Case prep sheets at `/articles/<guide>/prep/` (`build_prep()` in `build.py`,
+  `static/prep.css`, `static/prep.js`), linked from the top of every guide: one page
+  to get ready for a case, with tick boxes for the workup and equipment, the
+  guide's SIR bleeding risk, lab thresholds and antibiotics from
+  `static/periprocedural.json` (verified values only; blood thinner holds and CIRSE
+  stay on `/guidelines/`), the steps, aftercare and complications, and lines for
+  notes when printed. It opens at High Yield. Ticks are kept in the browser's
+  localStorage (`gw-prep:<guide>`) until the end of that day and the level choice
+  under `gw-prep-level`; nothing is sent anywhere. The pages are `noindex` and left
+  out of the sitemap, since each is a view of its guide. Check them with
+  `python3 tests/test_prep.py` (builds from the placeholder guides in
+  `tests/fixtures/`) and `node tests/prep.test.js`.
 
 ## Keeping in step with the app
 

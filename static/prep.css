@@ -1,0 +1,101 @@
+/* Case prep sheet (/articles/<slug>/prep/), built by build_prep() in build.py.
+   Loaded only on those pages, after style.css's tokens. On screen it follows the site's dark
+   theme; printed, it is a compact black-on-white sheet with tick boxes and lines for notes. */
+
+.pc-bar {
+  position: sticky; top: 84px; z-index: 20;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 24px; padding: 12px 0; background: rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--divider);
+}
+body:has(.pc-bar)::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 84px; background: #000; z-index: 30;
+}
+.pc-back { color: var(--text-2); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.pc-back:hover { color: var(--text); }
+.pc-actions { display: flex; gap: 8px; margin-left: auto; }
+.pc-actions .pc-print { background: var(--text); color: #000; font-weight: 600; }
+
+.pc-head { padding: 36px 0 8px; }
+.pc-head h1 { font-size: clamp(30px, 4.2vw, 44px); }
+.pc-head .muted { margin: 10px 0 0; font-size: 14px; }
+.pc-head .pc-keep { font-size: 13px; margin-top: 4px; }
+
+.pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; max-width: none; padding-top: 12px; }
+.pc-grid > section { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 22px 0 18px; border-bottom: 1px solid var(--divider); }
+.pc-grid > section.pc-half { grid-column: auto; }
+.pc-grid h2 { font-size: 20px; letter-spacing: -0.01em; margin: 0 0 10px; }
+.pc-grid h2.ind { color: var(--success); }
+.pc-grid h2.contra { color: #c9786e; }
+
+/* Tick-box lists: the box sits where the bullet would. */
+.prose ul.pc-check { list-style: none; padding-left: 0; }
+.prose ul.pc-check > li { position: relative; padding-left: 34px; cursor: pointer; }
+.prose ul.pc-check > li.list-label { padding-left: 0; cursor: default; }
+.prose ul.pc-check > li[data-grouped] { margin-left: 18px; }
+.prose ul.pc-check > li.callout { padding-left: 46px; }
+.pc-box {
+  position: absolute; left: 2px; top: 3px; width: 20px; height: 20px; margin: 0;
+  accent-color: var(--teal); cursor: pointer;
+}
+.prose ul.pc-check > li.callout > .pc-box { left: 14px; top: 11px; }
+.prose ul.pc-check > li.pc-done { color: var(--text-2); }
+.prose ul.pc-check > li.pc-done > strong:first-of-type { color: var(--text-2); }
+.pc-equip { columns: 2 260px; column-gap: 32px; }
+.pc-equip > li { break-inside: avoid; }
+
+/* Guidelines box */
+.pc-peri-proc + .pc-peri-proc { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--divider); }
+.pc-peri-name { margin: 0 0 8px; font-weight: 600; }
+.pc-dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 15px; }
+.pc-dl dt { color: var(--text-2); }
+.pc-dl dd { margin: 0; }
+.pc-src { margin: 10px 0 0; font-size: 13px; color: var(--text-2); }
+.pc-src a, .pc-peri .muted a { color: var(--teal-bright); }
+
+/* Notes: ruled lines on paper, a short reminder on screen. */
+.pc-lines { height: 0; }
+.pc-notes::after { content: "Space for your notes when printed."; color: var(--text-2); font-size: 14px; }
+.pc-foot { margin-top: 28px; }
+
+@media (max-width: 760px) {
+  body:has(.pc-bar)::before { height: 70px; }
+  .pc-bar { top: 70px; padding: 8px 0; gap: 8px; }
+  .pc-bar .segmented { order: 3; flex: 1 1 100%; }
+  .pc-bar .segmented button { flex: 1; padding: 8px 6px; }
+  .pc-grid { grid-template-columns: 1fr; }
+  .pc-dl { grid-template-columns: 1fr; gap: 2px; }
+  .pc-dl dd { margin-bottom: 8px; }
+}
+
+@media print {
+  @page { margin: 12mm 12mm; }
+  body { font-size: 9.5pt; line-height: 1.35; }
+  .pc-bar, .pc-keep, .pc-notes::after { display: none !important; }
+  body:has(.pc-bar)::before { content: none; }
+  .pc-head { padding: 0 0 4px; }
+  .pc-head h1 { font-size: 18pt; color: #000; }
+  .pc-head .eyebrow { color: #000; margin-bottom: 4px; }
+  .pc-head .muted { color: #444 !important; margin-top: 2px; font-size: 9pt; }
+  .pc-grid { gap: 0 8mm; padding-top: 0; }
+  .pc-grid > section { margin: 0; padding: 6px 0; border-color: #bbb; break-inside: auto; }
+  .pc-grid h2 { font-size: 11pt; margin-bottom: 4px; color: #000 !important; break-after: avoid; }
+  .pc-grid h2.ind, .pc-grid h2.contra { color: #000 !important; }
+  .pc-grid ul, .pc-grid ol { margin: 0; }
+  .prose .pc-grid li, .pc-grid li { margin: 0 0 2px; }
+  .prose ol.steps > li { padding-left: 26px; min-height: 0; }
+  .prose ol.steps > li::before { width: 18px; height: 18px; font-size: 8pt; line-height: 18px; top: 0; }
+  .prose ul.pc-check > li { padding-left: 20px; }
+  .pc-box { width: 11px; height: 11px; top: 2px; left: 0; accent-color: #000; }
+  .prose ul.pc-check > li.pc-done { color: #000; }
+  .pc-equip { columns: 2; column-gap: 8mm; }
+  .pc-dl { grid-template-columns: 28mm minmax(0, 1fr); gap: 1px 4mm; font-size: 9pt; }
+  .pc-dl dt { color: #444; }
+  .pc-src { color: #444; font-size: 8pt; margin-top: 3px; }
+  .pc-peri-proc + .pc-peri-proc { margin-top: 6px; padding-top: 6px; border-color: #bbb; }
+  .pc-lines { height: 32mm; background: repeating-linear-gradient(#fff 0 7mm, #999 7mm calc(7mm + 0.3pt));
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pc-foot { margin-top: 6px; font-size: 8pt; color: #444 !important; }
+  .prose::after { content: none !important; }
+}
