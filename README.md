@@ -145,7 +145,16 @@ What gets recorded:
   own enhanced measurement, which also counts scrolls and outbound clicks);
 - `sign_up` when an email sign-up saves, with `method` set to the form it came
   from (`hero`, `footer`, `library`, or `article:<slug>`);
-- `contributor_application` when the /contribute/ form saves, with its `role`.
+- `contributor_application` when the /contribute/ form saves, with its `role`;
+- `calculator_open` with the `calculator` picked (never the inputs or the score);
+- `stepwise_open` with the IR Stepwise `procedure` opened (`uae`, `pae`, ...);
+- `level_select` with the reading `level` picked on a guide (`hy`, `student`,
+  `clinician`).
+
+GA4 counts these events straight away, but shows their details in reports only
+once each is registered: Admin → Custom definitions → Create custom dimension,
+scope **Event**, with the event parameter `calculator`, `procedure`, `level`,
+`method` or `role`. It fills in from that day on, not for earlier visits.
 
 No emails or names are ever sent to Analytics. Visits from `localhost` aren't
 counted, so local builds don't skew the numbers. Where to look: **Reports →

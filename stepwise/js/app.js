@@ -340,6 +340,11 @@
     });
   }
 
+  function trackProc() {
+    // Google Analytics, when build.py added it: which walkthrough is open.
+    if (typeof window.gtag === 'function') window.gtag('event', 'stepwise_open', { procedure: state.proc });
+  }
+
   /* Swapping procedure swaps the model's filter, the step set and
      everything built from either. The renderers are left alone: they ask
      the model what is drawable on each pass. */
@@ -1362,7 +1367,11 @@
       b.addEventListener('click', function () { setMode(b.dataset.mode); });
     });
     document.querySelectorAll('[data-proc]').forEach(function (b) {
-      b.addEventListener('click', function () { setProc(b.dataset.proc); });
+      b.addEventListener('click', function () {
+        if (b.dataset.proc === state.proc) return;
+        setProc(b.dataset.proc);
+        trackProc();
+      });
     });
     $('filterRange').addEventListener('input', function () {
       state.filterZ = +this.value;
@@ -1394,6 +1403,7 @@
     var wanted = null;
     try { wanted = new URLSearchParams(location.search).get('proc'); } catch (err) { /* ignore */ }
     if (wanted && M.PROCEDURES[wanted]) setProc(wanted);
+    trackProc();
     if ((location.hash || '').replace('#', '') === 'anatomy') setMode('anatomy');
     else setMode('procedure');
     requestAnimationFrame(paintScope);

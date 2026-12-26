@@ -97,7 +97,7 @@ GA_MEASUREMENT_ID = "G-D619NYV2P1"
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
 CONTACT_EMAIL = "team@guidewireapp.com"
-PRIVACY_UPDATED = "December 13, 2026"  # change when the privacy page's content changes
+PRIVACY_UPDATED = "December 23, 2026"  # change when the privacy page's content changes
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
@@ -443,7 +443,8 @@ def analytics_tag() -> str:
 
     gtag.js loads only off localhost, so previewing a local build doesn't count as a
     visit. Page views, scrolls and outbound clicks are recorded by GA4 itself; site.js
-    adds sign-up and contributor-application events through window.gtag."""
+    adds sign-up, contributor-application and reading-level events through window.gtag;
+    calculators.js and stepwise/js/app.js add which calculator or walkthrough is opened."""
     mid = GA_MEASUREMENT_ID.strip()
     if not mid:
         return ""
@@ -1642,7 +1643,7 @@ def build_privacy() -> str:
         analytics = """
   <section>
     <h2>Visitor statistics</h2>
-    <p>We use Google Analytics to count visits: which pages are read, roughly where visitors are (country or city), what device and browser they use, and how they found the site. It sets cookies in your browser to tell new visits from returning ones. We never send it your email, your name or anything you type into a form, and we only look at the totals.</p>
+    <p>We use Google Analytics to count visits: which pages are read, which calculators, walkthroughs and reading levels are opened, roughly where visitors are (country or city), what device and browser they use, and how they found the site. It sets cookies in your browser to tell new visits from returning ones. We never send it your email, your name or anything you type into a form, and we only look at the totals.</p>
     <p>Google processes this data under its own policies: see <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. To opt out, block cookies for this site or install Google's <a href="https://tools.google.com/dlpage/gaoptout">Analytics opt-out add-on</a>.</p>
   </section>"""
     return (head(f"Privacy · {SITE_NAME}", "What the guidewIRe website collects and why.", "/privacy/")

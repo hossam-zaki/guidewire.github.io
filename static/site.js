@@ -265,6 +265,7 @@
         applyLevel(root, btn.dataset.levelBtn);
         if (root.hasAttribute("data-level-remember")) {
           localStorage.setItem("gw-level", btn.dataset.levelBtn);
+          track("level_select", { level: btn.dataset.levelBtn });
         }
       });
     });
