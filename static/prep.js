@@ -1,0 +1,117 @@
+// Case prep sheet (/articles/<slug>/prep/, built by build_prep() in build.py).
+//
+// - Tick boxes on "Before the case" and "Equipment": ticking an item (its box or its text)
+//   greys it out. Ticks are kept in this browser's localStorage under gw-prep:<slug> for the
+//   rest of the day, so a reload keeps them and tomorrow's case starts clean. Nothing leaves
+//   the device.
+// - Reading level: the sheet opens at High Yield; a level picked here is remembered under
+//   gw-prep-level (separate from the full guide's gw-level). site.js switches the level.
+// - "Print or save as PDF" opens the browser's print dialog; prep.css lays out the paper copy.
+(function () {
+  "use strict";
+
+  var LEVEL_KEY = "gw-prep-level";
+
+  // Local calendar day, e.g. "2026-12-26": ticks from an earlier day are dropped.
+  function today(now) {
+    var d = now || new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function readTicks(storage, slug, day) {
+    try {
+      var raw = storage.getItem("gw-prep:" + slug);
+      if (!raw) return [];
+      var v = JSON.parse(raw);
+      if (!v || v.d !== day || !Array.isArray(v.c)) {
+        storage.removeItem("gw-prep:" + slug);
+        return [];
+      }
+      return v.c.filter(function (x) { return typeof x === "string"; });
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function writeTicks(storage, slug, day, ids) {
+    try {
+      if (ids.length) storage.setItem("gw-prep:" + slug, JSON.stringify({ d: day, c: ids }));
+      else storage.removeItem("gw-prep:" + slug);
+    } catch (err) { /* private mode or full storage: ticks just aren't kept */ }
+  }
+
+  // The list item that owns a tick box: the nearest <li> whose own first child is the box.
+  function itemFor(el, root) {
+    for (var n = el; n && n !== root; n = n.parentElement) {
+      if (n.tagName === "LI" && n.firstElementChild && n.firstElementChild.classList.contains("pc-box")) return n;
+    }
+    return null;
+  }
+
+  function init(root, storage, now) {
+    var slug = root.getAttribute("data-prep");
+    var day = today(now);
+    var boxes = Array.prototype.slice.call(root.querySelectorAll(".pc-box"));
+    var clear = root.querySelector("[data-pc-clear]");
+
+    function sync() {
+      var ids = [];
+      boxes.forEach(function (b) {
+        var li = itemFor(b, root);
+        if (li) li.classList.toggle("pc-done", b.checked);
+        if (b.checked) ids.push(b.getAttribute("data-check"));
+      });
+      writeTicks(storage, slug, day, ids);
+      if (clear) clear.hidden = ids.length === 0;
+    }
+
+    var saved = readTicks(storage, slug, day);
+    boxes.forEach(function (b) { b.checked = saved.indexOf(b.getAttribute("data-check")) !== -1; });
+    sync();
+
+    root.addEventListener("change", function (ev) {
+      if (ev.target && ev.target.classList && ev.target.classList.contains("pc-box")) sync();
+    });
+    // Tapping an item's text ticks it too, except on a link (a Supply Room device) or the box itself.
+    root.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest || t.closest("a, input, button")) return;
+      var li = itemFor(t, root);
+      if (!li) return;
+      var box = li.firstElementChild;
+      box.checked = !box.checked;
+      sync();
+    });
+    if (clear) {
+      clear.addEventListener("click", function () {
+        boxes.forEach(function (b) { b.checked = false; });
+        sync();
+      });
+    }
+
+    var print = root.querySelector("[data-pc-print]");
+    if (print) print.addEventListener("click", function () { window.print(); });
+
+    // Reading level: restore this page's own choice, then remember new ones.
+    var btns = Array.prototype.slice.call(root.querySelectorAll("[data-level-btn]"));
+    var level = null;
+    try { level = storage.getItem(LEVEL_KEY); } catch (err) { /* ignore */ }
+    btns.forEach(function (b) {
+      if (level && b.getAttribute("data-level-btn") === level && b.getAttribute("aria-selected") !== "true") b.click();
+    });
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        try { storage.setItem(LEVEL_KEY, b.getAttribute("data-level-btn")); } catch (err) { /* ignore */ }
+      });
+    });
+  }
+
+  var api = { today: today, readTicks: readTicks, writeTicks: writeTicks, itemFor: itemFor, init: init };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (typeof document !== "undefined" && typeof window !== "undefined" && document.querySelector) {
+    var root = document.querySelector("[data-prep]");
+    var store = null;
+    try { store = window.localStorage; } catch (err) { /* storage blocked */ }
+    if (root) init(root, store || { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} });
+  }
+})();
