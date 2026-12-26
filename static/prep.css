@@ -22,9 +22,11 @@ body:has(.pc-bar)::before {
 .pc-head .muted { margin: 10px 0 0; font-size: 14px; }
 .pc-head .pc-keep { font-size: 13px; margin-top: 4px; }
 
-.pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; max-width: none; padding-top: 12px; }
-.pc-grid > section { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 22px 0 18px; border-bottom: 1px solid var(--divider); }
-.pc-grid > section.pc-half { grid-column: auto; }
+/* Short lists pair up side by side; everything else runs full width. Flex here and floats in print
+   (below), not grid, so a long section can break across printed pages in every browser. */
+.pc-grid { display: flex; flex-wrap: wrap; column-gap: 40px; max-width: none; padding-top: 12px; }
+.pc-grid > section { flex: 1 1 100%; min-width: 0; margin: 0; padding: 22px 0 18px; border-bottom: 1px solid var(--divider); }
+.pc-grid > section.pc-half { flex: 1 1 calc(50% - 20px); }
 .pc-grid h2 { font-size: 20px; letter-spacing: -0.01em; margin: 0 0 10px; }
 .pc-grid h2.ind { color: var(--success); }
 .pc-grid h2.contra { color: #c9786e; }
@@ -32,14 +34,13 @@ body:has(.pc-bar)::before {
 /* Tick-box lists: the box sits where the bullet would. */
 .prose ul.pc-check { list-style: none; padding-left: 0; }
 .prose ul.pc-check > li { position: relative; padding-left: 34px; cursor: pointer; }
-.prose ul.pc-check > li.list-label { padding-left: 0; cursor: default; }
+.prose ul.pc-check > li.list-label { padding-left: 0; margin-left: 0; cursor: default; }
 .prose ul.pc-check > li[data-grouped] { margin-left: 18px; }
-.prose ul.pc-check > li.callout { padding-left: 46px; }
+.prose ul.pc-check > li.callout { margin-left: 0; padding-left: 14px; cursor: default; }
 .pc-box {
   position: absolute; left: 2px; top: 3px; width: 20px; height: 20px; margin: 0;
   accent-color: var(--teal); cursor: pointer;
 }
-.prose ul.pc-check > li.callout > .pc-box { left: 14px; top: 11px; }
 .prose ul.pc-check > li.pc-done { color: var(--text-2); }
 .prose ul.pc-check > li.pc-done > strong:first-of-type { color: var(--text-2); }
 .pc-equip { columns: 2 260px; column-gap: 32px; }
@@ -64,7 +65,7 @@ body:has(.pc-bar)::before {
   .pc-bar { top: 70px; padding: 8px 0; gap: 8px; }
   .pc-bar .segmented { order: 3; flex: 1 1 100%; }
   .pc-bar .segmented button { flex: 1; padding: 8px 6px; }
-  .pc-grid { grid-template-columns: 1fr; }
+  .pc-grid > section.pc-half { flex-basis: 100%; }
   .pc-dl { grid-template-columns: 1fr; gap: 2px; }
   .pc-dl dd { margin-bottom: 8px; }
 }
@@ -78,8 +79,11 @@ body:has(.pc-bar)::before {
   .pc-head h1 { font-size: 18pt; color: #000; }
   .pc-head .eyebrow { color: #000; margin-bottom: 4px; }
   .pc-head .muted { color: #444 !important; margin-top: 2px; font-size: 9pt; }
-  .pc-grid { gap: 0 8mm; padding-top: 0; }
-  .pc-grid > section { margin: 0; padding: 6px 0; border-color: #bbb; break-inside: auto; }
+  .pc-grid { display: block; padding-top: 0; }
+  .pc-grid::after { content: ""; display: block; clear: both; }
+  .pc-grid > section { clear: both; margin: 0; padding: 6px 0; border-color: #bbb; break-inside: auto; }
+  .pc-grid > section.pc-half { clear: none; float: left; width: calc(50% - 4mm); break-inside: avoid; }
+  .pc-grid > section.pc-half + section.pc-half { float: right; }
   .pc-grid h2 { font-size: 11pt; margin-bottom: 4px; color: #000 !important; break-after: avoid; }
   .pc-grid h2.ind, .pc-grid h2.contra { color: #000 !important; }
   .pc-grid ul, .pc-grid ol { margin: 0; }
@@ -87,6 +91,12 @@ body:has(.pc-bar)::before {
   .prose ol.steps > li { padding-left: 26px; min-height: 0; }
   .prose ol.steps > li::before { width: 18px; height: 18px; font-size: 8pt; line-height: 18px; top: 0; }
   .prose ul.pc-check > li { padding-left: 20px; }
+  .prose ul.pc-check > li.list-label, .prose ul.pc-check > li.callout { padding-left: 0; }
+  .prose ul.pc-check > li.callout { padding: 3px 8px; }
+  .prose.pc-grid li li, .prose.pc-grid li li.callout { font-size: 9pt; margin-bottom: 1px; }
+  .prose.pc-grid li ul { margin-top: 1px; }
+  .prose.pc-grid li.list-label { margin: 5px 0 2px; }
+  .prose.pc-grid li.callout { padding-top: 3px; padding-bottom: 3px; }
   .pc-box { width: 11px; height: 11px; top: 2px; left: 0; accent-color: #000; }
   .prose ul.pc-check > li.pc-done { color: #000; }
   .pc-equip { columns: 2; column-gap: 8mm; }
@@ -94,7 +104,7 @@ body:has(.pc-bar)::before {
   .pc-dl dt { color: #444; }
   .pc-src { color: #444; font-size: 8pt; margin-top: 3px; }
   .pc-peri-proc + .pc-peri-proc { margin-top: 6px; padding-top: 6px; border-color: #bbb; }
-  .pc-lines { height: 32mm; background: repeating-linear-gradient(#fff 0 7mm, #999 7mm calc(7mm + 0.3pt));
+  .pc-lines { height: 32mm; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 7.7mm, #999 7.7mm, #999 8mm);
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .pc-foot { margin-top: 6px; font-size: 8pt; color: #444 !important; }
   .prose::after { content: none !important; }
