@@ -454,7 +454,7 @@ a.chip:hover { color: var(--text); background: var(--surface-2); }
 
 /* ---------- homepage: library first ---------- */
 .hero-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 2px 0; font-size: 15px; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .btn-lg { padding: 0 28px; font-size: 17px; }
 .hero-signup { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--divider); max-width: 520px; }
 .hero-signup-label { margin: 0 0 12px; color: var(--text-2); font-size: 15px; }
