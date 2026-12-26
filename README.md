@@ -18,6 +18,13 @@ It needs one repository secret, `FIREBASE_SERVICE_ACCOUNT`: the full JSON of a
 Firebase service-account key (Firebase console → Project settings → Service
 accounts → Generate new private key). Never commit the key file itself.
 
+## Tests
+
+`.github/workflows/tests.yml` runs the tests on every pull request, with no secrets.
+To run the Python ones yourself: `python3 -m unittest discover -s tests -t .`
+It leaves out `tests/calculators_vs_app.test.js`, which needs the private app repo, so
+run that by hand after a sync (see "Keeping in step with the app").
+
 ## Build locally
 
 ```bash
