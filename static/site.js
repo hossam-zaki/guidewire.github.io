@@ -310,14 +310,47 @@
   const empty = document.querySelector("[data-article-empty]");
   let activeCat = "all";
 
+  // Every typed word (or an equivalent: bleed = hemorrhage, see match.js) must be on the card,
+  // in any order. Guide cards also carry their indications, so a condition finds its procedure.
+  const M = window.GWMatch;
+
+  // A guide found by its indications rather than its name says why, under its summary.
+  function showWhy(card, words) {
+    const box = card.querySelector("[data-card-why]");
+    if (!box) return;
+    let text = "", label = "";
+    const name = M.norm((card.querySelector("h3") || {}).textContent || "");
+    if (words.length && !card.hidden && !M.all(name, words)) {
+      const hit = M.bestLine((card.dataset.ind || "").split("\n").filter(Boolean), words);
+      if (hit) {
+        label = "Indication";
+        text = M.snippet(hit.line, words, 120);
+      } else {
+        const names = (card.dataset.terms || "").split("\n").filter(function (t) {
+          const n = M.norm(t);
+          return t && words.some(function (w) { return M.find(n, w) >= 0; });
+        });
+        if (names.length) { label = "Also called"; text = names.join(", "); }
+      }
+    }
+    box.hidden = !text;
+    box.innerHTML = text ? '<span class="why">' + label + ":</span> " + M.mark(text, words) : "";
+  }
+
   function filter() {
-    const q = (search ? search.value : "").trim().toLowerCase();
+    const raw = search ? search.value : "";
+    const words = M ? M.parse(raw) : [];
+    const q = raw.trim().toLowerCase();
     let shown = 0;
     cards.forEach(function (card) {
       const okCat = activeCat === "all" || card.dataset.cat === activeCat;
-      const okQ = !q || card.dataset.search.indexOf(q) !== -1;
+      if (M && card._norm === undefined) {
+        card._norm = M.norm([card.dataset.search, card.dataset.terms, card.dataset.ind].filter(Boolean).join("\n"));
+      }
+      const okQ = !q || (M ? M.all(card._norm, words) : card.dataset.search.indexOf(q) !== -1);
       card.hidden = !(okCat && okQ);
       if (!card.hidden) shown++;
+      if (M) showWhy(card, words);
     });
     if (empty) empty.hidden = shown !== 0;
     // Supply Room: hide a category whose devices are all filtered out

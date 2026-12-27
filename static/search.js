@@ -24,6 +24,7 @@
     ".gw-search-list a .d{font-size:13px;color:#9e9e9e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
     ".gw-search-list a[aria-selected=true]{background:#2c2c2c}" +
     ".gw-search-list mark{background:none;color:#7cc4bf}" +
+    ".gw-search-list .why{color:#bdbdbd;font-weight:600}" +
     ".gw-search-empty{padding:22px 18px;color:#9e9e9e;font-size:14px}" +
     ".gw-search-foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid #2c2c2c;color:#7a7a7a;font-size:12px}";
   var style = document.createElement("style");
@@ -36,47 +37,54 @@
   wrap.innerHTML =
     '<div class="gw-search-panel" role="dialog" aria-modal="true" aria-label="Search guidewIRe">' +
     '<div class="gw-search-row"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
-    '<input type="search" placeholder="Search guides, devices, papers, calculators" aria-label="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="gw-search-list" aria-autocomplete="list"><kbd>esc</kbd></div>' +
+    '<input type="search" placeholder="Search guides, conditions, devices, papers, calculators" aria-label="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="gw-search-list" aria-autocomplete="list"><kbd>esc</kbd></div>' +
     '<ul class="gw-search-list" id="gw-search-list" role="listbox"></ul>' +
     '<div class="gw-search-foot"><span>↑↓ to move</span><span>↵ to open</span><span>esc to close</span></div></div>';
   document.body.appendChild(wrap);
   var input = wrap.querySelector("input"), list = wrap.querySelector("ul");
 
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  // Word matching, equivalents (bleed = hemorrhage) and highlighting live in match.js, shared with site.js.
+  var M = window.GWMatch;
+  var esc = M.esc, norm = M.norm;
 
   function load() {
     if (!loading) {
       loading = fetch(base + "/assets/search.json").then(function (r) { return r.json(); }).then(function (data) {
-        index = data.map(function (x) { return Object.assign({ nt: norm(x.t), ns: norm(x.t + " " + x.d + " " + x.s) }, x); });
+        index = data.map(function (x) {
+          return Object.assign({ nt: norm(x.t), ns: norm(x.t + " " + x.d + " " + x.s + " " + (x.a || []).join(" ")),
+                                 ni: norm((x.i || []).join(" \n ")) }, x);
+        });
       }).catch(function () { index = []; });
     }
     return loading;
   }
 
+  // words: one list of equivalent spellings per typed word (GWMatch.parse). A guide's indications
+  // count as much as its summary, so "hemoptysis" finds the guide that treats it.
   function score(x, words) {
     var total = 0;
     for (var i = 0; i < words.length; i++) {
-      var w = words[i], at = x.nt.indexOf(w);
+      var w = words[i], at = M.find(x.nt, w);
       if (at === 0) total += 12;
       else if (at > 0) total += x.nt.charAt(at - 1) === " " ? 9 : 5;
-      else if (x.ns.indexOf(w) >= 0) total += 2;
+      else if (M.find(x.ns, w) >= 0 || M.find(x.ni, w) >= 0) total += 2;
       else return null;
     }
     return total + (x.k === "Guide" ? 2 : 0) - x.t.length / 100;
   }
 
-  function mark(text, words) {
-    // One pass over the plain text, so a word never matches inside a tag or entity added for another.
-    var pats = words.filter(function (w) { return w.length > 1; })
-      .map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
-    if (!pats.length) return esc(text);
-    return String(text).split(new RegExp("(" + pats.join("|") + ")", "ig"))
-      .map(function (part, i) { return i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part); }).join("");
+  // Why a guide matched, when its name alone doesn't explain it: the indication holding the most
+  // query words, else its other names that matched (TACE, ascites). Null when the name explains it.
+  function why(x, words) {
+    if (x.k !== "Guide" || M.all(x.nt, words)) return null;
+    var hit = M.bestLine(x.i, words);
+    if (hit) return { label: "Indication", text: M.snippet(hit.line, words, 96) };
+    var names = (x.a || []).filter(function (t) { var n = norm(t); return words.some(function (w) { return M.find(n, w) >= 0; }); });
+    return names.length ? { label: "Also called", text: names.join(", ") } : null;
   }
 
   function draw() {
-    var q = norm(input.value).trim(), words = q.split(/\s+/).filter(Boolean);
+    var words = M.parse(input.value);
     if (!index) { list.innerHTML = '<li class="gw-search-empty">Loading…</li>'; return; }
     if (!words.length) {
       results = index.filter(function (x) { return x.k === "Guide"; }).slice(0, 8);
@@ -95,9 +103,11 @@
       return;
     }
     list.innerHTML = results.map(function (x, i) {
+      var w = why(x, words);
+      var d = w ? '<span class="d"><span class="why">' + esc(w.label) + ":</span> " + M.mark(w.text, words) + "</span>"
+        : '<span class="d">' + esc(x.d || "") + "</span>";
       return '<li><a id="gw-r' + i + '" role="option" href="' + esc(base + x.u) + '" aria-selected="' + (i === 0) + '">' +
-        '<span class="t">' + mark(x.t, words) + '</span><span class="k">' + esc(x.k) + '</span>' +
-        '<span class="d">' + esc(x.d || "") + "</span></a></li>";
+        '<span class="t">' + M.mark(x.t, words) + '</span><span class="k">' + esc(x.k) + '</span>' + d + "</a></li>";
     }).join("");
     input.setAttribute("aria-activedescendant", "gw-r0");
   }

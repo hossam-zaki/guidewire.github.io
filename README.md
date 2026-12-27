@@ -59,6 +59,16 @@ section) and also needs "Anyone with the link".
   Device photos (`assets/supply-photos/`, copied from the app by
   `sync_from_app.py`) show on the cards and item pages; each item page credits
   the image's owner and links to the page it came from (`sources.json`).
+- Search by condition: the library search box and the site-wide search (⌘K) also
+  match each guide's indications, from all three reading levels, and the other
+  names its Guidelines procedures list in `static/periprocedural.json` (TACE,
+  ascites, BPH). A guide found that way shows the indication that matched.
+  `static/match.js` holds the word matching both use, including a short list of
+  plain equivalents (bleed = hemorrhage, GI = gastrointestinal, HCC =
+  hepatocellular carcinoma). Add to that list only spellings, abbreviations and
+  organ adjectives. Check it with `node tests/match.test.js` and
+  `python3 -m unittest tests.test_condition_search`; `tests/condition_search_dom.test.js`
+  runs the real pages in jsdom (`npm install --no-save jsdom` first).
 - `stepwise/`: IR Stepwise, the interactive walkthroughs published at
   `/stepwise/`. This repo is its only home (see `stepwise/README.md`). Articles with a matching walkthrough
   link to it via `STEPWISE_PROCS` in `build.py`.
