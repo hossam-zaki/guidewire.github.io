@@ -1,0 +1,85 @@
+{
+ "name": "Test Genitourinary Guide",
+ "category": "GU",
+ "iconName": "",
+ "author": {
+  "author1": "Test Author, MD"
+ },
+ "hy": {
+  "description": "Placeholder summary for the Your guides tests (Test Genitourinary Guide).",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two",
+   "Placeholder step three"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "student": {
+  "description": "Placeholder summary for the Your guides tests (Test Genitourinary Guide).",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two",
+   "Placeholder step three"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "clinician": {
+  "description": "Placeholder summary for the Your guides tests (Test Genitourinary Guide).",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two",
+   "Placeholder step three"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "equipment": [
+  "Placeholder catheter"
+ ],
+ "references": [
+  {
+   "pub": "Placeholder reference."
+  }
+ ]
+}

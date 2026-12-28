@@ -97,7 +97,7 @@ GA_MEASUREMENT_ID = "G-D619NYV2P1"
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
 CONTACT_EMAIL = "team@guidewireapp.com"
-PRIVACY_UPDATED = "December 13, 2026"  # change when the privacy page's content changes
+PRIVACY_UPDATED = "December 28, 2026"  # change when the privacy page's content changes
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
@@ -537,6 +537,50 @@ def article_card(a: dict) -> str:
 </a>"""
 
 
+def your_guides(prune: bool = False) -> str:
+    """'Your guides' (static/saved.js): the guides this browser saved and recently read, each linking
+    back to the section the reader reached. Filled in from localStorage and hidden while empty, so a
+    first visit looks exactly as before. prune: the page lists every guide (the Articles page), so the
+    script can drop saved guides that no longer exist."""
+    return f"""<div class="your-guides-root" id="your-guides" data-your-guides{' data-yg-prune' if prune else ''}>
+  <p class="visually-hidden" role="status" aria-live="polite" data-yg-status></p>
+  <section class="your-guides" data-yg-box aria-labelledby="yg-title" hidden>
+    <div class="yg-head">
+      <h2 id="yg-title">Your guides</h2>
+      <p class="muted">Kept in this browser only. Nothing is sent to us.</p>
+    </div>
+    <div class="yg-group" data-yg-saved-group hidden>
+      <h3>Saved</h3>
+      <ul class="yg-list" data-yg-saved></ul>
+    </div>
+    <div class="yg-group" data-yg-recent-group hidden>
+      <div class="yg-group-head"><h3>Recently read</h3><button type="button" class="yg-clear" data-yg-clear>Clear</button></div>
+      <ul class="yg-list" data-yg-recent></ul>
+    </div>
+  </section>
+</div>
+<script src="{asset('saved.js')}" defer></script>"""
+
+
+SAVE_ICON = ('<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.8-4 2.8z" '
+             'stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>')
+
+
+def save_button(a: dict, color: str, where: str = "bar") -> str:
+    """The Save button on a guide (static/saved.js), which also records the guide as recently read and
+    where the reader got to. where="bar": in the sticky reading-level bar, in reach wherever the reader
+    is, with the script tag. where="head": under the guide's title, shown on phones instead, where the
+    bar has no room for it. Both are hidden until the script runs, so they never show where it can't work."""
+    attrs = (f'data-guide-save data-guide="{e(a["slug"])}" data-name="{e(a["name"])}" data-cat="{e(a["category"])}" '
+             f'data-color="{e(color)}" aria-pressed="false" title="Save this guide to Your guides" hidden')
+    label = f'{SAVE_ICON}<span data-save-label>Save guide</span>'
+    if where == "head":
+        return f'<button type="button" class="chip guide-save guide-save-head" {attrs}>{label}</button>'
+    return f"""<span class="muted guide-save-hint" data-guide-save-hint hidden>Find it under <a href="/articles/#your-guides">Your guides</a>.</span>
+    <button type="button" class="chip guide-save guide-save-bar" {attrs}>{label}</button>
+    <script src="{asset('saved.js')}" defer></script>"""
+
+
 # ---------------------------------------------------------------- pages
 
 # Mirrors lib/pages/meet_the_team_page.dart in the app; photos live in static/team/.
@@ -617,6 +661,7 @@ def build_index(articles: list[dict]) -> str:
       </div>
       <a class="btn btn-ghost" href="/articles/">Browse all articles →</a>
     </div>
+    {your_guides()}
     <div class="cards">{cards}</div>
   </div>
 </section>
@@ -759,6 +804,7 @@ def build_library(articles: list[dict]) -> str:
     <h1>Procedure guides</h1>
     <p class="lede">{len(articles)} interventional radiology procedures, each written at three levels of depth. The same content as the app, free to read here.</p>
   </div>
+  {your_guides(prune=True)}
   <div class="toolbar">
     <input class="search" type="search" placeholder="Search procedures, specialties, authors" aria-label="Search articles" data-article-search>
   </div>
@@ -966,12 +1012,14 @@ def build_article(a: dict, figure_files: dict) -> str:
     <p class="byline">By {byline(authors)}</p>
     {stepwise_callout(a['slug'])}
     {peri_callout(a['name'])}
+    {save_button(a, color, "head")}
   </div>
 </div>
 <div class="level-bar">
   <div class="wrap" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <div class="segmented" role="tablist" aria-label="Reading level">{level_btns}</div>
     <span class="muted level-hint">Switch depth anytime. Your choice is remembered.</span>
+    {save_button(a, color)}
     {toc_menu}
   </div>
 </div>
@@ -1666,6 +1714,10 @@ def build_privacy() -> str:
     <h2>Contributor applications</h2>
     <p>If you apply to write or review guides, we store what you enter on that form (name, email, training level, institution, interests, an optional link and message) in the same database, and use it to reply to you about contributing.</p>
   </section>{analytics}
+  <section>
+    <h2>Saved and recently read guides</h2>
+    <p>When you save a guide or read one, this browser remembers it, along with the section you reached, so the Articles page can show it under Your guides. The site also remembers your preferred reading level the same way. This stays in your browser's local storage and is never sent to us. Clearing your browsing data, or the Clear button under Your guides, removes it.</p>
+  </section>
   <section>
     <h2>Content from other sites</h2>
     <p>Some guides include YouTube videos (in YouTube's privacy-enhanced mode) and figures and overview videos hosted on Google Drive, and IR Stepwise loads a 3D graphics library from Cloudflare's CDN. Those services receive a request from your browser when that content loads.</p>

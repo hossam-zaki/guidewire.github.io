@@ -1,0 +1,323 @@
+// Your guides: save a guide and pick up where you left off.
+//
+// On a guide page, the Save button keeps the guide in a list, and reading a guide records it as
+// recently read along with the section the reader reached. The Articles page and the home page
+// show both lists under "Your guides", with a link straight back to that section.
+//
+// Everything stays in this browser's localStorage ("gw-guides"). Nothing is sent anywhere, and a
+// browser that blocks storage simply never shows the button or the panel.
+//
+// The pure functions are on window.GWGuides so tests/saved.test.js can check them without a page.
+(function () {
+  "use strict";
+  var KEY = "gw-guides";
+  var MAX_SAVED = 60, MAX_RECENT = 12, SHOW_RECENT = 6;
+  var SECTIONS = {
+    overview: "Overview", workup: "Pre-procedural workup", equipment: "Equipment", technique: "Technique",
+    post: "Post-procedural care", figures: "Figures", videos: "Videos", references: "References"
+  };
+  var SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/;
+  var COLOR = /^#[0-9a-fA-F]{3,8}$/;
+  var DAY = 86400000;
+
+  function clean(x) {
+    if (!x || typeof x !== "object" || !SLUG.test(String(x.s || ""))) return null;
+    var out = { s: String(x.s), n: String(x.n || "").slice(0, 200), c: String(x.c || "").slice(0, 60), t: Number(x.t) || 0 };
+    if (COLOR.test(String(x.k || ""))) out.k = String(x.k);
+    if (Object.prototype.hasOwnProperty.call(SECTIONS, x.sec)) out.sec = x.sec;
+    return out.n ? out : null;
+  }
+
+  function list(arr, max) {
+    var seen = {}, out = [];
+    (Array.isArray(arr) ? arr : []).forEach(function (x) {
+      var g = clean(x);
+      if (g && !seen[g.s]) { seen[g.s] = true; out.push(g); }
+    });
+    return out.slice(0, max);
+  }
+
+  // Whatever is stored (or nothing, or junk) -> { saved: [...], recent: [...] }, newest first.
+  function normalize(d) {
+    d = d && typeof d === "object" ? d : {};
+    return { saved: list(d.saved, MAX_SAVED), recent: list(d.recent, MAX_RECENT) };
+  }
+
+  function guideOf(g) {
+    var out = { s: g.s, n: g.n, c: g.c || "" };
+    if (g.k) out.k = g.k;
+    return out;
+  }
+
+  function without(arr, slug) { return arr.filter(function (x) { return x.s !== slug; }); }
+  function find(arr, slug) { for (var i = 0; i < arr.length; i++) if (arr[i].s === slug) return arr[i]; return null; }
+
+  // Opening a guide moves it to the top of the recent list. The section it was left at is kept
+  // until the reader scrolls, so opening it and closing it again doesn't lose their place.
+  function visit(d, g, now) {
+    d = normalize(d);
+    var prev = find(d.recent, g.s);
+    var entry = guideOf(g);
+    entry.t = now;
+    if (prev && prev.sec) entry.sec = prev.sec;
+    d.recent = [entry].concat(without(d.recent, g.s)).slice(0, MAX_RECENT);
+    var s = find(d.saved, g.s);
+    if (s) { s.n = entry.n; s.c = entry.c; if (entry.k) s.k = entry.k; }  // keep a renamed guide's name current
+    return d;
+  }
+
+  function setSection(d, slug, sec, now) {
+    d = normalize(d);
+    var r = find(d.recent, slug);
+    if (r && Object.prototype.hasOwnProperty.call(SECTIONS, sec)) { r.sec = sec; r.t = now; }
+    return d;
+  }
+
+  function isSaved(d, slug) { return !!find(normalize(d).saved, slug); }
+
+  function toggleSave(d, g, now) {
+    d = normalize(d);
+    if (find(d.saved, g.s)) {
+      d.saved = without(d.saved, g.s);
+    } else {
+      var entry = guideOf(g);
+      entry.t = now;
+      d.saved = [entry].concat(d.saved).slice(0, MAX_SAVED);
+    }
+    return d;
+  }
+
+  function unsave(d, slug) { d = normalize(d); d.saved = without(d.saved, slug); return d; }
+  function forget(d, slug) { d = normalize(d); d.recent = without(d.recent, slug); return d; }
+  function clearRecent(d) { d = normalize(d); d.recent = []; return d; }
+
+  // Drop guides that no longer exist and refresh names and categories from the page's own cards.
+  function prune(d, guides) {
+    d = normalize(d);
+    function fix(arr) {
+      return arr.filter(function (x) { return guides[x.s]; }).map(function (x) {
+        var g = guides[x.s];
+        x.n = g.n || x.n; x.c = g.c || x.c;
+        if (g.k) x.k = g.k;
+        return x;
+      });
+    }
+    d.saved = fix(d.saved);
+    d.recent = fix(d.recent);
+    return d;
+  }
+
+  function startOfDay(t) { var x = new Date(t); x.setHours(0, 0, 0, 0); return x.getTime(); }
+
+  function ago(t, now) {
+    if (!t) return "";
+    var days = Math.round((startOfDay(now) - startOfDay(t)) / DAY);
+    if (days <= 0) return "Today";
+    if (days === 1) return "Yesterday";
+    if (days < 7) return days + " days ago";
+    if (days < 14) return "Last week";
+    if (days < 60) return Math.floor(days / 7) + " weeks ago";
+    return "A while ago";
+  }
+
+  // What the panel shows: saved guides (with the reader's place, if they have one) and the
+  // other recently read guides. A guide never appears twice.
+  function view(d, now) {
+    d = normalize(d);
+    function place(r) {
+      return r && r.sec && r.sec !== "overview" ? r.sec : "";
+    }
+    var saved = d.saved.map(function (x) {
+      var r = find(d.recent, x.s);
+      return { s: x.s, n: x.n, c: x.c, k: x.k, sec: place(r), when: r ? ago(r.t, now) : "" };
+    });
+    var recent = d.recent.filter(function (r) { return !find(d.saved, r.s); }).slice(0, SHOW_RECENT).map(function (r) {
+      return { s: r.s, n: r.n, c: r.c, k: r.k, sec: place(r), when: ago(r.t, now) };
+    });
+    return { saved: saved, recent: recent };
+  }
+
+  function href(base, x) { return base + "/articles/" + x.s + "/" + (x.sec ? "#" + x.sec : ""); }
+
+  var api = {
+    KEY: KEY, SECTIONS: SECTIONS, normalize: normalize, visit: visit, setSection: setSection, isSaved: isSaved,
+    toggleSave: toggleSave, unsave: unsave, forget: forget, clearRecent: clearRecent, prune: prune, ago: ago,
+    view: view, href: href
+  };
+  if (typeof window !== "undefined") window.GWGuides = api;
+  if (typeof document === "undefined" || !document.querySelector) return;
+
+  // ---------------------------------------------------------------- the page
+
+  var store = null;
+  try {
+    store = window.localStorage;
+    store.setItem("gw-test", "1");
+    store.removeItem("gw-test");
+  } catch (err) { store = null; }
+  if (!store) return;  // private mode with storage blocked: no button, no panel
+
+  function load() {
+    try { return normalize(JSON.parse(store.getItem(KEY) || "{}")); } catch (err) { return normalize({}); }
+  }
+  function save(d) {
+    try { store.setItem(KEY, JSON.stringify(normalize(d))); } catch (err) { /* storage full: keep going */ }
+  }
+  var base = "";
+  var me = document.currentScript || document.querySelector('script[src*="/assets/saved.js"]');
+  if (me && me.src) base = me.src.split("/assets/")[0].replace(location.origin, "");
+
+  function now() { return Date.now(); }
+
+  // ---- guide page: Save button, recently read, where the reader got to
+
+  // Two buttons on a guide: one in the sticky bar, one under the title for phones. Same guide.
+  var btns = Array.prototype.slice.call(document.querySelectorAll("[data-guide-save]"));
+  var btn = btns[0];
+  if (btn && SLUG.test(btn.dataset.guide || "")) {
+    var guide = { s: btn.dataset.guide, n: btn.dataset.name || "", c: btn.dataset.cat || "" };
+    if (COLOR.test(btn.dataset.color || "")) guide.k = btn.dataset.color;
+    var hint = document.querySelector("[data-guide-save-hint]");
+    save(visit(load(), guide, now()));
+
+    var paint = function () {
+      var on = isSaved(load(), guide.s);
+      btns.forEach(function (b) {
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        var label = b.querySelector("[data-save-label]");
+        if (label) label.textContent = on ? "Saved" : "Save guide";
+      });
+    };
+    paint();
+    btns.forEach(function (b) {
+      b.hidden = false;
+      b.addEventListener("click", function () {
+        var d = toggleSave(load(), guide, now());
+        save(d);
+        paint();
+        if (hint) hint.hidden = !isSaved(d, guide.s);
+      });
+    });
+
+    // The section being read is the last one whose heading has passed a line a third of the way
+    // down the screen (below the sticky header and reading-level bar). Recorded only once the
+    // reader scrolls or follows a section link, never on load.
+    var sections = Array.prototype.slice.call(document.querySelectorAll("article.prose > section[id]")).filter(function (s) {
+      return Object.prototype.hasOwnProperty.call(SECTIONS, s.id);
+    });
+    var current = null, pending = false;
+    var record = function (sec) {
+      if (!sec || sec === current) return;
+      current = sec;
+      save(setSection(load(), guide.s, sec, now()));
+    };
+    var measure = function () {
+      pending = false;
+      var line = window.innerHeight / 3, sec = null;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= line) sec = sections[i].id; else break;
+      }
+      record(sec || (sections[0] && sections[0].id));
+    };
+    window.addEventListener("scroll", function () {
+      if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(measure); }
+    }, { passive: true });
+    window.addEventListener("hashchange", function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      if (Object.prototype.hasOwnProperty.call(SECTIONS, id)) record(id);
+    });
+  }
+
+  // ---- Articles page and home page: the Your guides panel
+
+  // [data-your-guides] holds a status line for screen readers and the panel itself ([data-yg-box]),
+  // which stays hidden while both lists are empty.
+  document.querySelectorAll("[data-your-guides]").forEach(function (root) {
+    var panel = root.querySelector("[data-yg-box]");
+    var status = root.querySelector("[data-yg-status]");
+    var savedList = panel.querySelector("[data-yg-saved]");
+    var recentList = panel.querySelector("[data-yg-recent]");
+    var savedGroup = panel.querySelector("[data-yg-saved-group]");
+    var recentGroup = panel.querySelector("[data-yg-recent-group]");
+    var clearBtn = panel.querySelector("[data-yg-clear]");
+
+    // On the Articles page every guide has a card, so stale entries can be dropped.
+    if (root.hasAttribute("data-yg-prune")) {
+      var known = {};
+      document.querySelectorAll("[data-article-card]").forEach(function (card) {
+        var m = (card.getAttribute("href") || "").match(/\/articles\/([a-z0-9-]+)\/$/);
+        if (!m) return;
+        var h3 = card.querySelector("h3"), tag = card.querySelector(".tag");
+        var col = (card.getAttribute("style") || "").match(/--c:\s*(#[0-9a-fA-F]{3,8})/);
+        known[m[1]] = { n: h3 ? h3.textContent.trim() : "", c: tag ? tag.textContent.trim() : "", k: col ? col[1] : "" };
+      });
+      if (Object.keys(known).length) save(prune(load(), known));
+    }
+
+    function row(x, kind) {
+      var li = document.createElement("li");
+      li.className = "yg-item";
+      if (x.k) li.style.setProperty("--c", x.k);
+      var a = document.createElement("a");
+      a.className = "yg-link";
+      a.href = href(base, x);
+      var tag = document.createElement("span");
+      tag.className = "yg-tag";
+      tag.textContent = x.c;
+      var name = document.createElement("span");
+      name.className = "yg-name";
+      name.textContent = x.n;
+      var meta = document.createElement("span");
+      meta.className = "yg-meta";
+      var bits = [];
+      if (x.sec) bits.push("Continue at " + SECTIONS[x.sec]);
+      if (x.when) bits.push(x.when);
+      meta.textContent = bits.join(" · ");
+      var sub = document.createElement("span");
+      sub.className = "yg-sub";
+      sub.appendChild(tag);
+      if (meta.textContent) sub.appendChild(meta);
+      a.appendChild(name); a.appendChild(sub);
+      li.appendChild(a);
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "yg-remove";
+      rm.setAttribute("aria-label", (kind === "saved" ? "Remove from saved: " : "Remove from recently read: ") + x.n);
+      rm.title = kind === "saved" ? "Remove from saved" : "Remove from recently read";
+      rm.textContent = "×";
+      rm.addEventListener("click", function () {
+        save(kind === "saved" ? unsave(load(), x.s) : forget(load(), x.s));
+        say((kind === "saved" ? "Removed " : "Removed from recently read: ") + x.n + (kind === "saved" ? " from saved." : "."));
+        render(true);
+      });
+      li.appendChild(rm);
+      return li;
+    }
+
+    function say(text) { if (status) status.textContent = text; }
+
+    function render(keepFocus) {
+      var v = view(load(), now());
+      savedList.textContent = "";
+      recentList.textContent = "";
+      v.saved.forEach(function (x) { savedList.appendChild(row(x, "saved")); });
+      v.recent.forEach(function (x) { recentList.appendChild(row(x, "recent")); });
+      savedGroup.hidden = !v.saved.length;
+      recentGroup.hidden = !v.recent.length;
+      panel.hidden = !v.saved.length && !v.recent.length;
+      if (keepFocus) {
+        var next = panel.querySelector(".yg-remove") || panel.querySelector("a");
+        if (next && !panel.hidden) next.focus();
+      }
+    }
+
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      save(clearRecent(load()));
+      say("Cleared recently read guides.");
+      render(true);
+    });
+    render(false);
+    // Another tab saved or read a guide: keep this page's panel current.
+    window.addEventListener("storage", function (ev) { if (ev.key === KEY) render(false); });
+  });
+})();

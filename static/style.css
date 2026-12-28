@@ -211,6 +211,48 @@ section.block { padding: 88px 0; border-top: 1px solid var(--divider); }
 
 .split-cta { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
 
+/* Your guides (static/saved.js): saved and recently read guides, on the home and Articles pages */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.your-guides { background: var(--surface); border-radius: var(--r-lg); padding: 24px 24px 18px; margin: 0 0 32px; }
+.yg-head { margin-bottom: 6px; }
+.yg-head h2 { font-size: 22px; margin: 0; }
+.yg-head p { margin: 4px 0 0; font-size: 13px; }
+.yg-group { margin-top: 14px; }
+.yg-group h3 { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-2); margin: 0 0 6px; }
+.yg-group-head { display: flex; align-items: baseline; gap: 12px; }
+.yg-group-head h3 { flex: 1; }
+.yg-clear { border: 0; background: none; color: var(--text-2); font-size: 13px; cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+.yg-clear:hover { color: var(--text); }
+.yg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+@media (max-width: 700px) { .yg-list { grid-template-columns: minmax(0, 1fr); } }
+.yg-item { display: flex; align-items: center; gap: 8px; min-width: 0; border-top: 1px solid var(--divider); }
+.yg-link { flex: 1; min-width: 0; display: block; padding: 11px 0; text-decoration: none; color: var(--text); }
+.yg-link:hover .yg-name { text-decoration: underline; text-underline-offset: 3px; }
+.yg-name { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yg-sub { display: block; margin-top: 2px; font-size: 13px; color: var(--text-2); }
+.yg-tag { font-weight: 600; color: var(--c, var(--teal-bright)); }
+.yg-meta::before { content: " · "; }
+.yg-remove { flex: none; width: 32px; height: 32px; border: 0; border-radius: 999px; background: none; color: var(--text-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.yg-remove:hover, .yg-remove:focus-visible { background: var(--surface-2); color: var(--text); }
+.library-first .your-guides { margin-bottom: 24px; }
+
+/* The Save button: in a guide's sticky reading-level bar, or under the title on phones,
+   where the bar only has room for the reading levels and the section menu. */
+.guide-save { display: inline-flex; align-items: center; gap: 8px; height: 40px; flex: none; }
+.guide-save-bar { margin-left: auto; }
+.guide-save-bar ~ script + .toc-menu { margin-left: 0; }
+.guide-save-head { display: none; margin-top: 16px; }
+.guide-save svg path { fill: none; }
+.guide-save[aria-pressed="true"] { background: var(--text); color: #000; }
+.guide-save[aria-pressed="true"] svg path { fill: currentColor; }
+.guide-save-hint { margin-left: auto; }
+.guide-save-hint:not([hidden]) + .guide-save-bar { margin-left: 0; }
+.guide-save-hint a { color: var(--text-2); }
+@media (max-width: 760px) {
+  .level-bar .guide-save-hint, .level-bar .guide-save-bar { display: none; }
+  .guide-save-head { display: inline-flex; }
+}
+
 .closing { text-align: left; background: var(--surface); border-radius: var(--r-lg); padding: 56px; }
 @media (max-width: 600px) { .closing { padding: 32px 24px; } }
 
