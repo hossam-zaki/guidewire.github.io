@@ -201,7 +201,7 @@
         var d = toggleSave(load(), guide, now());
         save(d);
         paint();
-        if (hint) hint.hidden = !isSaved(d, guide.s);
+        if (hint) hint.hidden = !isSaved(load(), guide.s);  // from storage: a full one keeps nothing
       });
     });
     // Saved or removed in another tab, or back from the back-forward cache: show what's stored now.
@@ -321,7 +321,7 @@
       v.recent.forEach(function (x) { recentList.appendChild(row(x, "recent")); });
       savedGroup.hidden = !v.saved.length;
       // Saved guides aren't repeated here, but Clear must stay in reach while any history is kept.
-      recentGroup.hidden = !d.recent.length;
+      recentGroup.hidden = !d.recent.length && !d.saved.some(function (x) { return x.sec; });
       if (recentNote) recentNote.hidden = v.recent.length > 0;
       panel.hidden = !v.saved.length && !v.recent.length;
       if (keepFocus) {

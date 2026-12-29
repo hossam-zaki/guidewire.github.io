@@ -136,6 +136,17 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   lib.document.querySelector("[data-yg-clear]").click();
   eq("library: and it clears that history", [data(lib).recent.length, data(lib).saved.length, lib.document.querySelector("[data-yg-recent-group]").hidden], [0, 1, true]);
 
+  lib = open(OUT, "articles/index.html", "http://localhost/articles/", { "gw-guides": JSON.stringify({ saved: [Object.assign({}, data(g).saved[0], { sec: "technique" })], recent: [] }) }, { now: NOW });
+  eq("library: Clear also offered while only a saved guide's place is kept", lib.document.querySelector("[data-yg-recent-group]").hidden, false);
+  lib.document.querySelector("[data-yg-clear]").click();
+  eq("library: and it forgets that place", [data(lib).saved[0].sec, lib.document.querySelector("[data-yg-recent-group]").hidden], [undefined, true]);
+
+  // ---- storage full: nothing is kept, so nothing says it was
+  const full = open(OUT, "articles/test-gu-guide/index.html", "http://localhost/articles/test-gu-guide/", {}, { now: NOW });
+  full.Storage.prototype.setItem = () => { throw new full.DOMException("full", "QuotaExceededError"); };
+  full.document.querySelector("[data-guide-save]").click();
+  eq("guide: a save that didn't stick isn't announced", [full.document.querySelector("[data-guide-save]").getAttribute("aria-pressed"), full.document.querySelector("[data-guide-save-hint]").hidden], ["false", true]);
+
   // ---- saved or removed in another tab: the button follows
   const other = JSON.parse(JSON.stringify(data(g)));
   const tab = open(OUT, "articles/test-gu-guide/index.html", "http://localhost/articles/test-gu-guide/", carry, { now: NOW });
