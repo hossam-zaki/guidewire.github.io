@@ -345,9 +345,10 @@
     cards.forEach(function (card) {
       const okCat = activeCat === "all" || card.dataset.cat === activeCat;
       if (M && card._norm === undefined) {
-        card._norm = M.norm([card.dataset.search, card.dataset.terms, card.dataset.ind].filter(Boolean).join("\n"));
+        card._norm = M.norm([card.dataset.search, card.dataset.terms].filter(Boolean).join("\n"));
+        card._ind = M.norm(card.dataset.ind).split("\n").filter(Boolean);
       }
-      const okQ = !q || (M ? M.all(card._norm, words) : card.dataset.search.indexOf(q) !== -1);
+      const okQ = !q || (M ? M.guide(card._norm, card._ind, words) : card.dataset.search.indexOf(q) !== -1);
       card.hidden = !(okCat && okQ);
       if (!card.hidden) shown++;
       if (M) showWhy(card, words);

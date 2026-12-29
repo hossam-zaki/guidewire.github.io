@@ -30,7 +30,11 @@ eq("organ adjective", has("renal biopsy", "kidney"), true);
 eq("partial word still matches as before", has("paracentesis", "paracen"), true);
 eq("empty query matches everything", has("anything", ""), true);
 eq("short word must start a word", has("positive CT angiogram", "gi"), false);
-eq("short word as a prefix still matches", has("pelvic venous disease", "pe"), true);
+eq("an abbreviation only matches as its own word: pe, pelvic", has("pelvic venous disease", "pe"), false);
+eq("gi, given", has("given active bleeding", "gi bleed"), false);
+eq("abbreviation next to punctuation", has("intermediate-risk (PE)", "pe"), true);
+eq("abbreviation not marked inside a word", M.mark("Persistent PE", M.parse("pe")), "Persistent <mark>PE</mark>");
+eq("other short words still match as a prefix", has("pelvic venous disease", "pel"), true);
 eq("longer word still matches inside a word", has("chemoembolization", "embol"), true);
 eq("short word not marked inside a word", M.mark("CT angiogram for GI bleeding", M.parse("gi")), "CT angiogram for <mark>GI</mark> bleeding");
 eq("no false equivalence: fibroid is not ascites", has("symptomatic fibroids", "ascites"), false);
@@ -49,6 +53,13 @@ let dup = [];
 M.GROUPS.forEach((g) => g.forEach((w) => { if (seen[w]) dup.push(w); seen[w] = 1; }));
 eq("no word in two groups", dup, []);
 eq("every group word is lower case", M.GROUPS.flat().filter((w) => w !== w.toLowerCase()), []);
+
+// A guide's own text plus its indications
+const ind = ["may be preferred for luminal gi malignancies", "high bleeding risk"];
+eq("words from two indications don't add up", M.guide("pe thrombectomy", ind, M.parse("gi bleed")), false);
+eq("both words in one indication", M.guide("test guide", ["lower gastrointestinal hemorrhage"], M.parse("gi bleed")), true);
+eq("one word in the guide's text, one in an indication", M.guide("hemorrhoidal artery embolization abdominal/gi", ind, M.parse("gi bleed")), true);
+eq("no indications: the text alone decides", [M.guide("coil", undefined, M.parse("coil")), M.guide("coil", undefined, M.parse("stent"))], [true, false]);
 
 // Best line
 const lines = ["Symptomatic fibroids: heavy menstrual bleeding", "Adenomyosis", "Postpartum hemorrhage"];
