@@ -96,7 +96,8 @@
     return n;
   }
 
-  function pool() { return cat === "all" ? ALL : ALL.filter(function (q) { return q.cat === cat; }); }
+  // Devices with ask false (their photo shows their name) are only wrong choices, never asked.
+  function pool() { return ALL.filter(function (q) { return q.ask !== false && (cat === "all" || q.cat === cat); }); }
   function score() { return answers.reduce(function (s, a) { return s + (a.name ? 1 : 0) + (a.use ? 1 : 0); }, 0); }
 
   function setCat(c) {

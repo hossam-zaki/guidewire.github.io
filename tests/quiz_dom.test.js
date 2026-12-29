@@ -164,11 +164,24 @@ eq("only wires asked", allWires, true);
 $(w, '[data-quiz-cat="all"]').click();
 eq("back to all clears the address", w.location.search, "");
 
-w = open("?cat=Catheters");
-eq("link with ?cat= opens that shelf", photoDevice(w).cat, "Catheters");
-eq("its chip pressed", $(w, '[data-quiz-cat="Catheters"]').getAttribute("aria-pressed"), "true");
+w = open("?cat=Wires");
+eq("link with ?cat= opens that shelf", photoDevice(w).cat, "Wires");
+eq("its chip pressed", $(w, '[data-quiz-cat="Wires"]').getAttribute("aria-pressed"), "true");
 w = open("?cat=Nonsense");
 eq("unknown ?cat= falls back to all", $(w, '[data-quiz-cat="all"]').getAttribute("aria-pressed"), "true");
+
+// ---------- Devices whose photo shows their name are never asked, only offered as wrong choices ----------
+w = open();
+const never = DATA.filter((x) => !x.ask).map((x) => x.name);
+let askedNever = false, offeredNever = false;
+for (let r = 0; r < 150; r++) {
+  askedNever = askedNever || !photoDevice(w).ask;
+  offeredNever = offeredNever || $$(w, ".quiz-text").some((t) => never.includes(t.textContent));
+  $(w, '[data-quiz-cat="all"]').click();
+}
+eq("the test data has some", never.length > 0, true);
+eq("never asked", askedNever, false);
+eq("still offered as wrong choices", offeredNever, true);
 
 // ---------- Keys don't fire while typing in the site search ----------
 w = open();

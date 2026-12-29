@@ -70,7 +70,8 @@ section) and also needs "Anyone with the link".
   Room data. Each question shows a device photo and asks its name, then what it's
   for, with four choices each; ten devices a round, by shelf or all together
   (`?cat=Wires` opens one shelf). Only devices with a photo and a line on their use
-  are asked; Imaging is left out. The use is the device's first indication, else its
+  are asked; Imaging is left out, and so are the devices in `QUIZ_DONT_ASK` (`build.py`), mostly
+  because the photo shows their name; those are only offered as wrong choices. The use is the device's first indication, else its
   subtitle. The `QUIZ_` lists in `build.py` name the devices whose name or use would also
   be right for another (Viabahn for Covered Stent), so they're never its wrong choices;
   check them when a Supply Room device is added. `build_supply_quiz()` in `build.py` writes the data into the page and

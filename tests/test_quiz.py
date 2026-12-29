@@ -101,6 +101,21 @@ class QuizItems(unittest.TestCase):
                     self.assertTrue(q[k])
 
 
+class QuizDontAsk(unittest.TestCase):
+    """Devices whose photo shows their name are kept as wrong choices but never asked."""
+
+    def test_flag(self):
+        qs = {q["id"]: q["ask"] for q in build.quiz_items([item("simmons_1"), item("angioseal"), item("rosen")])}
+        self.assertEqual(qs, {"simmons_1": False, "angioseal": False, "rosen": True})
+
+    def test_count_leaves_them_out(self):
+        self.assertEqual(build.quiz_count([item("simmons_1"), item("rosen"), item("bentson")]), 2)
+
+    def test_listed_ids_are_supply_room_devices(self):
+        photos = {p.stem for p in (ROOT / "assets" / "supply-photos").iterdir()}
+        self.assertEqual(build.QUIZ_DONT_ASK - photos, set())
+
+
 class QuizOverlaps(unittest.TestCase):
     """Choices that would also be right are listed on each device, so quiz.js never offers them as wrong."""
 
@@ -183,14 +198,16 @@ class QuizPage(unittest.TestCase):
         chips = re.findall(r'data-quiz-cat="([^"]+)"', self.html)
         self.assertEqual(chips[0], "all")
         counts = {}
-        for q in self.data:
+        for q in (q for q in self.data if q["ask"]):
             counts[q["cat"]] = counts.get(q["cat"], 0) + 1
         self.assertEqual(set(chips[1:]), {c for c, n in counts.items() if n >= 4})
 
     def test_supply_room_links_to_quiz(self):
         html = (self.out / "supply-room" / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="/supply-room/quiz/"', html)
-        self.assertIn(f"A photo quiz on {len(self.data)} devices", html)
+        asked = sum(q["ask"] for q in self.data)
+        self.assertLess(asked, len(self.data))
+        self.assertIn(f"A photo quiz on {asked} devices", html)
 
     def test_in_search_and_sitemap(self):
         idx = json.loads((self.out / "assets" / "search.json").read_text(encoding="utf-8"))

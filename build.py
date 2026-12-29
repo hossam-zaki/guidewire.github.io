@@ -1205,7 +1205,7 @@ def build_supply_index(items: list[dict]) -> str:
 
 def quiz_promo(items: list[dict]) -> str:
     """The way into Name that device from the Supply Room page (none if the quiz isn't built)."""
-    n = len(quiz_items(items))
+    n = quiz_count(items)
     if n < 4:
         return ""
     return f"""<a class="pe-promo quiz-promo" href="/supply-room/{QUIZ_PATH}/">
@@ -1261,6 +1261,18 @@ def build_supply_item(it: dict, items: list[dict]) -> str:
 # Imaging holds ultrasound, fluoroscopy and flow concepts, not devices someone hands you.
 QUIZ_SKIP_CATEGORIES = {"Imaging"}
 QUIZ_PATH = "quiz"  # /supply-room/quiz/; main() checks no Supply Room item uses this id
+
+# Devices the quiz never asks about. They stay in as other devices' wrong choices.
+QUIZ_DONT_ASK = {
+    # The photo shows the device's name, or its short name.
+    "headhunter", "mikaelsson", "mpa", "rim", "simmons_1", "simmons_2", "simmons_3",        # catheters
+    "lava", "obsidio", "onyx", "sakura_beads",                                              # embolics
+    "angiojet", "indigo",                                                                   # thrombectomy
+    "angioseal", "flow_stasis", "perclose", "starclose",                                    # closure
+    # Its Supply Room text gives it a detachable tip; Medtronic lists that for Apollo, not Echelon.
+    # Take it off this list once the text is corrected.
+    "echelon",
+}
 
 # Wrong choices that would also be right. These lists only ever take a wrong choice away: they
 # never change an answer or add text. Ids are Supply Room ids; one that doesn't exist is ignored.
@@ -1341,14 +1353,15 @@ def quiz_use(it: dict) -> str:
 
 
 def quiz_items(items: list[dict]) -> list[dict]:
-    """The devices the quiz can ask about: every active item with a photo and a line on its use."""
+    """The devices in the quiz: every active item with a photo and a line on its use. Those with
+    "ask" false (QUIZ_DONT_ASK) are only ever wrong choices for the others."""
     out, indications = [], {}
     for it in items:
         photo = supply_photo(it)
         if not photo or (it.get("category") or "Other") in QUIZ_SKIP_CATEGORIES or not quiz_use(it):
             continue
         out.append({
-            "id": it["_id"], "name": quiz_text(it.get("name"), 80), "cat": it.get("category") or "Other",
+            "id": it["_id"], "ask": it["_id"] not in QUIZ_DONT_ASK, "name": quiz_text(it.get("name"), 80), "cat": it.get("category") or "Other",
             "sub": quiz_text(it.get("subcategory"), 60), "use": quiz_use(it),
             "about": quiz_text(it.get("subtitle"), 160),
             "pearl": next((quiz_text(x, 220) for x in it.get("clinicalPearls", []) if quiz_text(x, 220)), ""),
@@ -1367,11 +1380,17 @@ def quiz_items(items: list[dict]) -> list[dict]:
     return sorted(out, key=lambda q: (order.index(q["cat"]) if q["cat"] in order else len(order), q["name"]))
 
 
+def quiz_count(items: list[dict]) -> int:
+    """How many devices the quiz asks about."""
+    return sum(q["ask"] for q in quiz_items(items))
+
+
 def build_supply_quiz(items: list[dict]) -> str:
     qs = quiz_items(items)
-    cats = [c for c, _ in supply_groups([{"category": q["cat"]} for q in qs])]
-    counts = {c: sum(q["cat"] == c for q in qs) for c in cats}
-    # A category needs four devices to fill four name choices from its own shelf.
+    asked = [q for q in qs if q["ask"]]
+    cats = [c for c, _ in supply_groups([{"category": q["cat"]} for q in asked])]
+    counts = {c: sum(q["cat"] == c for q in asked) for c in cats}
+    # A category gets its own button once there are four devices to ask about.
     chips = '<button class="chip" type="button" data-quiz-cat="all" aria-pressed="true">All devices</button>' + "".join(
         f'<button class="chip" type="button" data-quiz-cat="{e(c)}" aria-pressed="false">{e(c)}</button>'
         for c in cats if counts[c] >= 4)
@@ -1385,7 +1404,7 @@ def build_supply_quiz(items: list[dict]) -> str:
     <div class="crumbs"><a href="/supply-room/">Supply Room</a> / Name that device</div>
     <p class="eyebrow">Supply Room quiz</p>
     <h1>Name that device</h1>
-    <p class="lede">You see the photo. Name the device, then say what it's for. Ten devices a round, drawn from {len(qs)} in the Supply Room.</p>
+    <p class="lede">You see the photo. Name the device, then say what it's for. Ten devices a round, drawn from {len(asked)} in the Supply Room.</p>
   </div>
   <div class="chips quiz-chips" role="group" aria-label="Which devices">{chips}</div>
   <section class="quiz-card" data-quiz-card aria-live="polite">
@@ -1963,7 +1982,7 @@ def write_search_index(articles: list[dict], supply: list[dict], new_papers: lis
             idx.append({"t": p["title"], "k": kind, "u": f"/reading/#p-{pmid}", "d": f"{p.get('journal') or ''}, {year}".strip(", "),
                         "s": " ".join(x for x in [p.get("tag"), p.get("topic"), p.get("why"), dg.get("area"), dg.get("headline"),
                                                   dg.get("takeaway")] if x)})
-    if len(quiz_items(supply)) >= 4:
+    if quiz_count(supply) >= 4:
         idx.append({"t": "Name that device", "k": "Supply Room", "u": f"/supply-room/{QUIZ_PATH}/",
                     "d": "Photo quiz: name the device and what it's for", "s": "quiz test yourself devices supply room"})
     for u, t, d in (("/stepwise/", "IR Stepwise", "Interactive procedure walkthroughs"), ("/reading/", "Reading list", "Seminal IR papers and new research"),
@@ -2073,7 +2092,7 @@ def main() -> None:
             write(OUT / "supply-room" / it["_id"] / "index.html", build_supply_item(it, supply))
         if any(it["_id"] == QUIZ_PATH for it in supply):
             raise SystemExit(f"A Supply Room item has the id '{QUIZ_PATH}', which the quiz page uses; rename QUIZ_PATH in build.py.")
-        if len(quiz_items(supply)) >= 4:
+        if quiz_count(supply) >= 4:
             (OUT / "supply-room" / QUIZ_PATH).mkdir()
             write(OUT / "supply-room" / QUIZ_PATH / "index.html", build_supply_quiz(supply))
     (OUT / "calculators").mkdir()
