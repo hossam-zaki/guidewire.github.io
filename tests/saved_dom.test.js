@@ -124,6 +124,24 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   scrollTo(g, "technique"); await flush(g);
   carry = stored(g);
 
+  // ---- the only guide read is also saved: its history can still be cleared
+  lib = open(OUT, "articles/index.html", "http://localhost/articles/", { "gw-guides": JSON.stringify({ saved: data(g).saved, recent: [data(g).recent[0]] }) }, { now: NOW });
+  eq("library: Clear offered when every recent guide is saved", [lib.document.querySelector("[data-yg-recent-group]").hidden, lib.document.querySelector("[data-yg-recent-note]").hidden, rows(lib, "recent").length], [false, false, 0]);
+  lib.document.querySelector("[data-yg-clear]").click();
+  eq("library: and it clears that history", [data(lib).recent.length, data(lib).saved.length, lib.document.querySelector("[data-yg-recent-group]").hidden], [0, 1, true]);
+
+  // ---- saved or removed in another tab: the button follows
+  const other = JSON.parse(JSON.stringify(data(g)));
+  const tab = open(OUT, "articles/test-gu-guide/index.html", "http://localhost/articles/test-gu-guide/", carry, { now: NOW });
+  const tabBtn = tab.document.querySelector("[data-guide-save]");
+  const fromOtherTab = (saved) => {
+    tab.localStorage.setItem("gw-guides", JSON.stringify(Object.assign({}, other, { saved })));
+    tab.dispatchEvent(new tab.StorageEvent("storage", { key: "gw-guides" }));
+    return [tabBtn.getAttribute("aria-pressed"), tabBtn.textContent.trim()];
+  };
+  eq("guide: saved in another tab shows here", fromOtherTab([{ s: "test-gu-guide", n: "Test Genitourinary Guide", c: "GU", t: NOW }]), ["true", "Saved"]);
+  eq("guide: removed in another tab shows here", fromOtherTab([]), ["false", "Save guide"]);
+
   // ---- another guide, read but not saved
   g = open(OUT, "articles/test-gu-guide/index.html", "http://localhost/articles/test-gu-guide/", carry, { now: NOW + 60000 });
   scrollTo(g, "equipment"); await flush(g);

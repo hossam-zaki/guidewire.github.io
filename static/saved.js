@@ -198,6 +198,13 @@
         if (hint) hint.hidden = !isSaved(d, guide.s);
       });
     });
+    // Saved or removed in another tab, or back from the back-forward cache: show what's stored now.
+    var refresh = function () {
+      paint();
+      if (hint && !isSaved(load(), guide.s)) hint.hidden = true;
+    };
+    window.addEventListener("storage", function (ev) { if (ev.key === KEY || ev.key === null) refresh(); });
+    window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
 
     // The section being read is the last one whose heading has passed a line a third of the way
     // down the screen (below the sticky header and reading-level bar). Recorded only once the
@@ -239,6 +246,7 @@
     var recentList = panel.querySelector("[data-yg-recent]");
     var savedGroup = panel.querySelector("[data-yg-saved-group]");
     var recentGroup = panel.querySelector("[data-yg-recent-group]");
+    var recentNote = panel.querySelector("[data-yg-recent-note]");
     var clearBtn = panel.querySelector("[data-yg-clear]");
 
     // On the Articles page every guide has a card, so stale entries can be dropped.
@@ -297,13 +305,15 @@
     function say(text) { if (status) status.textContent = text; }
 
     function render(keepFocus) {
-      var v = view(load(), now());
+      var d = load(), v = view(d, now());
       savedList.textContent = "";
       recentList.textContent = "";
       v.saved.forEach(function (x) { savedList.appendChild(row(x, "saved")); });
       v.recent.forEach(function (x) { recentList.appendChild(row(x, "recent")); });
       savedGroup.hidden = !v.saved.length;
-      recentGroup.hidden = !v.recent.length;
+      // Saved guides aren't repeated here, but Clear must stay in reach while any history is kept.
+      recentGroup.hidden = !d.recent.length;
+      if (recentNote) recentNote.hidden = v.recent.length > 0;
       panel.hidden = !v.saved.length && !v.recent.length;
       if (keepFocus) {
         var next = panel.querySelector(".yg-remove") || panel.querySelector("a");
@@ -318,6 +328,7 @@
     });
     render(false);
     // Another tab saved or read a guide: keep this page's panel current.
-    window.addEventListener("storage", function (ev) { if (ev.key === KEY) render(false); });
+    window.addEventListener("storage", function (ev) { if (ev.key === KEY || ev.key === null) render(false); });
+    window.addEventListener("pageshow", function (ev) { if (ev.persisted) render(false); });
   });
 })();

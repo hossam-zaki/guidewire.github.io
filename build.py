@@ -555,6 +555,7 @@ def your_guides(prune: bool = False) -> str:
     </div>
     <div class="yg-group" data-yg-recent-group hidden>
       <div class="yg-group-head"><h3>Recently read</h3><button type="button" class="yg-clear" data-yg-clear>Clear</button></div>
+      <p class="muted yg-note" data-yg-recent-note hidden>The guides you read recently are all in Saved.</p>
       <ul class="yg-list" data-yg-recent></ul>
     </div>
   </section>
