@@ -81,6 +81,14 @@ class PeriSummary(unittest.TestCase):
         self.assertIn("No routine prophylaxis. Vancomycin if penicillin-allergic. "
                       "Cefazolin 1-2 g IV can be given to high-risk patients.", html)
 
+    def test_chronic_liver_disease_thresholds(self):
+        html = build.peri_summary("Liver Ablation")
+        self.assertIn("<dt>Chronic liver disease</dt><dd>INR: Under 2.5. Platelets: Over 30 x10^9/L. "
+                      "Fibrinogen: Over 100 mg/dL. Thresholds are expert opinion. (SIR 2019 Table 4)</dd>", html)
+        low = build.peri_summary("Uterine Artery Embolization")
+        self.assertIn("INR: Not applicable. Platelets: Over 20 x10^9/L.", low)
+        self.assertNotIn("Under 2.5", low)
+
     def test_unverified_thresholds_are_left_out(self):
         peri = json.loads(json.dumps(build.PERI))
         peri["risk"]["low"]["verified"] = False

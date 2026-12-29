@@ -1340,6 +1340,22 @@ def prep_callout(slug: str) -> str:
     </a>"""
 
 
+def liver_rows(risk: str) -> list[tuple[str, str]]:
+    """The chronic liver disease thresholds for a bleeding risk, as the Guidelines page words them
+    (both risks when SIR doesn't name the procedure). They differ from the general ones, so a printed
+    sheet has to show them too."""
+    lv = PERI["liver"]
+    if not lv.get("verified"):
+        return []
+    def text(k):
+        return f"INR: {lv[k]['inr']} Platelets: {lv[k]['platelets']} Fibrinogen: {lv[k]['fibrinogen']}"
+    if risk in ("low", "high"):
+        out = text(risk)
+    else:
+        out = f"Low risk: {text('low')} High risk: {text('high')}"
+    return [(lv["label"], f"{out} {lv['note']} ({PERI['sources'][lv['src']['doc']]['short']} {lv['src']['loc']})")]
+
+
 def peri_summary(name: str) -> str:
     """Bleeding risk, lab thresholds and antibiotic prophylaxis (SIR) for the procedures a guide links to.
     Only values marked verified are shown; blood thinner holds and CIRSE stay on the Guidelines page."""
@@ -1357,6 +1373,7 @@ def peri_summary(name: str) -> str:
         # The thresholds carry their own flag. "Not named" has no numbers and says to use one of the others.
         if r.get("verified") or not (r.get("inr") or r.get("platelets")):
             rows += [("Labs", r.get("screening", "")), ("INR", r.get("inr", "")), ("Platelets", r.get("platelets", ""))]
+        rows += liver_rows(b["risk"])
         if b.get("note"):
             rows.append(("Note", b["note"]))
         a = p.get("antibiotics") or {}
