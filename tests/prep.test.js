@@ -191,6 +191,31 @@ eq("today() pads month and day", P.today(new Date(2027, 0, 5)), "2027-01-05");
   eq("tapping yesterday's ticked item ticks it for today", saved(s), { d: "2026-12-27", c: ["workup-hy-1"] });
 }
 
+// ---------- two tabs, and printing after midnight ----------
+{
+  const s = storage();
+  const tab = () => {
+    const on = {};
+    global.window = { addEventListener: (t, fn) => { (on[t] = on[t] || []).push(fn); } };
+    const pg = page();
+    let now = DAY1;
+    P.init(pg.root, s, () => now);
+    delete global.window;
+    return { pg, fire: (t, ev) => on[t].forEach((fn) => fn(ev || {})), at: (d) => { now = d; } };
+  };
+  const a = tab(), b = tab();
+  a.pg.box("labs").click();
+  b.fire("storage", { key: "gw-prep:uae" });
+  eq("a tick in one tab shows in the other", b.pg.box("labs").checked, true);
+  b.pg.box("sheath").click();
+  eq("ticking in the second tab keeps the first tab's tick", saved(s).c, ["workup-hy-1", "equipment-1"]);
+  b.fire("storage", { key: "gw-level" });
+  eq("other keys are ignored", b.pg.box("sheath").checked, true);
+  b.at(DAY2);
+  b.fire("beforeprint");
+  eq("printing after midnight prints a clean sheet", b.pg.root.querySelectorAll(".pc-box").some((x) => x.checked), false);
+}
+
 // ---------- level and print ----------
 {
   const s = storage();

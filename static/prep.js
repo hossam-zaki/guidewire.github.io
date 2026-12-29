@@ -76,9 +76,12 @@
       return true;
     }
 
-    var saved = readTicks(storage, slug, day);
-    boxes.forEach(function (b) { b.checked = saved.indexOf(b.getAttribute("data-check")) !== -1; });
-    sync();
+    function restore() {
+      var saved = readTicks(storage, slug, day);
+      boxes.forEach(function (b) { b.checked = saved.indexOf(b.getAttribute("data-check")) !== -1; });
+      sync();
+    }
+    restore();
 
     root.addEventListener("change", function (ev) {
       if (ev.target && ev.target.classList && ev.target.classList.contains("pc-box")) {
@@ -103,6 +106,15 @@
       });
     }
 
+    if (typeof window !== "undefined" && window.addEventListener) {
+      // The same sheet in another tab: show its ticks here, so neither tab overwrites the other's.
+      window.addEventListener("storage", function (ev) {
+        if (ev.key !== "gw-prep:" + slug && ev.key !== null) return;
+        newDay(null);
+        restore();
+      });
+      window.addEventListener("beforeprint", function () { if (newDay(null)) sync(); });
+    }
     if (typeof document !== "undefined" && document.addEventListener) {
       document.addEventListener("visibilitychange", function () { if (!document.hidden && newDay(null)) sync(); });
     }
