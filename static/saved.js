@@ -72,7 +72,10 @@
     d = normalize(d);
     if (!Object.prototype.hasOwnProperty.call(SECTIONS, sec)) return d;
     var r = find(d.recent, slug), s = find(d.saved, slug);
-    if (r) { r.sec = sec; r.t = now; }
+    if (r) {
+      r.sec = sec; r.t = now;
+      d.recent = [r].concat(without(d.recent, slug));  // being read now, perhaps in an older tab
+    }
     if (s) s.sec = sec;
     return d;
   }
@@ -274,6 +277,7 @@
     function row(x, kind) {
       var li = document.createElement("li");
       li.className = "yg-item";
+      li.dataset.key = kind + ":" + x.s;
       if (x.k) li.style.setProperty("--c", x.k);
       var a = document.createElement("a");
       a.className = "yg-link";
@@ -336,8 +340,17 @@
       render(true);
     });
     render(false);
-    // Another tab saved or read a guide: keep this page's panel current.
-    window.addEventListener("storage", function (ev) { if (ev.key === KEY || ev.key === null) render(false); });
+    // Another tab saved or read a guide: keep this page's panel current, and keyboard focus where it was.
+    window.addEventListener("storage", function (ev) {
+      if (ev.key !== KEY && ev.key !== null) return;
+      var el = document.activeElement, li = el && panel.contains(el) ? el.closest(".yg-item") : null;
+      var key = li && li.dataset.key, tag = el && el.tagName;
+      render(false);
+      if (!key) return;
+      Array.prototype.forEach.call(panel.querySelectorAll(".yg-item"), function (n) {
+        if (n.dataset.key === key) n.querySelector(tag === "BUTTON" ? "button" : "a").focus({ preventScroll: true });
+      });
+    });
     window.addEventListener("pageshow", function (ev) { if (ev.persisted) render(false); });
   });
 })();

@@ -179,6 +179,12 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   box.value = "venous"; box.dispatchEvent(new lib.Event("input"));
   eq("library: search filters cards, not Your guides", [lib.document.querySelectorAll("[data-article-card]:not([hidden])").length, rows(lib, "saved").length], [1, 1]);
 
+  // another tab changes the lists: focus stays on the same guide
+  const link = lib.document.querySelector("[data-yg-recent] .yg-link");
+  link.focus();
+  lib.dispatchEvent(new lib.StorageEvent("storage", { key: "gw-guides" }));
+  eq("library: focus survives an update from another tab", [lib.document.activeElement !== link, lib.document.activeElement.getAttribute("href")], [true, link.getAttribute("href")]);
+
   // remove one recent, then clear the rest
   lib.document.querySelector("[data-yg-recent] .yg-remove").click();
   eq("library: removed from recent", rows(lib, "recent").map((r) => r.name), ["Test Musculoskeletal Guide"]);

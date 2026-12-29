@@ -251,6 +251,10 @@ section.block { padding: 88px 0; border-top: 1px solid var(--divider); }
 .guide-save-hint { margin-left: auto; }
 .guide-save-hint:not([hidden]) + .guide-save-bar { margin-left: 0; }
 .guide-save-hint a { color: var(--text-2); }
+/* Tablets: drop the hints so the bar stays one row and can't cover a section's heading. */
+@media (max-width: 1000px) {
+  .level-bar .level-hint, .level-bar .guide-save-hint { display: none; }
+}
 @media (max-width: 760px) {
   .level-bar .guide-save-hint, .level-bar .guide-save-bar { display: none; }
   .guide-save-head { display: inline-flex; }
