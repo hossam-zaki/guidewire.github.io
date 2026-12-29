@@ -59,16 +59,19 @@
     // Ticks stored by another tab that has a newer or older version of this sheet: kept, not shown.
     var others = [];
 
-    function sync() {
+    // Shows which items are ticked, and returns their ids.
+    function show() {
       var ids = [];
       boxes.forEach(function (b) {
         var li = itemFor(b, root);
         if (li) li.classList.toggle("pc-done", b.checked);
         if (b.checked) ids.push(b.getAttribute("data-check"));
       });
-      writeTicks(storage, slug, day, ids.concat(others));
       if (clear) clear.hidden = ids.length === 0;
+      return ids;
     }
+
+    function sync() { writeTicks(storage, slug, day, show().concat(others)); }
 
     // A sheet left open past midnight starts clean too, keeping only the box just ticked (if any).
     function newDay(keep) {
@@ -80,12 +83,13 @@
       return true;
     }
 
+    // Shows what is stored. Never writes: two tabs answering each other's writes could go on forever.
     function restore() {
       var saved = readTicks(storage, slug, day);
       var mine = boxes.map(function (b) { return b.getAttribute("data-check"); });
       others = saved.filter(function (id) { return mine.indexOf(id) === -1; });
       boxes.forEach(function (b, i) { b.checked = saved.indexOf(mine[i]) !== -1; });
-      sync();
+      show();
     }
     restore();
 

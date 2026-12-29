@@ -84,6 +84,7 @@ body:has(.pc-bar)::before {
   .pc-grid > section { clear: both; margin: 0; padding: 6px 0; border-color: #bbb; break-inside: auto; }
   .pc-grid > section.pc-half { clear: none; float: left; width: calc(50% - 4mm); break-inside: avoid; }
   .pc-grid > section.pc-half + section.pc-half { float: right; }
+  .pc-grid > section:has(.pc-equip) { break-inside: avoid; }  /* or its heading can be left alone above the columns */
   .pc-grid h2 { font-size: 11pt; margin-bottom: 4px; color: #000 !important; break-after: avoid; }
   .pc-grid h2.ind, .pc-grid h2.contra { color: #000 !important; }
   .pc-grid ul, .pc-grid ol { margin: 0; }
