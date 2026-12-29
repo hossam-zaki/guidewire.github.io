@@ -99,7 +99,7 @@ class YourGuides(unittest.TestCase):
 
     def test_privacy_page_says_what_is_kept(self):
         self.assertIn("Saved and recently read guides", self.privacy)
-        self.assertIn("never sent to us", self.privacy)
+        self.assertIn("we never receive your lists or your progress", self.privacy)
         self.assertIn("Clear button under Your guides empties the recently read list", self.privacy)
         self.assertIn("Saved guides stay until you remove them", self.privacy)
         self.assertIn(build.PRIVACY_UPDATED, self.privacy)

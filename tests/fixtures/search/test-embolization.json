@@ -1,0 +1,88 @@
+{
+ "name": "Placeholder Embolization Guide",
+ "category": "Vascular",
+ "iconName": "",
+ "author": {
+  "author1": "Test Author, MD"
+ },
+ "hy": {
+  "description": "Placeholder summary for the condition search tests.",
+  "indications": [
+   "Absolute:",
+   "Acute lower gastrointestinal hemorrhage with a positive CT angiogram",
+   "Massive haemoptysis from bronchial arteries"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "student": {
+  "description": "Placeholder summary for the condition search tests.",
+  "indications": [
+   "Absolute:",
+   "Acute lower gastrointestinal hemorrhage with a positive CT angiogram",
+   "Massive haemoptysis from bronchial arteries"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "clinician": {
+  "description": "Placeholder summary for the condition search tests.",
+  "indications": [
+   "Absolute:",
+   "Acute lower gastrointestinal hemorrhage with a positive CT angiogram",
+   "Massive haemoptysis from bronchial arteries"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "equipment": [
+  "Placeholder catheter"
+ ],
+ "references": [
+  {
+   "pub": "Placeholder reference."
+  }
+ ]
+}

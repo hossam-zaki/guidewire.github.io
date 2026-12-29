@@ -54,11 +54,7 @@ function open(out, rel, url, storage, opts) {
   }
   if (opts.now) w.Date.now = () => opts.now;
   for (const f of ["site.js", "saved.js"]) {
-    try { w.eval(fs.readFileSync(path.join(ROOT, "static", f), "utf8")); } catch (err) {
-      // site.js's reading-level memory doesn't guard against blocked storage (it predates this change);
-      // that test only checks that saved.js copes, so carry on to it.
-      if (!(opts.blockStorage && f === "site.js")) throw err;
-    }
+    w.eval(fs.readFileSync(path.join(ROOT, "static", f), "utf8"));
   }
   return w;
 }
@@ -195,6 +191,8 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   // ---- storage blocked (some private modes): nothing appears, nothing breaks
   g = open(OUT, "articles/test-venous-guide/index.html", "http://localhost/articles/test-venous-guide/", {}, { blockStorage: true });
   eq("blocked storage: no Save button", Array.from(g.document.querySelectorAll("[data-guide-save]")).map((b) => b.hidden), [true, true]);
+  g.document.querySelector('[data-level-btn="clinician"]').click();
+  eq("blocked storage: reading level still switches", g.document.querySelector('[data-level-btn="clinician"]').getAttribute("aria-selected"), "true");
   lib = open(OUT, "articles/index.html", "http://localhost/articles/", {}, { blockStorage: true });
   eq("blocked storage: no panel", lib.document.querySelector("[data-yg-box]").hidden, true);
 
