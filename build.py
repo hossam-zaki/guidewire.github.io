@@ -1190,6 +1190,7 @@ def build_supply_index(items: list[dict]) -> str:
     <h1>Know the device before it's handed to you</h1>
     <p class="lede">{len(items)} devices across {len(groups)} categories, organized the way an IR supply room is: what each one is, the sizes it comes in, and the pearls that matter mid-case.</p>
   </div>
+  {quiz_promo(items)}
   <div class="supply-tiles">{tiles}</div>
   <div class="toolbar">
     <input class="search" type="search" placeholder="Search devices, brands, sizes" aria-label="Search the Supply Room" data-article-search>
@@ -1200,6 +1201,18 @@ def build_supply_index(items: list[dict]) -> str:
   <p class="disclaimer" style="margin-top:48px">Educational reference. Product names and trademarks belong to their manufacturers; always follow the device's instructions for use. Device images belong to their manufacturers; each device's page credits and links to the image's source.</p>
 </div>
 """ + FOOT)
+
+
+def quiz_promo(items: list[dict]) -> str:
+    """The way into Name that device from the Supply Room page (none if the quiz isn't built)."""
+    n = len(quiz_items(items))
+    if n < 4:
+        return ""
+    return f"""<a class="pe-promo quiz-promo" href="/supply-room/{QUIZ_PATH}/">
+    <span class="pe-promo-mark" aria-hidden="true">?</span>
+    <span class="pe-promo-text"><b>Name that device <em>New</em></b><span>A photo quiz on {n} devices: name each one, then say what it's for.</span></span>
+    <span class="pe-promo-go" aria-hidden="true">→</span>
+  </a>"""
 
 
 def build_supply_item(it: dict, items: list[dict]) -> str:
@@ -1240,6 +1253,83 @@ def build_supply_item(it: dict, items: list[dict]) -> str:
   </article>
   {f'<section class="block" style="padding-top:40px"><h2 style="margin-bottom:24px">More {e(cat.lower())}</h2><div class="cards">{rel}</div></section>' if rel else ''}
 </div>
+""" + FOOT)
+
+
+# ---------------------------------------------------------------- Name that device (Supply Room quiz)
+
+# Imaging holds ultrasound, fluoroscopy and flow concepts, not devices someone hands you.
+QUIZ_SKIP_CATEGORIES = {"Imaging"}
+QUIZ_PATH = "quiz"  # /supply-room/quiz/; main() checks no Supply Room item uses this id
+
+
+def quiz_text(t, n: int = 160) -> str:
+    """A list entry or subtitle as one plain line: no Markdown marks, citation numbers or trailing colon."""
+    t = re.sub(r"\[\d+(?:[,–-]\s*\d+)*\]", "", str(t or ""))
+    t = re.sub(r"[*_`]+", "", t)
+    return plain(t, n).strip().rstrip(":").strip()
+
+
+def quiz_use(it: dict) -> str:
+    """One line on what the device is for: its first indication, else its subtitle, else its description's first sentence."""
+    first = next((quiz_text(x, 400) for x in it.get("indications", []) if quiz_text(x, 400)), "")
+    if first and len(first) <= 140:
+        return first
+    if quiz_text(it.get("subtitle")):
+        return quiz_text(it.get("subtitle"), 140)
+    if first:
+        return quiz_text(first, 140)
+    sentence = re.split(r"(?<=[.!?])\s", quiz_text(it.get("description"), 1000), maxsplit=1)[0]
+    return quiz_text(sentence, 140)
+
+
+def quiz_items(items: list[dict]) -> list[dict]:
+    """The devices the quiz can ask about: every active item with a photo and a line on its use."""
+    out = []
+    for it in items:
+        photo = supply_photo(it)
+        if not photo or (it.get("category") or "Other") in QUIZ_SKIP_CATEGORIES or not quiz_use(it):
+            continue
+        out.append({
+            "id": it["_id"], "name": quiz_text(it.get("name"), 80), "cat": it.get("category") or "Other",
+            "sub": quiz_text(it.get("subcategory"), 60), "use": quiz_use(it),
+            "about": quiz_text(it.get("subtitle"), 160),
+            "pearl": next((quiz_text(x, 220) for x in it.get("clinicalPearls", []) if quiz_text(x, 220)), ""),
+            "img": BASE + supply_photo_url(photo), "url": f"{BASE}/supply-room/{it['_id']}/",
+            "credit": photo["credit"], "site": photo["sourceSite"], "src": photo["sourceUrl"],
+        })
+    order = [c for c, _ in SUPPLY_CATEGORIES]
+    return sorted(out, key=lambda q: (order.index(q["cat"]) if q["cat"] in order else len(order), q["name"]))
+
+
+def build_supply_quiz(items: list[dict]) -> str:
+    qs = quiz_items(items)
+    cats = [c for c, _ in supply_groups([{"category": q["cat"]} for q in qs])]
+    counts = {c: sum(q["cat"] == c for q in qs) for c in cats}
+    # A category needs four devices to fill four name choices from its own shelf.
+    chips = '<button class="chip" type="button" data-quiz-cat="all" aria-pressed="true">All devices</button>' + "".join(
+        f'<button class="chip" type="button" data-quiz-cat="{e(c)}" aria-pressed="false">{e(c)}</button>'
+        for c in cats if counts[c] >= 4)
+    data = json.dumps(qs, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return (head(f"Name that device · Supply Room · {SITE_NAME}",
+                 "A photo quiz on the IR supply room: name each wire, catheter, sheath, balloon and embolic, and say what it's for.",
+                 f"/supply-room/{QUIZ_PATH}/")
+            + f"""
+<div class="wrap quiz-wrap" data-quiz>
+  <div class="page-head">
+    <div class="crumbs"><a href="/supply-room/">Supply Room</a> / Name that device</div>
+    <p class="eyebrow">Supply Room quiz</p>
+    <h1>Name that device</h1>
+    <p class="lede">You see the photo. Name the device, then say what it's for. Ten devices a round, drawn from {len(qs)} in the Supply Room.</p>
+  </div>
+  <div class="chips quiz-chips" role="group" aria-label="Which devices">{chips}</div>
+  <section class="quiz-card" data-quiz-card aria-live="polite">
+    <noscript><p class="muted">The quiz needs JavaScript. Every device is also in the <a href="/supply-room/">Supply Room</a>.</p></noscript>
+  </section>
+  <p class="disclaimer" style="margin-top:40px">Educational reference. Product names and trademarks belong to their manufacturers. Device images belong to their manufacturers; each question credits and links to the image's source.</p>
+</div>
+<script type="application/json" data-quiz-data>{data}</script>
+<script src="{asset('quiz.js')}" defer></script>
 """ + FOOT)
 
 
@@ -1808,6 +1898,9 @@ def write_search_index(articles: list[dict], supply: list[dict], new_papers: lis
             idx.append({"t": p["title"], "k": kind, "u": f"/reading/#p-{pmid}", "d": f"{p.get('journal') or ''}, {year}".strip(", "),
                         "s": " ".join(x for x in [p.get("tag"), p.get("topic"), p.get("why"), dg.get("area"), dg.get("headline"),
                                                   dg.get("takeaway")] if x)})
+    if len(quiz_items(supply)) >= 4:
+        idx.append({"t": "Name that device", "k": "Supply Room", "u": f"/supply-room/{QUIZ_PATH}/",
+                    "d": "Photo quiz: name the device and what it's for", "s": "quiz test yourself devices supply room"})
     for u, t, d in (("/stepwise/", "IR Stepwise", "Interactive procedure walkthroughs"), ("/reading/", "Reading list", "Seminal IR papers and new research"),
                     ("/contribute/", "Contribute", "Write or review a guide")):
         idx.append({"t": t, "k": "Page", "u": u, "d": d, "s": ""})
@@ -1913,6 +2006,11 @@ def main() -> None:
         for it in supply:
             (OUT / "supply-room" / it["_id"]).mkdir()
             write(OUT / "supply-room" / it["_id"] / "index.html", build_supply_item(it, supply))
+        if any(it["_id"] == QUIZ_PATH for it in supply):
+            raise SystemExit(f"A Supply Room item has the id '{QUIZ_PATH}', which the quiz page uses; rename QUIZ_PATH in build.py.")
+        if len(quiz_items(supply)) >= 4:
+            (OUT / "supply-room" / QUIZ_PATH).mkdir()
+            write(OUT / "supply-room" / QUIZ_PATH / "index.html", build_supply_quiz(supply))
     (OUT / "calculators").mkdir()
     write(OUT / "calculators" / "index.html", build_calculators())
     (OUT / "guidelines").mkdir()

@@ -1,0 +1,11 @@
+{
+ "name": "Indigo",
+ "category": "Thrombectomy / Retrieval",
+ "subcategory": "Aspiration",
+ "subtitle": "Continuous aspiration thrombectomy",
+ "indications": [
+  "Removing thrombus by suction"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

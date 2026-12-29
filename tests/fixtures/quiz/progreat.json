@@ -1,0 +1,11 @@
+{
+ "name": "Progreat",
+ "category": "Catheters",
+ "subcategory": "Microcatheter",
+ "subtitle": "Microcatheter through a 4-5 Fr catheter",
+ "indications": [
+  "Superselective embolization of small branches"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

@@ -1,0 +1,11 @@
+{
+ "name": "Simmons 1",
+ "category": "Catheters",
+ "subcategory": "Reverse curve",
+ "subtitle": "Reverse-curve catheter, small loop",
+ "indications": [
+  "Selecting downward-pointing branches off a narrow aorta"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

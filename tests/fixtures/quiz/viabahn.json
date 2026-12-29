@@ -1,0 +1,11 @@
+{
+ "name": "Viabahn",
+ "category": "Stents",
+ "subcategory": "Covered",
+ "subtitle": "Self-expanding covered stent",
+ "indications": [
+  "Lining a vessel to seal a leak or exclude an aneurysm"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

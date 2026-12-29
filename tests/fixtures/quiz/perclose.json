@@ -1,0 +1,11 @@
+{
+ "name": "Perclose",
+ "category": "Closure / Access Adjuncts",
+ "subcategory": "Suture",
+ "subtitle": "Suture-mediated closure device",
+ "indications": [
+  "Closing large-bore femoral access"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}
