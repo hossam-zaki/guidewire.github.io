@@ -93,7 +93,7 @@ eq("use question scrolled into view", w.scrolled, ["quiz-step nearest"]);
 answer(w, 1, true);
 eq("use verdict", steps(w)[1].querySelector(".quiz-verdict").textContent, "Right. That's the one.");
 eq("explanation links to the device page", $(w, ".quiz-explain h3 a").getAttribute("href"), q.url);
-eq("explanation shows what it is", $(w, ".quiz-explain p")?.textContent || "", q.about);
+eq("explanation doesn't repeat the description just answered", $(w, ".quiz-explain").textContent.includes(q.use), false);
 eq("pearl shown when the device has one", !!$(w, ".quiz-pearl"), !!q.pearl);
 eq("next button", $(w, "[data-quiz-next]").textContent, "Next device");
 eq("focus on next", w.document.activeElement === $(w, "[data-quiz-next]"), true);

@@ -217,7 +217,8 @@
     h.appendChild(link);
     if (q.sub) h.appendChild(el("span", "quiz-sub", q.sub));
     box.appendChild(h);
-    if (q.about) box.appendChild(el("p", null, q.about));
+    // Usually the subtitle is the answer just shown, so it isn't repeated.
+    if (q.about && !key(q.about).endsWith(key(q.use))) box.appendChild(el("p", null, q.about));
     if (q.pearl) {
       var pearl = el("p", "quiz-pearl");
       pearl.appendChild(el("strong", null, "Pearl: "));

@@ -1275,6 +1275,9 @@ QUIZ_DONT_ASK = {
     # Its Supply Room text gives it a detachable tip; Medtronic lists that for Apollo, not Echelon.
     # Take it off this list once the text is corrected.
     "echelon",
+    # Its Supply Room text says "Moveable core design", which Medtronic's Wholey page doesn't mention.
+    # Take it off this list once someone has checked it.
+    "wholey",
 }
 
 # Wrong choices that would also be right. These lists only ever take a wrong choice away: they
@@ -1312,7 +1315,9 @@ QUIZ_SAME_USE = [
     {"biliary_drain", "chiba"},
     {"balloon_expandable", "bare_metal_stent", "self_expanding_peripheral", "tips_stent"},
     {"covered_stent", "rosch_uchida", "tips_stent", "viabahn"},
-    {"dcb", "self_expanding_peripheral"},  # the pictured stent, Zilver PTX, is drug-coated
+    {"dcb", "self_expanding_peripheral", "balloon_expandable"},  # the pictured self-expanding stent, Zilver PTX, is drug-coated; some balloon-expandable ones are too
+    {"bmw", "runthrough", "bentson", "rosen"},  # all described as workhorse wires
+    {"fogarty", "snare"},
     {"flow_stasis", "perclose"},
 ]
 # Devices whose names fit each other's photo: a kind of device and an example of it, or two kinds
