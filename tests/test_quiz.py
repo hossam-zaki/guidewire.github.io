@@ -101,6 +101,48 @@ class QuizItems(unittest.TestCase):
                     self.assertTrue(q[k])
 
 
+class QuizOverlaps(unittest.TestCase):
+    """Choices that would also be right are listed on each device, so quiz.js never offers them as wrong."""
+
+    def device(self, sid: str, **changes) -> dict:
+        it = item("viabahn")  # any item with a photo will do; quiz_items() looks the photo up by _id
+        it.update({"_id": sid, "name": sid, "indications": [], "subtitle": f"use of {sid}"}, **changes)
+        return it
+
+    def lists(self, *items) -> dict:
+        return {q["id"]: q for q in build.quiz_items(list(items))}
+
+    def test_names_that_fit_the_same_photo(self):
+        q = self.lists(self.device("covered_stent"), self.device("viabahn"), self.device("rosen"))
+        self.assertEqual(q["covered_stent"]["notName"], ["viabahn"])
+        self.assertEqual(q["viabahn"]["notName"], ["covered_stent"])
+        self.assertEqual(q["rosen"]["notName"], [])
+
+    def test_uses_true_of_each_other(self):
+        q = self.lists(self.device("perclose"), self.device("flow_stasis"), self.device("rosen"))
+        self.assertEqual(q["perclose"]["notUse"], ["flow_stasis"])
+        self.assertEqual(q["rosen"]["notUse"], [])
+
+    def test_general_use_is_never_wrong(self):
+        q = self.lists(self.device("roadrunner"), self.device("cobra"), self.device("rosen"))
+        self.assertCountEqual(q["rosen"]["notUse"], ["cobra", "roadrunner"])
+
+    def test_own_later_indication_is_not_wrong(self):
+        q = self.lists(self.device("angioseal", indications=["Selecting **veins**"]),
+                       self.device("rosen", indications=["Exchanges", "Selecting veins [2]"]))
+        self.assertEqual(q["rosen"]["notUse"], ["angioseal"])
+        self.assertEqual(q["angioseal"]["notUse"], [])
+
+    def test_no_device_overlaps_itself(self):
+        for sid in {x for g in build.QUIZ_SAME_USE + build.QUIZ_SAME_NAME for x in g}:
+            self.assertNotIn(sid, build.quiz_overlaps(sid, build.QUIZ_SAME_USE) | build.quiz_overlaps(sid, build.QUIZ_SAME_NAME))
+
+    def test_listed_ids_are_supply_room_devices(self):
+        photos = {p.stem for p in (ROOT / "assets" / "supply-photos").iterdir()}
+        listed = build.QUIZ_GENERAL_USE | {x for g in build.QUIZ_SAME_USE + build.QUIZ_SAME_NAME for x in g}
+        self.assertEqual(listed - photos, set())
+
+
 class QuizPage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

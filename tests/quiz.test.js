@@ -96,6 +96,20 @@ const t = Q.nameChoices(byId.ass, tiny, seeded(3));
 eq("tiny pool: right answer plus the only other device", texts(t).sort(), ["Amplatz Extra Stiff", "Amplatz Super Stiff"]);
 eq("one device alone: just the answer", texts(Q.nameChoices(byId.ass, [byId.ass], seeded(3))), ["Amplatz Super Stiff"]);
 
+// Devices whose name or use would also be right (notName, notUse) are never offered as wrong.
+const listed = { ...byId.cobra, notName: ["pig", "pro"], notUse: ["sim1", "pig"] };
+const pool = ALL.map((x) => (x.id === "cobra" ? listed : x));
+const gotNames = new Set(), gotUses = new Set();
+let full = true;
+for (let s = 1; s <= 400; s++) {
+  const n = Q.nameChoices(listed, pool, seeded(s)), u = Q.useChoices(listed, pool, seeded(s));
+  full = full && n.length === 4 && u.length === 4;
+  texts(n).forEach((x) => gotNames.add(x)); texts(u).forEach((x) => gotUses.add(x));
+}
+eq("notName never offered", ["Pigtail catheter", "Progreat"].filter((x) => gotNames.has(x)), []);
+eq("notUse never offered", [byId.sim1.use, byId.pig.use].filter((x) => gotUses.has(x)), []);
+eq("still four choices", full, true);
+
 // Rounds
 const r = Q.round(ALL, seeded(9));
 eq("round holds ten", r.length, Q.ROUND);

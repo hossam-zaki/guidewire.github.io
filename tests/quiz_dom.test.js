@@ -44,7 +44,8 @@ function open(query) {
   const w = dom.window;
   w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.IntersectionObserver = class { observe() {} disconnect() {} };
-  w.HTMLElement.prototype.scrollIntoView = function () {};
+  w.scrolled = [];
+  w.HTMLElement.prototype.scrollIntoView = function (o) { w.scrolled.push(this.className + " " + o.block); };
   ["config.js", "match.js", "site.js", "quiz.js"].forEach((s) => w.eval(fs.readFileSync(path.join(OUT, "assets", s), "utf8")));
   return w;
 }
@@ -85,6 +86,7 @@ eq("use question follows", steps(w).length, 2);
 eq("asks what it's for", steps(w)[1].querySelector(".quiz-ask").textContent, "What is it used for?");
 eq("four use choices", steps(w)[1].querySelectorAll(".quiz-option").length, 4);
 eq("focus moves to the use choices", w.document.activeElement.classList.contains("quiz-option"), true);
+eq("use question scrolled into view", w.scrolled, ["quiz-step nearest"]);
 
 // Right use: explanation with link, subcategory and pearl (when the device has one).
 answer(w, 1, true);
@@ -94,6 +96,7 @@ eq("explanation shows what it is", $(w, ".quiz-explain p")?.textContent || "", q
 eq("pearl shown when the device has one", !!$(w, ".quiz-pearl"), !!q.pearl);
 eq("next button", $(w, "[data-quiz-next]").textContent, "Next device");
 eq("focus on next", w.document.activeElement === $(w, "[data-quiz-next]"), true);
+eq("explanation scrolled into view", w.scrolled.pop(), "quiz-explain nearest");
 eq("score waits for the next device", $(w, ".quiz-score").textContent, "0 of 0 right");
 $(w, "[data-quiz-next]").click();
 eq("device 2 of 10", $(w, ".quiz-top span").textContent, "Device 2 of 10");

@@ -7,8 +7,9 @@
 
    Wrong choices are picked so the photo is a fair test: names come from the same shelf first
    (a catheter photo gets catheter names) but never a sibling that only differs by a size or a
-   number (Simmons 1 / Simmons 2), and uses come from other kinds of device, so no wrong choice
-   is really also right. Nothing is saved. */
+   number (Simmons 1 / Simmons 2), and uses come from other kinds of device. Each device also
+   lists the ones whose name or use would be right for it too (notName, notUse, from the
+   QUIZ_ lists in build.py); those are never offered as wrong. Nothing is saved. */
 (function () {
   "use strict";
 
@@ -39,12 +40,14 @@
     return out;
   }
 
+  function allowed(list, x) { return !list || list.indexOf(x.id) < 0; }
+
   // Three wrong names for item q: same category and another subcategory first, then the same
   // subcategory, then other categories. Names sharing the first word with the answer (Amplatz
   // Extra Stiff / Amplatz Super Stiff) go last, since a photo rarely tells them apart.
   function nameChoices(q, all, rand) {
     rand = rand || Math.random;
-    var others = all.filter(function (x) { return x.id !== q.id && key(x.name) !== key(q.name); });
+    var others = all.filter(function (x) { return x.id !== q.id && key(x.name) !== key(q.name) && allowed(q.notName, x); });
     var fair = others.filter(function (x) { return stem(x.name) !== stem(q.name); });
     var close = others.filter(function (x) { return stem(x.name) === stem(q.name); });
     var tiers = [
@@ -62,7 +65,7 @@
   // the choices sound alike), never one that reads the same as the right answer.
   function useChoices(q, all, rand) {
     rand = rand || Math.random;
-    var others = all.filter(function (x) { return x.id !== q.id && x.use && key(x.use) !== key(q.use); });
+    var others = all.filter(function (x) { return x.id !== q.id && x.use && key(x.use) !== key(q.use) && allowed(q.notUse, x); });
     var tiers = [
       others.filter(function (x) { return x.cat === q.cat && x.sub !== q.sub; }),
       others.filter(function (x) { return x.cat !== q.cat; })
@@ -139,6 +142,12 @@
     return box;
   }
 
+  // Scroll just enough to show what was added below, so the keys never answer a question off screen.
+  function reveal(box) {
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (box.scrollIntoView) box.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }
+
   function verdict(ok, text) {
     var p = el("p", "quiz-verdict " + (ok ? "is-right" : "is-wrong"));
     p.appendChild(el("strong", null, ok ? "Right. " : "Not quite. "));
@@ -184,6 +193,7 @@
       });
       card.appendChild(useStep);
       focusFirst(useStep);
+      reveal(useStep);
     });
     card.appendChild(nameStep);
   }
@@ -225,6 +235,7 @@
     box.appendChild(row);
     card.appendChild(box);
     next.focus({ preventScroll: true });
+    reveal(box);
   }
 
   function finish() {

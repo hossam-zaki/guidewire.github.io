@@ -1262,6 +1262,54 @@ def build_supply_item(it: dict, items: list[dict]) -> str:
 QUIZ_SKIP_CATEGORIES = {"Imaging"}
 QUIZ_PATH = "quiz"  # /supply-room/quiz/; main() checks no Supply Room item uses this id
 
+# Wrong choices that would also be right. These lists only ever take a wrong choice away: they
+# never change an answer or add text. Ids are Supply Room ids; one that doesn't exist is ignored.
+
+# Devices whose use line is too general to be wrong for a neighbor ("Versatile all-purpose wire",
+# "Workhorse PTA balloon", "Calcified lesions"). It can be the answer, never a wrong choice.
+QUIZ_GENERAL_USE = {
+    "bmw", "glidewire_advantage", "magic_torque", "roadrunner",                             # wires
+    "cobra", "headhunter", "mikaelsson", "mpa", "rim", "sos_omni",                          # catheters
+    "advance", "charger", "conquest", "cutting_balloon", "mustang", "powerflex", "sterling",  # balloons
+    "long_sheath", "micropuncture_kit", "standard_sheath", "valve_controlled",              # sheaths
+    "pigtail_drain", "lava", "pushable_coils",                                              # drains, embolics
+    "clottriever", "flowtriever", "indigo",                                                 # thrombectomy
+    "balloon_expandable", "covered_stent", "self_expanding_peripheral",                     # stents
+}
+# Devices whose use lines are true of each other.
+QUIZ_SAME_USE = [
+    {"amplatz_extra_stiff", "amplatz_super_stiff", "lunderquist", "rosen", "bentson", "glidewire_advantage"},
+    {"glidewire", "roadrunner", "astato", "bmw", "fielder", "nitrex", "pilot", "runthrough", "sv5", "v18_control"},
+    {"cobra", "headhunter", "mikaelsson", "mpa", "rim", "simmons_1", "simmons_2", "simmons_3", "sos", "sos_omni"},
+    {"omni_flush", "pigtail", "simmons_1", "simmons_2", "simmons_3", "sos"},
+    {"large_bore", "long_sheath", "valve_controlled"},
+    {"chiba", "micropuncture_kit"},
+    {"pigtail_drain", "nephrostomy", "biliary_drain"},
+    {"embospheres", "sakura_beads"},
+    {"embospheres", "obsidio"},
+    {"biliary_drain", "balloon_expandable", "bare_metal_stent", "covered_stent", "self_expanding_peripheral", "viabahn"},
+    {"biliary_drain", "chiba"},
+    {"balloon_expandable", "bare_metal_stent", "self_expanding_peripheral", "tips_stent"},
+    {"covered_stent", "rosch_uchida", "tips_stent", "viabahn"},
+    {"flow_stasis", "perclose"},
+]
+# Devices whose names fit each other's photo: a kind of device and an example of it, or two kinds
+# the photo can't tell apart.
+QUIZ_SAME_NAME = [
+    {"balloon_expandable", "bare_metal_stent", "self_expanding_peripheral"},
+    {"balloon_expandable", "covered_stent"},
+    {"covered_stent", "self_expanding_peripheral", "tips_stent", "viabahn"},
+    {"large_bore", "long_sheath", "standard_sheath", "valve_controlled"},
+    {"abscess_drain", "biliary_drain", "nephrostomy", "pigtail_drain"},
+    {"detachable_coils", "pushable_coils"},
+    {"simmons_1", "simmons_2", "simmons_3", "sos", "sos_omni"},
+]
+
+
+def quiz_overlaps(sid: str, groups: list[set]) -> set:
+    """The other ids that share a group with this one."""
+    return {x for g in groups if sid in g for x in g} - {sid}
+
 
 def quiz_text(t, n: int = 160) -> str:
     """A list entry or subtitle as one plain line: no Markdown marks, citation numbers or trailing colon."""
@@ -1285,7 +1333,7 @@ def quiz_use(it: dict) -> str:
 
 def quiz_items(items: list[dict]) -> list[dict]:
     """The devices the quiz can ask about: every active item with a photo and a line on its use."""
-    out = []
+    out, indications = [], {}
     for it in items:
         photo = supply_photo(it)
         if not photo or (it.get("category") or "Other") in QUIZ_SKIP_CATEGORIES or not quiz_use(it):
@@ -1298,6 +1346,14 @@ def quiz_items(items: list[dict]) -> list[dict]:
             "img": BASE + supply_photo_url(photo), "url": f"{BASE}/supply-room/{it['_id']}/",
             "credit": photo["credit"], "site": photo["sourceSite"], "src": photo["sourceUrl"],
         })
+        indications[it["_id"]] = {quiz_text(x, 400).lower() for x in it.get("indications", [])}
+    for q in out:
+        # Another device's use line is no wrong choice if it's one of this device's own indications.
+        not_use = quiz_overlaps(q["id"], QUIZ_SAME_USE) | {
+            x["id"] for x in out if x is not q and (x["id"] in QUIZ_GENERAL_USE or x["use"].lower() in indications[q["id"]])}
+        not_name = quiz_overlaps(q["id"], QUIZ_SAME_NAME)
+        q["notUse"] = [x["id"] for x in out if x["id"] in not_use]
+        q["notName"] = [x["id"] for x in out if x["id"] in not_name]
     order = [c for c, _ in SUPPLY_CATEGORIES]
     return sorted(out, key=lambda q: (order.index(q["cat"]) if q["cat"] in order else len(order), q["name"]))
 

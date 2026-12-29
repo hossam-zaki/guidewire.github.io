@@ -937,6 +937,7 @@ main:focus { outline: none; }
 .quiz-figure figcaption a { color: var(--teal-bright); }
 .quiz-photo.lg { height: clamp(200px, 34vw, 320px); }
 .quiz-step { margin-top: 22px; }
+.quiz-step, .quiz-explain { scroll-margin: 96px 0 24px; }
 .quiz-ask { font-size: 20px; letter-spacing: -0.01em; margin-bottom: 12px; }
 .quiz-options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .quiz-text { min-width: 0; overflow-wrap: anywhere; }
