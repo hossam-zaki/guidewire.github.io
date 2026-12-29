@@ -77,7 +77,7 @@
     switch (inputs.scoreType) {
       case "pesi":
         return '<label class="pe-row" for="pe-age"><span>Age<small>Years; adds 1 point per year</small></span>' +
-          '<input class="calc-input pe-age" id="pe-age" type="number" inputmode="numeric" min="18" max="120" placeholder="—" data-f="age" value="' +
+          '<input class="calc-input pe-age" id="pe-age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="—" data-f="age" value="' +
           (inputs.age == null ? "" : inputs.age) + '"></label>' +
           toggle("male", "Male", "+10") + toggle("cancer", "Cancer", "+30") + toggle("heartFailure", "Heart failure", "+10") +
           toggle("chronicLung", "Chronic lung disease", "+10") + toggle("hr110", "Heart rate ≥110", "+20") +
@@ -222,6 +222,8 @@
       '<p class="pe-status" data-pe-status aria-live="polite"></p>';
   }
 
+  // Every answer redraws the form, so the age box gets its cursor back. That
+  // needs type="text": number inputs don't report where the cursor is.
   function render() {
     var active = document.activeElement, focusId = active && active.id, caret = null;
     if (focusId === "pe-age") { try { caret = active.selectionStart; } catch (e) { caret = null; } }
@@ -229,7 +231,7 @@
     renderResult();
     if (focusId) {
       var el = document.getElementById(focusId);
-      if (el) { el.focus({ preventScroll: true }); if (caret != null) { try { el.setSelectionRange(caret, caret); } catch (e) { /* number inputs */ } } }
+      if (el) { el.focus({ preventScroll: true }); if (caret != null) { try { el.setSelectionRange(caret, caret); } catch (e) { /* not a text box */ } } }
     }
     var has = !!st.result;
     if (has && !hadResult && root.offsetParent && window.matchMedia("(max-width: 900px)").matches) {
@@ -258,7 +260,14 @@
   });
   root.addEventListener("input", function (e) {
     var t = e.target;
-    if (t.dataset.f === "age") apply("age", t.value.trim() === "" ? null : parseInt(t.value, 10));
+    if (t.dataset.f !== "age") return;
+    var typed = t.value, digits = typed.replace(/\D/g, "");
+    if (digits !== typed) {
+      var at = typed.slice(0, t.selectionStart).replace(/\D/g, "").length;
+      t.value = digits;
+      t.setSelectionRange(at, at);
+    }
+    apply("age", digits === "" ? null : parseInt(digits, 10));
   });
 
   apply("");
