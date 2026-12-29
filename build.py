@@ -97,7 +97,7 @@ GA_MEASUREMENT_ID = "G-D619NYV2P1"
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
 CONTACT_EMAIL = "team@guidewireapp.com"
-PRIVACY_UPDATED = "December 13, 2026"  # change when the privacy page's content changes
+PRIVACY_UPDATED = "December 23, 2026"  # change when the privacy page's content changes
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
@@ -443,7 +443,8 @@ def analytics_tag() -> str:
 
     gtag.js loads only off localhost, so previewing a local build doesn't count as a
     visit. Page views, scrolls and outbound clicks are recorded by GA4 itself; site.js
-    adds sign-up and contributor-application events through window.gtag."""
+    adds sign-up, contributor-application and reading-level events through window.gtag;
+    calculators.js and stepwise/js/app.js add which calculator or walkthrough is opened."""
     mid = GA_MEASUREMENT_ID.strip()
     if not mid:
         return ""
@@ -509,6 +510,7 @@ FOOT = f"""</main>
   </div>
 </footer>
 <script src="{asset('config.js')}"></script>
+<script src="{asset('match.js')}"></script>
 <script src="{asset('site.js')}"></script>
 <script src="{asset('search.js')}" defer></script>
 </body>
@@ -526,13 +528,69 @@ def signup_form(source: str, button: str = "Get updates", form_id: str = "signup
 </form>"""
 
 
-def article_card(a: dict) -> str:
+def indication_lines(a: dict) -> list[str]:
+    """Every indication of a guide, from all three reading levels, as short plain lines for search:
+    nested bullets become lines of their own, 'Absolute:'-style labels are dropped, repeats kept once.
+    This is what lets someone find a guide by the problem it treats ("hemoptysis") and not only its name."""
+    out, seen = [], set()
+    for lvl, _, _ in LEVELS:
+        for item in (a.get(lvl) or {}).get("indications") or []:
+            for line in str(item).split("\n"):
+                t = line.strip()
+                if t.startswith(BULLETS):
+                    t = t[2:].strip()
+                if not t or (t.endswith(":") and len(t) <= 60):
+                    continue
+                t = plain(t, len(t))  # whole, however long: a condition named at the end still counts
+                key = re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
+                if key and key not in seen:
+                    seen.add(key)
+                    out.append(t)
+    return out
+
+
+# Several guides share one Guidelines procedure (all catheter-directed thrombolysis and thrombectomy is
+# one entry), so some of its search terms name a different guide's procedure, device or organ.
+# Those are left out here: "Indigo" shouldn't find the FlowTriever guide.
+NOT_THIS_GUIDE = {
+    "Kidney Biopsy": {"liver biopsy"},
+    "Peripheral Artery Disease": {"aortoiliac", "visceral"},
+    "Aortoiliac Disease": {"visceral"},
+    "PE Catheter-Directed Thrombolysis": {"thrombectomy", "FlowTriever", "Indigo", "DVT"},
+    "PE Thrombectomy: Inari FlowTriever": {"CDT", "lysis", "Indigo", "EKOS", "DVT"},
+    "PE Thrombectomy: Penumbra Indigo": {"CDT", "lysis", "FlowTriever", "EKOS", "DVT"},
+    "Acute Deep Venous Thrombosis": {"FlowTriever", "Indigo", "PE"},
+}
+
+
+def guide_terms(a: dict) -> list[str]:
+    """Other names for a guide's procedure (TACE, PEG, ascites, BPH), from the search terms of the
+    Guidelines procedures it links to in static/periprocedural.json."""
+    procs = {p["id"]: p for p in PERI["procedures"]}
+    skip = NOT_THIS_GUIDE.get(a["name"], set())
+    out: list[str] = []
+    for pid in PERI["guides"].get(a["name"]) or []:
+        for t in procs.get(pid, {}).get("terms", []):
+            if t not in out and t not in skip:
+                out.append(t)
+    return out
+
+
+def article_card(a: dict, findable: bool = False) -> str:
+    """A guide's card. findable (the library page, which has a search box): the card also carries the
+    guide's indications (data-ind) and other names (data-terms), which site.js searches along with
+    data-search and quotes to say why a guide matched."""
     color = cat_color(a["category"])
     search = " ".join([a["name"], a["category"], a["hy"].get("description", ""), *authors_of(a["author"])]).lower()
-    return f"""<a class="card" href="/articles/{a['slug']}/" data-article-card data-cat="{e(a['category'])}" data-search="{e(search)}" style="--c:{color}">
+    why_src = card_why = ""
+    if findable:
+        lines, terms = indication_lines(a), guide_terms(a)
+        why_src = (f' data-ind="{e(chr(10).join(lines))}"' if lines else "") + (f' data-terms="{e(chr(10).join(terms))}"' if terms else "")
+        card_why = '\n  <p class="card-why" data-card-why hidden></p>'
+    return f"""<a class="card" href="/articles/{a['slug']}/" data-article-card data-cat="{e(a['category'])}" data-search="{e(search)}"{why_src} style="--c:{color}">
   <div class="card-top">{icon_tile(a, color)}<span class="tag">{e(a['category'])}</span></div>
   <h3>{e(a['name'])}</h3>
-  <p>{e(plain(a['hy'].get('description', ''), 220))}</p>
+  <p>{e(plain(a['hy'].get('description', ''), 220))}</p>{card_why}
   <div class="card-meta">{len(a['references'])} references · 3 reading levels{' · <span class="interactive">Interactive walkthrough</span>' if a['slug'] in STEPWISE_FOR else ''}</div>
 </a>"""
 
@@ -747,7 +805,7 @@ def build_library(articles: list[dict]) -> str:
     chips = '<button class="chip" type="button" data-cat-chip="all" aria-pressed="true">All</button>' + "".join(
         f'<button class="chip" type="button" data-cat-chip="{e(c)}" aria-pressed="false">{e(c)}</button>' for c in cats
     )
-    cards = "".join(article_card(a) for a in articles)
+    cards = "".join(article_card(a, findable=True) for a in articles)
     return (
         head(f"Articles · {SITE_NAME}",
              "Free interventional radiology procedure guides for medical students and residents, at High Yield, Student, and Clinician depth.",
@@ -760,7 +818,7 @@ def build_library(articles: list[dict]) -> str:
     <p class="lede">{len(articles)} interventional radiology procedures, each written at three levels of depth. The same content as the app, free to read here.</p>
   </div>
   <div class="toolbar">
-    <input class="search" type="search" placeholder="Search procedures, specialties, authors" aria-label="Search articles" data-article-search>
+    <input class="search" type="search" placeholder="Search procedures or conditions, like fibroids or ascites" aria-label="Search guides by procedure or condition" data-article-search>
   </div>
   <div class="chips" style="margin-bottom:28px">{chips}</div>
   <div class="cards">{cards}</div>
@@ -1038,6 +1096,7 @@ def build_stepwise() -> str:
 {site_header("/stepwise/")}{body.strip()}
 
 {chr(10).join(scripts)}
+<script src="{asset('match.js')}" defer></script>
 <script src="{asset('search.js')}" defer></script>
 </body>
 </html>
@@ -1660,7 +1719,7 @@ def build_privacy() -> str:
         analytics = """
   <section>
     <h2>Visitor statistics</h2>
-    <p>We use Google Analytics to count visits: which pages are read, roughly where visitors are (country or city), what device and browser they use, and how they found the site. It sets cookies in your browser to tell new visits from returning ones. We never send it your email, your name or anything you type into a form, and we only look at the totals.</p>
+    <p>We use Google Analytics to count visits: which pages are read, which calculators, walkthroughs and reading levels are opened, roughly where visitors are (country or city), what device and browser they use, and how they found the site. It sets cookies in your browser to tell new visits from returning ones. We never send it your email, your name or anything you type into a form, and we only look at the totals.</p>
     <p>Google processes this data under its own policies: see <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. To opt out, block cookies for this site or install Google's <a href="https://tools.google.com/dlpage/gaoptout">Analytics opt-out add-on</a>.</p>
   </section>"""
     return (head(f"Privacy · {SITE_NAME}", "What the guidewIRe website collects and why.", "/privacy/")
@@ -1731,8 +1790,15 @@ def write_search_index(articles: list[dict], supply: list[dict], new_papers: lis
     """assets/search.json for the site-wide search (static/search.js): one entry per page worth finding."""
     idx = []
     for a in articles:
-        idx.append({"t": a["name"], "k": "Guide", "u": f"/articles/{a['slug']}/", "d": plain(a["hy"].get("description", ""), 110),
-                    "s": " ".join([a["category"], *authors_of(a["author"])])})
+        entry = {"t": a["name"], "k": "Guide", "u": f"/articles/{a['slug']}/", "d": plain(a["hy"].get("description", ""), 110),
+                 # d is the short line shown; s has the whole summary, so this finds what the library search finds
+                 "s": " ".join([a["category"], *authors_of(a["author"]), plain(a["hy"].get("description", ""), 10_000)])}
+        # Indications (i) and other names (a) let search.js find a guide by the problem it treats and say why it matched.
+        if indication_lines(a):
+            entry["i"] = indication_lines(a)
+        if guide_terms(a):
+            entry["a"] = guide_terms(a)
+        idx.append(entry)
     for it in supply:
         idx.append({"t": it.get("name", ""), "k": "Supply Room", "u": f"/supply-room/{it['_id']}/",
                     "d": it.get("subtitle") or plain(it.get("description", ""), 110),

@@ -1,0 +1,83 @@
+{
+ "name": "Uterine Artery Embolization",
+ "category": "GU",
+ "iconName": "",
+ "author": {
+  "author1": "Test Author, MD"
+ },
+ "hy": {
+  "description": "Placeholder summary for the condition search tests.",
+  "indications": [
+   "Symptomatic fibroids: heavy menstrual bleeding or bulk symptoms"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "student": {
+  "description": "Placeholder summary for the condition search tests.",
+  "indications": [
+   "Symptomatic fibroids: heavy menstrual bleeding or bulk symptoms",
+   "Other indications:\n- Adenomyosis\n- Postpartum hemorrhage"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "clinician": {
+  "description": "Placeholder summary for the condition search tests.",
+  "indications": [
+   "Symptomatic fibroids: heavy menstrual bleeding or bulk symptoms"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "equipment": [
+  "Placeholder catheter"
+ ],
+ "references": [
+  {
+   "pub": "Placeholder reference."
+  }
+ ]
+}
