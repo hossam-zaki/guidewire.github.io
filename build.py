@@ -1772,7 +1772,8 @@ def write_search_index(articles: list[dict], supply: list[dict], new_papers: lis
     idx = []
     for a in articles:
         entry = {"t": a["name"], "k": "Guide", "u": f"/articles/{a['slug']}/", "d": plain(a["hy"].get("description", ""), 110),
-                 "s": " ".join([a["category"], *authors_of(a["author"])])}
+                 # d is the short line shown; s has the whole summary, so this finds what the library search finds
+                 "s": " ".join([a["category"], *authors_of(a["author"]), plain(a["hy"].get("description", ""), 10_000)])}
         # Indications (i) and other names (a) let search.js find a guide by the problem it treats and say why it matched.
         if indication_lines(a):
             entry["i"] = indication_lines(a)
