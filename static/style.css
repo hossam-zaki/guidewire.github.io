@@ -889,6 +889,14 @@ main:focus { outline: none; }
 /* "Rehearse the steps" on the Technique section (static/rehearse.js) */
 .rehearse { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
   margin: 0 0 18px; padding: 12px 14px; border-radius: var(--r); background: var(--surface); }
+/* During a pass the bar stays in reach under the reading-level bar, however long the guide is. */
+.is-rehearsing .rehearse { position: sticky; top: 156px; z-index: 15; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
+.is-rehearsing ol.steps > li { scroll-margin: 240px 0 80px; }
+@media (max-width: 760px) {
+  .is-rehearsing .rehearse { top: 130px; padding: 8px 10px; gap: 6px; }
+  .is-rehearsing .rehearse .rh-status { flex-basis: 100%; font-size: 13px; }
+  .is-rehearsing .rehearse .chip { height: 34px; }
+}
 .rehearse .rh-status { margin: 0; font-size: 14px; flex: 1 1 240px; }
 .rehearse .rh-status:focus { outline: none; }
 .rehearse .rh-actions { display: flex; gap: 8px; flex-wrap: wrap; }

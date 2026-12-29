@@ -75,6 +75,8 @@ s[9].querySelector(".rh-cover").click();
 ok("tapping a cover shows that step", !s[9].classList.contains("rh-covered"));
 ok("nested bullets come back", s[9].querySelectorAll("ul li").length === 2);
 ok("progress 2 of 22", status() === "2 of 22 steps shown");
+pick("clinician");
+ok("tapping the current level keeps the pass going", status() === "2 of 22 steps shown" && s[2].classList.contains("rh-covered"));
 for (let i = 0; i < 25; i++) q("[data-rh-next]").click();
 ok("next button gone once all shown", q("[data-rh-next]").hidden);
 ok("asks to mark", status() === "All 22 shown. Mark each one to see your score.");

@@ -25,6 +25,11 @@ eq("progress when shown but unmarked", R.progressText(3, R.score([true, null, fa
   "All 3 shown. Mark each one to see your score.");
 eq("progress at the end is the score", R.progressText(2, R.score([true, true])), "You had both steps.");
 
+eq("one step, had", R.summaryText(R.score([true], [12])), "You had it.");
+eq("one step, missed", R.summaryText(R.score([false], [12])), "You missed it. Review step 12.");
+eq("one step, covered", R.progressText(0, R.score([null], [12])), "0 of 1 step shown");
+eq("one step, shown but unmarked", R.progressText(1, R.score([null], [12])), "Mark it to see your score.");
+
 eq("last time with date", R.lastText({ had: 9, total: 12, at: Date.UTC(2026, 11, 22, 15) }), "Last time: 9 of 12 steps (Dec 22)");
 eq("last time without a date", R.lastText({ had: 3, total: 4 }), "Last time: 3 of 4 steps");
 eq("nothing saved", R.lastText(null), "");

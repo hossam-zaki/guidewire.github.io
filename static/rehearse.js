@@ -32,13 +32,15 @@
 
   function summaryText(s) {
     if (!s.total) return "";
+    if (s.total === 1) return s.missed.length ? "You missed it. Review step " + s.missed[0] + "." : "You had it.";
     if (!s.missed.length) return s.total === 2 ? "You had both steps." : "You had all " + s.total + " steps.";
     return "You had " + s.had + " of " + s.total + " steps. Review step" +
       (s.missed.length === 1 ? " " : "s ") + listNumbers(s.missed) + ".";
   }
 
   function progressText(shown, s) {
-    if (shown < s.total) return shown + " of " + s.total + " steps shown";
+    if (shown < s.total) return shown + " of " + s.total + (s.total === 1 ? " step shown" : " steps shown");
+    if (!s.done && s.total === 1) return "Mark it to see your score.";
     if (!s.done) return "All " + s.total + " shown. Mark each one to see your score.";
     return summaryText(s);
   }
@@ -219,8 +221,10 @@
       startBtn.focus();
     });
     // Switching reading level shows other steps: end any pass and show that level's last result.
+    // Tapping the level already on screen changes nothing, so the pass carries on.
     document.querySelectorAll("[data-level-btn]").forEach(function (b) {
       b.addEventListener("click", function () {
+        if (items.length && currentLevel() === level) return;
         clear();
         startBtn.textContent = "Rehearse the steps";
         bar.querySelector("[data-rh-missed]").hidden = true;
