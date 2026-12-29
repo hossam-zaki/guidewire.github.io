@@ -87,6 +87,7 @@ ok("asks to mark", status() === "All 22 shown. Mark each one to see your score."
 const miss = [3, 6, 12, 20];
 s.forEach((li, i) => li.querySelector(`.rh-grade [data-g="${miss.includes(i + 1) ? 0 : 1}"]`).click());
 ok("score names missed steps", status() === "You had 18 of 22 steps. Review steps 3, 6, 12 and 20.");
+ok("nothing left for screen readers once scored", q("[data-rh-say]").textContent === "");
 ok("missed steps tinted", s[2].dataset.rh === "missed" && s[0].dataset.rh === "had");
 const rec = JSON.parse(w.localStorage.getItem("gw-rehearse:test-guide:clinician"));
 ok("full pass saved", rec.had === 18 && rec.total === 22 && typeof rec.at === "number");

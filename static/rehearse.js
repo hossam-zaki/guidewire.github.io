@@ -139,6 +139,7 @@
       again.dataset.missed = s.missed.join(",");
       section.classList.remove("is-rehearsing");
       status.textContent = summaryText(s);
+      if (say) say.textContent = "";
       // Go to the score once, when the last step is marked. Changing a mark afterwards updates
       // the score but leaves the reader at the step they're on.
       if (!finished) status.focus();
