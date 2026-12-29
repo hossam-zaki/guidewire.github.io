@@ -117,6 +117,16 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   g.location.hash = "#post";
   g.dispatchEvent(new g.HashChangeEvent("hashchange"));
   eq("guide: section link from the contents counts", data(g).recent[0].sec, "post");
+  // a phone on its side: a section link stops its heading 160px down, below a third of the screen
+  const tall = g.innerHeight;
+  g.innerHeight = 390;
+  const gcs = g.getComputedStyle;
+  g.getComputedStyle = (el) => (el.id === "overview" ? { scrollMarginTop: "160px" } : gcs.call(g, el));
+  ["overview", "workup", "equipment"].forEach((id, i) => { g.document.getElementById(id).getBoundingClientRect = () => ({ top: 160 + (i - 1) * 600 }); });
+  g.dispatchEvent(new g.Event("scroll")); await flush(g);
+  eq("guide: short screen records the section the link went to", data(g).recent[0].sec, "workup");
+  g.innerHeight = tall;
+  g.getComputedStyle = gcs;
   scrollTo(g, "technique"); await flush(g);
   carry = stored(g);
 

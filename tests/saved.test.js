@@ -56,6 +56,19 @@ eq("clear recent leaves saved", [G.clearRecent(d).recent, slugs(G.clearRecent(d)
 const renamed = G.visit(d, { s: "uae", n: "Uterine Fibroid Embolization", c: "GU" }, T);
 eq("visiting refreshes a saved guide's name", renamed.saved[0].n, "Uterine Fibroid Embolization");
 
+let sixty = null;
+for (let i = 0; i < 80; i++) sixty = G.toggleSave(sixty, { s: "g" + i, n: "G" + i, c: "GU" }, T + i);
+eq("saving many guides never drops an old one", [sixty.saved.length, G.isSaved(sixty, "g0")], [80, true]);
+
+// A saved guide's place outlasts the recent list.
+let far = G.setSection(G.visit(null, uae, T), "uae", "technique", T);
+far = G.toggleSave(far, uae, T);
+for (let i = 0; i < 12; i++) far = G.visit(far, { s: "g" + i, n: "G" + i, c: "GU" }, T + i);
+eq("saved guide has left the recent list", far.recent.some((x) => x.s === "uae"), false);
+eq("...but keeps its place", G.view(far, T).saved[0].sec, "technique");
+eq("...also when reopened", G.visit(far, uae, T).recent[0].sec, "technique");
+eq("Clear forgets the place too", G.view(G.clearRecent(far), T).saved[0].sec, "");
+
 // What the panel shows.
 let v = G.view(d, T + 6 * H);
 eq("saved guides listed", slugs(v.saved), ["uae", "tips"]);

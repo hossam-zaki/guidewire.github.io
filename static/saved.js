@@ -11,7 +11,7 @@
 (function () {
   "use strict";
   var KEY = "gw-guides";
-  var MAX_SAVED = 60, MAX_RECENT = 12, SHOW_RECENT = 6;
+  var MAX_SAVED = 1000, MAX_RECENT = 12, SHOW_RECENT = 6;  // MAX_SAVED only guards against junk data
   var SECTIONS = {
     overview: "Overview", workup: "Pre-procedural workup", equipment: "Equipment", technique: "Technique",
     post: "Post-procedural care", figures: "Figures", videos: "Videos", references: "References"
@@ -59,17 +59,21 @@
     var prev = find(d.recent, g.s);
     var entry = guideOf(g);
     entry.t = now;
-    if (prev && prev.sec) entry.sec = prev.sec;
-    d.recent = [entry].concat(without(d.recent, g.s)).slice(0, MAX_RECENT);
     var s = find(d.saved, g.s);
-    if (s) { s.n = entry.n; s.c = entry.c; if (entry.k) s.k = entry.k; }  // keep a renamed guide's name current
+    if (prev && prev.sec) entry.sec = prev.sec;
+    else if (s && s.sec) entry.sec = s.sec;
+    d.recent = [entry].concat(without(d.recent, g.s)).slice(0, MAX_RECENT);
+    if (s) { s.n = entry.n; s.c = entry.c; if (entry.k) s.k = entry.k; if (entry.sec) s.sec = entry.sec; }  // keep a renamed guide's name current
     return d;
   }
 
+  // A saved guide keeps its own copy of the place, so it outlasts the short recent list.
   function setSection(d, slug, sec, now) {
     d = normalize(d);
-    var r = find(d.recent, slug);
-    if (r && Object.prototype.hasOwnProperty.call(SECTIONS, sec)) { r.sec = sec; r.t = now; }
+    if (!Object.prototype.hasOwnProperty.call(SECTIONS, sec)) return d;
+    var r = find(d.recent, slug), s = find(d.saved, slug);
+    if (r) { r.sec = sec; r.t = now; }
+    if (s) s.sec = sec;
     return d;
   }
 
@@ -82,6 +86,8 @@
     } else {
       var entry = guideOf(g);
       entry.t = now;
+      var r = find(d.recent, g.s);
+      if (r && r.sec) entry.sec = r.sec;
       d.saved = [entry].concat(d.saved).slice(0, MAX_SAVED);
     }
     return d;
@@ -89,7 +95,7 @@
 
   function unsave(d, slug) { d = normalize(d); d.saved = without(d.saved, slug); return d; }
   function forget(d, slug) { d = normalize(d); d.recent = without(d.recent, slug); return d; }
-  function clearRecent(d) { d = normalize(d); d.recent = []; return d; }
+  function clearRecent(d) { d = normalize(d); d.recent = []; d.saved.forEach(function (x) { delete x.sec; }); return d; }
 
   // Drop guides that no longer exist and refresh names and categories from the page's own cards.
   function prune(d, guides) {
@@ -129,7 +135,7 @@
     }
     var saved = d.saved.map(function (x) {
       var r = find(d.recent, x.s);
-      return { s: x.s, n: x.n, c: x.c, k: x.k, sec: place(r), when: r ? ago(r.t, now) : "" };
+      return { s: x.s, n: x.n, c: x.c, k: x.k, sec: place(r) || place(x), when: r ? ago(r.t, now) : "" };
     });
     var recent = d.recent.filter(function (r) { return !find(d.saved, r.s); }).slice(0, SHOW_RECENT).map(function (r) {
       return { s: r.s, n: r.n, c: r.c, k: r.k, sec: place(r), when: ago(r.t, now) };
@@ -207,7 +213,7 @@
     window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
 
     // The section being read is the last one whose heading has passed a line a third of the way
-    // down the screen (below the sticky header and reading-level bar). Recorded only once the
+    // down the screen, or just under where section links stop (below the sticky header and reading-level bar). Recorded only once the
     // reader scrolls or follows a section link, never on load.
     var sections = Array.prototype.slice.call(document.querySelectorAll("article.prose > section[id]")).filter(function (s) {
       return Object.prototype.hasOwnProperty.call(SECTIONS, s.id);
@@ -220,7 +226,10 @@
     };
     var measure = function () {
       pending = false;
-      var line = window.innerHeight / 3, sec = null;
+      // On a short screen (a phone on its side) a third is above where a section link stops, so
+      // the line is never higher than that stop.
+      var stop = sections[0] ? parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0 : 0;
+      var line = Math.max(window.innerHeight / 3, stop + 8), sec = null;
       for (var i = 0; i < sections.length; i++) {
         if (sections[i].getBoundingClientRect().top <= line) sec = sections[i].id; else break;
       }
