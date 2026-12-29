@@ -71,8 +71,10 @@
   }
 
   // Where a word's best alternative is found in the text: -1 when none is. A longer typed word
-  // matches anywhere, as the search always has. These only match at the start of a word:
-  //   - three letters or fewer ("gi", "pe", "ivc"), so "gi" doesn't match the middle of "angiogram"
+  // matches anywhere, as the search always has. A short abbreviation from the list above ("gi", "pe",
+  // "ivc") only matches as a word of its own, so "gi" doesn't match "given" or "pe" "persistent".
+  // These only match at the start of a word:
+  //   - other words of three letters or fewer, which may still be half typed
   //   - equivalents nobody typed, so "kidney" (= renal) doesn't match "adrenal"
   //   - organs that hide in unrelated words: "adrenal", "delivery"
   var WHOLE = { renal: true, liver: true };
@@ -80,10 +82,15 @@
 
   function atStart(w, typed) { return w.length <= 3 || !typed || WHOLE[w] === true; }
 
+  function isAbbr(w) { return w.length <= 3 && Object.prototype.hasOwnProperty.call(BY_WORD, w); }
+  function fits(text, at, w, typed) {
+    if (isAbbr(w) && /[a-z0-9]/.test(text.charAt(at + w.length))) return false;
+    return !atStart(w, typed) || startsWord(text, at);
+  }
+
   function indexIn(text, w, typed) {
     var at = text.indexOf(w);
-    if (!atStart(w, typed)) return at;
-    while (at > 0 && !startsWord(text, at)) at = text.indexOf(w, at + 1);
+    while (at >= 0 && !fits(text, at, w, typed)) at = text.indexOf(w, at + 1);
     return at;
   }
 
@@ -100,6 +107,14 @@
   function all(text, words) {
     for (var i = 0; i < words.length; i++) if (find(text, words[i]) < 0) return false;
     return true;
+  }
+
+  // Like all(), for a guide: every word must be in its own text (name, category, summary, other names)
+  // or in one of its indications. Words picked from two different indications don't count, so a guide
+  // that mentions "GI malignancies" in one and "bleeding risk" in another isn't a "gi bleed" result.
+  function guide(text, lines, words) {
+    var rest = words.filter(function (w) { return find(text, w) < 0; });
+    return !rest.length || (lines || []).some(function (line) { return all(line, rest); });
   }
 
   // The line that best explains a match: the most query words found, then the shortest.
@@ -153,12 +168,12 @@
     var re = new RegExp(pats.join("|"), "g"), out = "", last = 0, m;
     while ((m = re.exec(plain))) {
       if (!m[0].length) { re.lastIndex++; continue; }
-      if (atStart(m[0], typed.indexOf(m[0]) >= 0) && !startsWord(plain, m.index)) { re.lastIndex = m.index + 1; continue; }
+      if (!fits(plain, m.index, m[0], typed.indexOf(m[0]) >= 0)) { re.lastIndex = m.index + 1; continue; }
       out += esc(text.slice(last, m.index)) + "<mark>" + esc(text.slice(m.index, m.index + m[0].length)) + "</mark>";
       last = m.index + m[0].length;
     }
     return out + esc(text.slice(last));
   }
 
-  G.GWMatch = { norm: norm, parse: parse, find: find, all: all, bestLine: bestLine, snippet: snippet, mark: mark, esc: esc, GROUPS: GROUPS };
+  G.GWMatch = { norm: norm, parse: parse, find: find, all: all, guide: guide, bestLine: bestLine, snippet: snippet, mark: mark, esc: esc, GROUPS: GROUPS };
 })();

@@ -52,7 +52,7 @@
       loading = fetch(base + "/assets/search.json").then(function (r) { return r.json(); }).then(function (data) {
         index = data.map(function (x) {
           return Object.assign({ nt: norm(x.t), ns: norm(x.t + " " + x.d + " " + x.s + " " + (x.a || []).join(" ")),
-                                 ni: norm((x.i || []).join(" \n ")) }, x);
+                                 ni: (x.i || []).map(norm) }, x);
         });
       }).catch(function () { index = []; });
     }
@@ -62,13 +62,13 @@
   // words: one list of equivalent spellings per typed word (GWMatch.parse). A guide's indications
   // count as much as its summary, so "hemoptysis" finds the guide that treats it.
   function score(x, words) {
+    if (!M.guide(x.ns, x.ni, words)) return null;
     var total = 0;
     for (var i = 0; i < words.length; i++) {
       var w = words[i], at = M.find(x.nt, w);
       if (at === 0) total += 12;
       else if (at > 0) total += x.nt.charAt(at - 1) === " " ? 9 : 5;
-      else if (M.find(x.ns, w) >= 0 || M.find(x.ni, w) >= 0) total += 2;
-      else return null;
+      else total += 2;
     }
     return total + (x.k === "Guide" ? 2 : 0) - x.t.length / 100;
   }
