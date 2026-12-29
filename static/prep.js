@@ -113,10 +113,12 @@
         newDay(null);
         restore();
       });
-      window.addEventListener("beforeprint", function () { if (newDay(null)) sync(); });
+      window.addEventListener("beforeprint", function () { if (newDay(null)) restore(); });
+      // Left on screen past midnight: clear yesterday's ticks without waiting for a tap.
+      if (window.setInterval) window.setInterval(function () { if (newDay(null)) restore(); }, 30000);
     }
     if (typeof document !== "undefined" && document.addEventListener) {
-      document.addEventListener("visibilitychange", function () { if (!document.hidden && newDay(null)) sync(); });
+      document.addEventListener("visibilitychange", function () { if (!document.hidden && newDay(null)) restore(); });
     }
 
     var print = root.querySelector("[data-pc-print]");

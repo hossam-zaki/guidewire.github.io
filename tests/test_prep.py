@@ -31,16 +31,23 @@ class RenderList(unittest.TestCase):
     def test_no_boxes_without_check(self):
         self.assertNotIn("pc-box", build.render_list(["Labs: CBC", "Consent"]))
 
-    def test_boxes_numbered_skipping_labels_and_callouts(self):
+    def test_boxes_skip_labels_and_callouts(self):
         html = build.render_list(["Labs: CBC", "Medications:", "Hold warfarin", "Pearl: ask about allergies",
                                   "Imaging\n- MRI\n- Ultrasound"], "pc-check", check="workup-hy")
         self.assertEqual(html.count('class="pc-box"'), 3)
-        for n in (1, 2, 3):
-            self.assertIn(f'data-check="workup-hy-{n}"', html)
+        ids = re.findall(r'data-check="(workup-hy-[0-9a-f]{8})"', html)
+        self.assertEqual(len(set(ids)), 3)
         self.assertIn('<li class="list-label">Medications:</li>', html)
         self.assertIn('<li data-grouped class="callout callout-pearl"><strong>Pearl:</strong>', html)
         # the box is the item's first child, so prep.js can find the item it belongs to
-        self.assertIn('<li data-grouped><input type="checkbox" class="pc-box" data-check="workup-hy-2"', html)
+        self.assertIn('<li data-grouped><input type="checkbox" class="pc-box" data-check="' + ids[1] + '"', html)
+
+    def test_ids_follow_the_text_not_the_position(self):
+        ids = lambda items: re.findall(r'data-check="([^"]+)"', build.render_list(items, check="equipment"))
+        before, after = ids(["Sheath", "Snare"]), ids(["Microwire", "Sheath", "Snare (15 mm)"])
+        self.assertEqual(after[1], before[0])      # moved, same item: its tick stays with it
+        self.assertNotIn(before[1], after)         # edited: its tick is dropped
+        self.assertEqual(len(set(ids(["Gauze", "Gauze"]))), 2)  # the same line twice still gets two ids
 
     def test_label_is_escaped_first_line(self):
         html = build.render_list(['Check "INR" < 1.5\n- repeat if on warfarin'], check="x")

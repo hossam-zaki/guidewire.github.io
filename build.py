@@ -270,12 +270,13 @@ def render_item(text: str) -> str:
 
 def render_list(items: list, cls: str = "", ordered: bool = False, check: str = "") -> str:
     """A guide's list. With check (the case prep sheet), each item but a label or callout gets a tick box
-    whose data-check is check plus the item's number, for static/prep.js."""
+    whose data-check is check plus a hash of the item's text, for static/prep.js: if the guide is edited
+    during the day, a saved tick can't move to a different item."""
     if not items:
         return '<p class="muted">Not specified.</p>'
     tag = "ol" if ordered else "ul"
     c = f' class="{cls}"' if cls else ""
-    out, grouped, n = [], False, 0
+    out, grouped, ids = [], False, []
     for i in items:
         t = str(i).strip()
         if "\n" not in t and t.endswith(":"):
@@ -286,8 +287,10 @@ def render_list(items: list, cls: str = "", ordered: bool = False, check: str = 
         else:
             li = render_item(t)
             if check and t and not callout_attr(t.splitlines()[0]):  # a Pearl: or Warning: is advice, not a to-do
-                n += 1
-                box = (f'<input type="checkbox" class="pc-box" data-check="{e(check)}-{n}" '
+                key = hashlib.sha1(t.encode("utf-8")).hexdigest()[:8]
+                ids.append(key)
+                key += f"-{ids.count(key)}" if ids.count(key) > 1 else ""  # the same line twice in one list
+                box = (f'<input type="checkbox" class="pc-box" data-check="{e(check)}-{key}" '
                        f'aria-label="{e(plain(t.splitlines()[0], 90))}">')
                 li = re.sub(r"^<li([^>]*)>", lambda m: f"<li{m.group(1)}>{box}", li, count=1)
             out.append(li.replace("<li", '<li data-grouped', 1) if grouped else li)
