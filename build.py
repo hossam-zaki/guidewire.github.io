@@ -1268,29 +1268,36 @@ QUIZ_PATH = "quiz"  # /supply-room/quiz/; main() checks no Supply Room item uses
 # Devices whose use line is too general to be wrong for a neighbor ("Versatile all-purpose wire",
 # "Workhorse PTA balloon", "Calcified lesions"). It can be the answer, never a wrong choice.
 QUIZ_GENERAL_USE = {
-    "bmw", "glidewire_advantage", "magic_torque", "roadrunner",                             # wires
+    "bmw", "glidewire_advantage", "magic_torque", "roadrunner", "v18_control",              # wires
     "cobra", "headhunter", "mikaelsson", "mpa", "rim", "sos_omni",                          # catheters
     "advance", "charger", "conquest", "cutting_balloon", "mustang", "powerflex", "sterling",  # balloons
     "long_sheath", "micropuncture_kit", "standard_sheath", "valve_controlled",              # sheaths
     "pigtail_drain", "lava", "pushable_coils",                                              # drains, embolics
     "clottriever", "flowtriever", "indigo",                                                 # thrombectomy
     "balloon_expandable", "covered_stent", "self_expanding_peripheral",                     # stents
+    "rosch_uchida", "tips_stent",  # TIPS: balloons, sheaths, needles and bare stents are all used in one
 }
 # Devices whose use lines are true of each other.
 QUIZ_SAME_USE = [
     {"amplatz_extra_stiff", "amplatz_super_stiff", "lunderquist", "rosen", "bentson", "glidewire_advantage"},
     {"glidewire", "roadrunner", "astato", "bmw", "fielder", "nitrex", "pilot", "runthrough", "sv5", "v18_control"},
+    {"glidewire_advantage", "astato", "fielder", "nitrex", "pilot"},
+    {"glidewire", "rosen", "wholey"},
     {"cobra", "headhunter", "mikaelsson", "mpa", "rim", "simmons_1", "simmons_2", "simmons_3", "sos", "sos_omni"},
     {"omni_flush", "pigtail", "simmons_1", "simmons_2", "simmons_3", "sos"},
     {"large_bore", "long_sheath", "valve_controlled"},
+    {"peel_away", "large_bore"},
+    {"peel_away", "picc", "temp_dialysis", "tunneled_cvc"},
     {"chiba", "micropuncture_kit"},
     {"pigtail_drain", "nephrostomy", "biliary_drain"},
+    {"abscess_drain", "nephrostomy"},
     {"embospheres", "sakura_beads"},
     {"embospheres", "obsidio"},
     {"biliary_drain", "balloon_expandable", "bare_metal_stent", "covered_stent", "self_expanding_peripheral", "viabahn"},
     {"biliary_drain", "chiba"},
     {"balloon_expandable", "bare_metal_stent", "self_expanding_peripheral", "tips_stent"},
     {"covered_stent", "rosch_uchida", "tips_stent", "viabahn"},
+    {"dcb", "self_expanding_peripheral"},  # the pictured stent, Zilver PTX, is drug-coated
     {"flow_stasis", "perclose"},
 ]
 # Devices whose names fit each other's photo: a kind of device and an example of it, or two kinds
@@ -1300,6 +1307,8 @@ QUIZ_SAME_NAME = [
     {"balloon_expandable", "covered_stent"},
     {"covered_stent", "self_expanding_peripheral", "tips_stent", "viabahn"},
     {"large_bore", "long_sheath", "standard_sheath", "valve_controlled"},
+    {"long_sheath", "steerable_sheath"},
+    {"large_bore", "peel_away"},
     {"abscess_drain", "biliary_drain", "nephrostomy", "pigtail_drain"},
     {"detachable_coils", "pushable_coils"},
     {"simmons_1", "simmons_2", "simmons_3", "sos", "sos_omni"},

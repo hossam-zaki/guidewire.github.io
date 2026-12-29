@@ -145,7 +145,7 @@
   // Scroll just enough to show what was added below, so the keys never answer a question off screen.
   function reveal(box) {
     var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (box.scrollIntoView) box.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    if (box.scrollIntoView) box.scrollIntoView({ block: "nearest", behavior: calm ? "instant" : "smooth" });
   }
 
   function verdict(ok, text) {
@@ -289,6 +289,7 @@
   // 1 to 4 answer the question on screen; Enter moves on once both are answered.
   document.addEventListener("keydown", function (ev) {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.repeat) return;  // a held key would answer the next question too
     var t = ev.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
     if (document.querySelector(".gw-search:not([hidden]), dialog[open]")) return;

@@ -177,6 +177,12 @@ w.document.body.appendChild(input);
 input.dispatchEvent(new w.KeyboardEvent("keydown", { key: "1", bubbles: true }));
 eq("typing a 1 in a box answers nothing", steps(w).length, 1);
 
+// ---------- A held key answers one question, not the next one too ----------
+w = open();
+w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "1", bubbles: true }));
+w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "1", bubbles: true, repeat: true }));
+eq("held key leaves the use question open", [steps(w).length, $(w, ".quiz-explain")], [2, null]);
+
 // ---------- Device text is shown as text, never as markup ----------
 const evil = DATA.map((x, i) => i === 0 ? { ...x, name: "<img src=x onerror=alert(1)>Wire" } : x);
 const html2 = HTML.replace(/(data-quiz-data>)[\s\S]*?(<\/script>)/, (m, a, b) => a + JSON.stringify(evil).replace(/<\//g, "<\\/") + b);
