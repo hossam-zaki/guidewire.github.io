@@ -48,9 +48,11 @@
     return null;
   }
 
-  function init(root, storage, now) {
+  // clock: returns the current Date (the tests pass their own).
+  function init(root, storage, clock) {
+    clock = clock || function () { return new Date(); };
     var slug = root.getAttribute("data-prep");
-    var day = today(now);
+    var day = today(clock());
     var boxes = Array.prototype.slice.call(root.querySelectorAll(".pc-box"));
     var clear = root.querySelector("[data-pc-clear]");
 
@@ -65,12 +67,24 @@
       if (clear) clear.hidden = ids.length === 0;
     }
 
+    // A sheet left open past midnight starts clean too, keeping only the box just ticked (if any).
+    function newDay(keep) {
+      var d = today(clock());
+      if (d === day) return false;
+      day = d;
+      boxes.forEach(function (b) { if (b !== keep) b.checked = false; });
+      return true;
+    }
+
     var saved = readTicks(storage, slug, day);
     boxes.forEach(function (b) { b.checked = saved.indexOf(b.getAttribute("data-check")) !== -1; });
     sync();
 
     root.addEventListener("change", function (ev) {
-      if (ev.target && ev.target.classList && ev.target.classList.contains("pc-box")) sync();
+      if (ev.target && ev.target.classList && ev.target.classList.contains("pc-box")) {
+        if (newDay(ev.target)) ev.target.checked = true;  // yesterday's tick tapped today: ticked for today
+        sync();
+      }
     });
     // Tapping an item's text ticks it too, except on a link (a Supply Room device) or the box itself.
     root.addEventListener("click", function (ev) {
@@ -79,7 +93,7 @@
       var li = itemFor(t, root);
       if (!li) return;
       var box = li.firstElementChild;
-      box.checked = !box.checked;
+      box.checked = newDay(null) || !box.checked;
       sync();
     });
     if (clear) {
@@ -87,6 +101,10 @@
         boxes.forEach(function (b) { b.checked = false; });
         sync();
       });
+    }
+
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("visibilitychange", function () { if (!document.hidden && newDay(null)) sync(); });
     }
 
     var print = root.querySelector("[data-pc-print]");

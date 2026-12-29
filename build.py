@@ -285,7 +285,7 @@ def render_list(items: list, cls: str = "", ordered: bool = False, check: str = 
             grouped = True
         else:
             li = render_item(t)
-            if check and not callout_attr(t.splitlines()[0]):  # a Pearl: or Warning: is advice, not a to-do
+            if check and t and not callout_attr(t.splitlines()[0]):  # a Pearl: or Warning: is advice, not a to-do
                 n += 1
                 box = (f'<input type="checkbox" class="pc-box" data-check="{e(check)}-{n}" '
                        f'aria-label="{e(plain(t.splitlines()[0], 90))}">')
@@ -1353,8 +1353,10 @@ def peri_summary(name: str) -> str:
             continue
         b = p["bleeding"]
         r = PERI["risk"].get(b["risk"]) or PERI["risk"]["unclassified"]
-        rows = [("Bleeding risk", r["label"]), ("Labs", r.get("screening", "")),
-                ("INR", r.get("inr", "")), ("Platelets", r.get("platelets", ""))]
+        rows = [("Bleeding risk", r["label"])]
+        # The thresholds carry their own flag. "Not named" has no numbers and says to use one of the others.
+        if r.get("verified") or not (r.get("inr") or r.get("platelets")):
+            rows += [("Labs", r.get("screening", "")), ("INR", r.get("inr", "")), ("Platelets", r.get("platelets", ""))]
         if b.get("note"):
             rows.append(("Note", b["note"]))
         a = p.get("antibiotics") or {}
@@ -1365,9 +1367,13 @@ def peri_summary(name: str) -> str:
             text = word + "." if summary.rstrip(".").lower() in ("yes", "no") else summary
             if a.get("first"):
                 text += f" First choice: {a['first']}."
-            if a.get("allergy"):
-                text += f" {a['allergy']}"
-            rows.append(("Antibiotics", text.strip()))
+            # As on the Guidelines page: the listed regimens, then the allergy line and the note, word for word.
+            after = " ".join(x for x in (a.get("allergy"), a.get("note")) if x)
+            if a.get("other"):
+                rows += [("Antibiotics", text.strip()), ("Other options" if a.get("first") else "Options", "; ".join(a["other"])),
+                         ("Allergy and notes", after)]
+            else:
+                rows.append(("Antibiotics", f"{text} {after}".strip()))
             cites.append(f'{src[a["src"]["doc"]]["short"]} {a["src"]["loc"]}')
         dl = "".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in rows if v)
         blocks.append(f"""<div class="pc-peri-proc">

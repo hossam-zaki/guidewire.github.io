@@ -115,7 +115,7 @@ eq("today() pads month and day", P.today(new Date(2027, 0, 5)), "2027-01-05");
 {
   const s = storage();
   const pg = page();
-  P.init(pg.root, s, DAY1);
+  P.init(pg.root, s, () => DAY1);
   eq("fresh page: nothing ticked", pg.root.querySelectorAll(".pc-box").filter((b) => b.checked).length, 0);
   eq("fresh page: Clear ticks hidden", pg.clear.hidden, true);
   eq("fresh page: nothing stored", s.getItem("gw-prep:uae"), null);
@@ -143,7 +143,7 @@ eq("today() pads month and day", P.today(new Date(2027, 0, 5)), "2027-01-05");
 
   // reload the same day
   const pg2 = page();
-  P.init(pg2.root, s, new Date(2026, 11, 26, 21, 0));
+  P.init(pg2.root, s, () => new Date(2026, 11, 26, 21, 0));
   eq("reload the same day restores ticks", ["labs", "imaging", "sheath", "student"].map((k) => pg2.box(k).checked), [false, true, true, true]);
   eq("restored items are marked done", pg2.items.imaging.classList.contains("pc-done"), true);
   eq("Clear ticks shows after reload", pg2.clear.hidden, false);
@@ -156,34 +156,58 @@ eq("today() pads month and day", P.today(new Date(2027, 0, 5)), "2027-01-05");
   // ticks don't carry over to tomorrow
   pg2.box("labs").click();
   const pg3 = page();
-  P.init(pg3.root, s, DAY2);
+  P.init(pg3.root, s, () => DAY2);
   eq("next day starts clean", pg3.root.querySelectorAll(".pc-box").some((b) => b.checked), false);
   eq("next day: yesterday's ticks deleted", s.getItem("gw-prep:uae"), null);
 
   // another guide's ticks are separate
   s.setItem("gw-prep:pae", JSON.stringify({ d: "2026-12-27", c: ["workup-hy-1"] }));
   const pg4 = page();
-  P.init(pg4.root, s, DAY2);
+  P.init(pg4.root, s, () => DAY2);
   eq("another guide's ticks don't show here", pg4.box("labs").checked, false);
+}
+
+// ---------- a sheet left open past midnight ----------
+{
+  const s = storage();
+  const pg = page();
+  let now = DAY1;
+  P.init(pg.root, s, () => now);
+  pg.box("labs").click();
+  pg.box("imaging").click();
+  now = DAY2;
+  pg.box("sheath").click();
+  eq("after midnight, yesterday's ticks go and the new one stays", ["labs", "imaging", "sheath"].map((k) => pg.box(k).checked), [false, false, true]);
+  eq("...stored under the new day", saved(s), { d: "2026-12-27", c: ["equipment-1"] });
+}
+{
+  const s = storage();
+  const pg = page();
+  let now = DAY1;
+  P.init(pg.root, s, () => now);
+  pg.box("labs").click();
+  now = DAY2;
+  pg.items.labs.children[1].dispatch("click", pg.items.labs.children[1]);
+  eq("tapping yesterday's ticked item ticks it for today", saved(s), { d: "2026-12-27", c: ["workup-hy-1"] });
 }
 
 // ---------- level and print ----------
 {
   const s = storage();
   const pg = page();
-  P.init(pg.root, s, DAY1);
+  P.init(pg.root, s, () => DAY1);
   eq("opens at High Yield with nothing stored", pg.levels.map((b) => b.getAttribute("aria-selected")), ["true", "false", "false"]);
   pg.levels[2].click();
   eq("picking a level remembers it for prep sheets", s.getItem("gw-prep-level"), "clinician");
   eq("the full guide's level key is untouched", s.getItem("gw-level"), null);
 
   const pg2 = page();
-  P.init(pg2.root, s, DAY1);
+  P.init(pg2.root, s, () => DAY1);
   eq("next prep sheet opens at the remembered level", pg2.levels.map((b) => b.getAttribute("aria-selected")), ["false", "false", "true"]);
 
   s.setItem("gw-prep-level", "nonsense");
   const pg3 = page();
-  P.init(pg3.root, s, DAY1);
+  P.init(pg3.root, s, () => DAY1);
   eq("an unknown stored level is ignored", pg3.levels[0].getAttribute("aria-selected"), "true");
 
   let printed = 0;
@@ -198,7 +222,7 @@ eq("today() pads month and day", P.today(new Date(2027, 0, 5)), "2027-01-05");
   const bad = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); }, removeItem: () => { throw new Error("blocked"); } };
   const pg = page();
   let ok = true;
-  try { P.init(pg.root, bad, DAY1); pg.box("labs").click(); pg.levels[1].click(); } catch (err) { ok = false; }
+  try { P.init(pg.root, bad, () => DAY1); pg.box("labs").click(); pg.levels[1].click(); } catch (err) { ok = false; }
   eq("blocked storage: page still works", ok && pg.box("labs").checked, true);
 }
 

@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -67,6 +68,31 @@ class PeriSummary(unittest.TestCase):
         self.assertIn("Low bleeding risk", html)
         self.assertIn("Transfuse if under 20 x10^9/L.", html)
         self.assertIn("<dt>Antibiotics</dt><dd>Recommended. First choice: Cefazolin 1-2 g IV.", html)
+
+    def test_antibiotics_say_what_the_guidelines_page_says(self):
+        # Regimens, allergy line and note, word for word: an allergy drug alone would read as the whole plan.
+        procs = {p["id"]: p for p in PERI["procedures"]}
+        for name, ids in PERI["guides"].items():
+            html = build.peri_summary(name)
+            for a in (procs[i]["antibiotics"] for i in ids):
+                for text in [*a.get("other", []), a.get("allergy", ""), a.get("note", "")]:
+                    self.assertIn(build.e(text), html, name)
+        html = build.peri_summary("Acute Deep Venous Thrombosis")
+        self.assertIn("No routine prophylaxis. Vancomycin if penicillin-allergic. "
+                      "Cefazolin 1-2 g IV can be given to high-risk patients.", html)
+
+    def test_unverified_thresholds_are_left_out(self):
+        peri = json.loads(json.dumps(build.PERI))
+        peri["risk"]["low"]["verified"] = False
+        with mock.patch.object(build, "PERI", peri):
+            html = build.peri_summary("Uterine Artery Embolization")
+        self.assertIn("Low bleeding risk", html)
+        self.assertNotIn("<dt>INR</dt>", html)
+        self.assertNotIn("<dt>Platelets</dt>", html)
+
+    def test_blank_item_does_not_break_the_list(self):
+        html = build.render_list(["Labs", "  ", "Imaging"], "pc-check", check="workup-hy")
+        self.assertEqual(html.count('class="pc-box"'), 2)
 
     def test_unverified_values_are_left_out(self):
         saved = json.loads(json.dumps(build.PERI))
