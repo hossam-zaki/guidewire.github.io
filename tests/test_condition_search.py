@@ -156,6 +156,12 @@ class FullBuild(unittest.TestCase):
         self.assertNotIn("i", g)
         self.assertNotIn("a", g)
 
+    def test_index_has_the_whole_summary(self):
+        # The result shows a short line, but a word further on still finds the guide, as in the library.
+        g = self.guide("Placeholder Guide Without Indications")
+        self.assertNotIn("zebrafish", g["d"])
+        self.assertIn("zebrafish", g["s"])
+
     def test_index_size_reasonable(self):
         # Indications add a little to the file every visitor downloads on first search.
         self.assertLess((self.out / "assets" / "search.json").stat().st_size, 400_000)

@@ -169,6 +169,9 @@ async function search(q) {
     ["GI bleeding embolization", "Placeholder Embolization Guide"]);
   eq("site search: papers come after the site's own pages", r.findIndex((x) => / paper$/.test(x.k)) >= 2, true);
 
+  r = await search("zebrafish");
+  eq("site search: a word late in the summary finds the guide", r.map((x) => x.t), ["Placeholder Guide Without Indications"]);
+
   r = await search("ascites knee");
   eq("site search: nothing for words that don't meet", r.length, 0);
 

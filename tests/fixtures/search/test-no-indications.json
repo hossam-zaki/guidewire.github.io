@@ -6,7 +6,7 @@
   "author1": "Test Author, MD"
  },
  "hy": {
-  "description": "Placeholder summary for the condition search tests.",
+  "description": "Placeholder summary for the condition search tests. It runs well past the short line that search results show, so that a word near its end, such as zebrafish, is still searched.",
   "indications": [],
   "contraindications": [
    "Placeholder contraindication"
