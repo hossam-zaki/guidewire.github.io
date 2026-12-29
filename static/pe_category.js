@@ -87,7 +87,8 @@
       case "hestia":
         return HESTIA.map(function (t, n) { return hestia(n, t); }).join("");
       case "bova":
-        return toggle("sbp100", "Systolic BP 90–100", "+2") + toggle("bovaTroponin", "Troponin elevated", "+2") +
+        return toggle("sbp100", "Systolic BP 90–99", "+2") + toggle("sbpExactly100", "Systolic BP exactly 100", "+2") +
+          toggle("bovaTroponin", "Troponin elevated", "+2") +
           toggle("bovaRv", "RV dysfunction", "+2") + toggle("hr110", "Heart rate ≥110", "+1");
       default:
         return toggle("ageOver80", "Age over 80") + toggle("cancer", "Cancer") +

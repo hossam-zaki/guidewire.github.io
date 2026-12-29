@@ -39,6 +39,13 @@ eq("SpO2 <90% rules out no compromise",
   label([...sym, ["spo2Under90", true], ["scoreConfirmed", true], ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]]), "C1R");
 eq("PESI waits for age", run([...sym, ["scoreType", "pesi"]]).scoreReady, false);
 eq("PESI 90 is elevated", run([...sym, ["scoreType", "pesi"], ["age", 80], ["male", true]]).score.text, "90 · class III");
+for (const next of [null, 121]) {
+  const d = run([...sym, ["scoreType", "pesi"], ["age", 85], ["age", next]]);
+  eq("age 85 then " + next + " no longer counts as over 80", [d.inputs.ageOver80, d.scoreReady], [false, false]);
+}
+const bova = [...sym, ["scoreType", "bova"], ["scoreConfirmed", true], ["subsegmental", false]];
+eq("SBP exactly 100 alone in Bova stays B2", label([...bova, ["sbpExactly100", true]]), "B2");
+eq("SBP 90–99 in Bova also counts in sPESI", run([...bova, ["sbp100", true]]).othersElevated.map((s) => s.name), ["sPESI"]);
 eq("Bova RV fills the RV step", run([...sym, ["scoreType", "bova"], ["bovaRv", true]]).inputs.rv, "yes");
 eq("Hestia elevates under sPESI", run([...sym, ["hestia2", true]]).othersElevated.map((s) => s.name), ["Hestia"]);
 
