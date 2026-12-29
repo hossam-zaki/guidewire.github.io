@@ -454,7 +454,7 @@ a.chip:hover { color: var(--text); background: var(--surface-2); }
 
 /* ---------- homepage: library first ---------- */
 .hero-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 2px 0; font-size: 15px; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .btn-lg { padding: 0 28px; font-size: 17px; }
 .hero-signup { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--divider); max-width: 520px; }
 .hero-signup-label { margin: 0 0 12px; color: var(--text-2); font-size: 15px; }
@@ -917,3 +917,10 @@ main:focus { outline: none; }
   .prose::after { content: "From guidewIRe (guidewireapp.com). For educational purposes only."; display: block; margin-top: 12px;
     font-size: 9pt; color: #444; }
 }
+
+/* Library search: why a guide matched a condition ("Indication: massive hemoptysis") */
+.card .card-why { -webkit-line-clamp: 2; font-size: 13px; color: var(--text-2);
+  border-left: 2px solid var(--c); padding-left: 10px; }
+.card .card-why[hidden] { display: none; }
+.card .card-why .why { color: var(--text); font-weight: 600; }
+.card .card-why mark { background: none; color: var(--teal-bright); font-weight: 600; }

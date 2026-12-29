@@ -18,6 +18,13 @@ It needs one repository secret, `FIREBASE_SERVICE_ACCOUNT`: the full JSON of a
 Firebase service-account key (Firebase console → Project settings → Service
 accounts → Generate new private key). Never commit the key file itself.
 
+## Tests
+
+`.github/workflows/tests.yml` runs the tests on every pull request, with no secrets.
+To run the Python ones yourself: `python3 -m unittest discover -s tests -t .`
+It leaves out `tests/calculators_vs_app.test.js`, which needs the private app repo, so
+run that by hand after a sync (see "Keeping in step with the app").
+
 ## Build locally
 
 ```bash
@@ -59,6 +66,16 @@ section) and also needs "Anyone with the link".
   Device photos (`assets/supply-photos/`, copied from the app by
   `sync_from_app.py`) show on the cards and item pages; each item page credits
   the image's owner and links to the page it came from (`sources.json`).
+- Search by condition: the library search box and the site-wide search (⌘K) also
+  match each guide's indications, from all three reading levels, and the other
+  names its Guidelines procedures list in `static/periprocedural.json` (TACE,
+  ascites, BPH). A guide found that way shows the indication that matched.
+  `static/match.js` holds the word matching both use, including a short list of
+  plain equivalents (bleed = hemorrhage, GI = gastrointestinal, HCC =
+  hepatocellular carcinoma). Add to that list only spellings, abbreviations and
+  organ adjectives. Check it with `node tests/match.test.js` and
+  `python3 -m unittest tests.test_condition_search`; `tests/condition_search_dom.test.js`
+  runs the real pages in jsdom (`npm install --no-save jsdom` first).
 - `stepwise/`: IR Stepwise, the interactive walkthroughs published at
   `/stepwise/`. This repo is its only home (see `stepwise/README.md`). Articles with a matching walkthrough
   link to it via `STEPWISE_PROCS` in `build.py`.
@@ -157,7 +174,16 @@ What gets recorded:
   own enhanced measurement, which also counts scrolls and outbound clicks);
 - `sign_up` when an email sign-up saves, with `method` set to the form it came
   from (`hero`, `footer`, `library`, or `article:<slug>`);
-- `contributor_application` when the /contribute/ form saves, with its `role`.
+- `contributor_application` when the /contribute/ form saves, with its `role`;
+- `calculator_open` with the `calculator` picked (never the inputs or the score);
+- `stepwise_open` with the IR Stepwise `procedure` opened (`uae`, `pae`, ...);
+- `level_select` with the reading `level` picked on a guide (`hy`, `student`,
+  `clinician`).
+
+GA4 counts these events straight away, but shows their details in reports only
+once each is registered: Admin → Custom definitions → Create custom dimension,
+scope **Event**, with the event parameter `calculator`, `procedure`, `level`,
+`method` or `role`. It fills in from that day on, not for earlier visits.
 
 No emails or names are ever sent to Analytics. Visits from `localhost` aren't
 counted, so local builds don't skew the numbers. Where to look: **Reports →

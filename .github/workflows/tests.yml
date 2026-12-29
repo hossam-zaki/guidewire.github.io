@@ -1,0 +1,46 @@
+# Runs the site's tests on every pull request.
+#
+# Needs no secrets and installs nothing: the tests use saved data, not Firestore. They don't
+# build the site; that happens in deploy.yml after a merge to main.
+#
+# tests/calculators_vs_app.test.js is left out because it reads the private app repo. Run it by
+# hand after sync_from_app.py (see README.md).
+name: Tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Site tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"   # same as deploy.yml
+
+      - name: Python tests
+        run: python -m unittest discover -s tests -t .
+
+      # Every tests/*.test.js, so a new file is picked up without a change here.
+      - name: JavaScript tests
+        if: ${{ !cancelled() }}
+        run: |
+          failed=0
+          for f in tests/*.test.js; do
+            [ "$f" = tests/calculators_vs_app.test.js ] && continue
+            echo "== $f"
+            node "$f" || { echo "::error file=$f::$f failed"; failed=1; }
+          done
+          exit $failed
