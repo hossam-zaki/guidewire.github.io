@@ -1,14 +1,14 @@
 /* Name that device: the Supply Room photo quiz at /supply-room/quiz/.
 
    Each question shows one device photo and asks two things: what the device is (four names)
-   and what it's for (four uses). The devices, their photos and their uses come from the
+   and which description fits (four, "use" in the data). The devices, photos and descriptions come from the
    Supply Room data, written into the page by build.py (build_supply_quiz), so the quiz never
    says anything the Supply Room pages don't.
 
    Wrong choices are picked so the photo is a fair test: names come from the same shelf first
    (a catheter photo gets catheter names) but never a sibling that only differs by a size or a
-   number (Simmons 1 / Simmons 2), and uses come from other kinds of device. Each device also
-   lists the ones whose name or use would be right for it too (notName, notUse, from the
+   number (Simmons 1 / Simmons 2), and descriptions come from other kinds of device. Each device also
+   lists the ones whose name or description would be right for it too (notName, notUse, from the
    QUIZ_ lists in build.py); those are never offered as wrong. Nothing is saved. */
 (function () {
   "use strict";
@@ -61,7 +61,7 @@
     return shuffle([q].concat(wrong), rand).map(function (x) { return { text: x.name, right: x === q }; });
   }
 
-  // Three wrong uses for item q, from devices of another subcategory (same category first, so
+  // Three wrong descriptions for item q, from devices of another subcategory (same category first, so
   // the choices sound alike), never one that reads the same as the right answer.
   function useChoices(q, all, rand) {
     rand = rand || Math.random;
@@ -190,9 +190,9 @@
       a.name = ok;
       nameStep.appendChild(verdict(ok, ok ? q.name + "." : "The answer is " + q.name + "."));
       step = "use";
-      var useStep = choices("What is it used for?", useChoices(q, ALL), function (ok2) {
+      var useStep = choices("Which description fits?", useChoices(q, ALL), function (ok2) {
         a.use = ok2;
-        useStep.appendChild(verdict(ok2, ok2 ? "That's what it's for." : "It's used for: " + q.use.replace(/[.!?]$/, "") + "."));
+        useStep.appendChild(verdict(ok2, ok2 ? "That's the one." : "The answer is: " + q.use.replace(/[.!?]$/, "") + "."));
         explain(q);
       });
       card.appendChild(useStep);
@@ -253,7 +253,7 @@
     var box = el("div", "quiz-done");
     box.appendChild(el("p", "eyebrow", "Round complete"));
     box.appendChild(el("h2", null, s + " of " + total));
-    box.appendChild(el("p", "lede", "You named " + named + " of " + qs.length + " devices and knew what " + used + " of them are for."));
+    box.appendChild(el("p", "lede", "You named " + named + " of " + qs.length + " devices and matched " + used + " to their description."));
     if (missed.length) {
       box.appendChild(el("h3", "quiz-missed-head", "Worth another look"));
       var ul = el("ul", "quiz-missed");
@@ -262,7 +262,7 @@
         var link = el("a", null, q.name);
         link.href = q.url;
         li.appendChild(link);
-        var what = !answers[i].name && !answers[i].use ? "name and use" : !answers[i].name ? "name" : "use";
+        var what = !answers[i].name && !answers[i].use ? "name and description" : !answers[i].name ? "name" : "description";
         li.appendChild(el("span", "muted", " · missed the " + what));
         ul.appendChild(li);
       });

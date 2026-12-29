@@ -1210,7 +1210,7 @@ def quiz_promo(items: list[dict]) -> str:
         return ""
     return f"""<a class="pe-promo quiz-promo" href="/supply-room/{QUIZ_PATH}/">
     <span class="pe-promo-mark" aria-hidden="true">?</span>
-    <span class="pe-promo-text"><b>Name that device <em>New</em></b><span>A photo quiz on {n} devices: name each one, then say what it's for.</span></span>
+    <span class="pe-promo-text"><b>Name that device <em>New</em></b><span>A photo quiz on {n} devices: name each one, then pick the description that fits.</span></span>
     <span class="pe-promo-go" aria-hidden="true">→</span>
   </a>"""
 
@@ -1280,7 +1280,7 @@ QUIZ_DONT_ASK = {
 # Wrong choices that would also be right. These lists only ever take a wrong choice away: they
 # never change an answer or add text. Ids are Supply Room ids; one that doesn't exist is ignored.
 
-# Devices whose use line is too general to be wrong for a neighbor ("Versatile all-purpose wire",
+# Devices whose description ("use" in the quiz data) is too general to be wrong for a neighbor ("Versatile all-purpose wire",
 # "Workhorse PTA balloon", "Calcified lesions"). It can be the answer, never a wrong choice.
 QUIZ_GENERAL_USE = {
     "bmw", "glidewire_advantage", "magic_torque", "roadrunner", "v18_control",              # wires
@@ -1292,7 +1292,7 @@ QUIZ_GENERAL_USE = {
     "balloon_expandable", "covered_stent", "self_expanding_peripheral",                     # stents
     "rosch_uchida", "tips_stent",  # TIPS: balloons, sheaths, needles and bare stents are all used in one
 }
-# Devices whose use lines are true of each other.
+# Devices whose descriptions are true of each other.
 QUIZ_SAME_USE = [
     {"amplatz_extra_stiff", "amplatz_super_stiff", "lunderquist", "rosen", "bentson", "glidewire_advantage"},
     {"glidewire", "roadrunner", "astato", "bmw", "fielder", "nitrex", "pilot", "runthrough", "sv5", "v18_control"},
@@ -1343,21 +1343,21 @@ def quiz_text(t, n: int = 160) -> str:
 
 
 def quiz_use(it: dict) -> str:
-    """One line on what the device is for: its first indication, else its subtitle, else its description's first sentence.
-    A maker's name before a bullet ("CrannMed • Resorbable alginate") is dropped: it would name the product."""
-    first = next((quiz_text(x, 400) for x in it.get("indications", []) if quiz_text(x, 400)), "")
-    if first and len(first) <= 140:
-        return first
-    if quiz_text(it.get("subtitle")):
-        return quiz_text(str(it.get("subtitle")).split(" • ", 1)[-1], 140)
+    """One line describing the device, for "Which description fits?": its subtitle, else its first indication,
+    else its description's first sentence. A maker's name before a bullet ("CrannMed • Resorbable alginate")
+    is dropped: it would name the product."""
+    subtitle = quiz_text(str(it.get("subtitle") or "").split(" • ", 1)[-1], 140)
+    if subtitle:
+        return subtitle
+    first = next((quiz_text(x, 140) for x in it.get("indications", []) if quiz_text(x, 140)), "")
     if first:
-        return quiz_text(first, 140)
+        return first
     sentence = re.split(r"(?<=[.!?])\s", quiz_text(it.get("description"), 1000), maxsplit=1)[0]
     return quiz_text(sentence, 140)
 
 
 def quiz_items(items: list[dict]) -> list[dict]:
-    """The devices in the quiz: every active item with a photo and a line on its use. Those with
+    """The devices in the quiz: every active item with a photo and a line describing it. Those with
     "ask" false (QUIZ_DONT_ASK) are only ever wrong choices for the others."""
     out, indications = [], {}
     for it in items:
@@ -1374,7 +1374,7 @@ def quiz_items(items: list[dict]) -> list[dict]:
         })
         indications[it["_id"]] = {quiz_text(x, 400).lower() for x in it.get("indications", [])}
     for q in out:
-        # Another device's use line is no wrong choice if it's one of this device's own indications.
+        # Another device's description is no wrong choice if it's one of this device's own indications.
         not_use = quiz_overlaps(q["id"], QUIZ_SAME_USE) | {
             x["id"] for x in out if x is not q and (x["id"] in QUIZ_GENERAL_USE or x["use"].lower() in indications[q["id"]])}
         not_name = quiz_overlaps(q["id"], QUIZ_SAME_NAME)
@@ -1400,7 +1400,7 @@ def build_supply_quiz(items: list[dict]) -> str:
         for c in cats if counts[c] >= 4)
     data = json.dumps(qs, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return (head(f"Name that device · Supply Room · {SITE_NAME}",
-                 "A photo quiz on the IR supply room: name each wire, catheter, sheath, balloon and embolic, and say what it's for.",
+                 "A photo quiz on the IR supply room: name each wire, catheter, sheath, balloon and embolic, then pick the description that fits.",
                  f"/supply-room/{QUIZ_PATH}/")
             + f"""
 <div class="wrap quiz-wrap" data-quiz>
@@ -1408,7 +1408,7 @@ def build_supply_quiz(items: list[dict]) -> str:
     <div class="crumbs"><a href="/supply-room/">Supply Room</a> / Name that device</div>
     <p class="eyebrow">Supply Room quiz</p>
     <h1>Name that device</h1>
-    <p class="lede">You see the photo. Name the device, then say what it's for. Up to ten devices a round, drawn from {len(asked)} in the Supply Room.</p>
+    <p class="lede">You see the photo. Name the device, then pick the description that fits. Up to ten devices a round, drawn from {len(asked)} in the Supply Room.</p>
   </div>
   <div class="chips quiz-chips" role="group" aria-label="Which devices">{chips}</div>
   <section class="quiz-card" data-quiz-card aria-live="polite">
@@ -1988,7 +1988,7 @@ def write_search_index(articles: list[dict], supply: list[dict], new_papers: lis
                                                   dg.get("takeaway")] if x)})
     if quiz_count(supply) >= 4:
         idx.append({"t": "Name that device", "k": "Supply Room", "u": f"/supply-room/{QUIZ_PATH}/",
-                    "d": "Photo quiz: name the device and what it's for", "s": "quiz test yourself devices supply room"})
+                    "d": "Photo quiz: name the device and pick its description", "s": "quiz test yourself devices supply room"})
     for u, t, d in (("/stepwise/", "IR Stepwise", "Interactive procedure walkthroughs"), ("/reading/", "Reading list", "Seminal IR papers and new research"),
                     ("/contribute/", "Contribute", "Write or review a guide")):
         idx.append({"t": t, "k": "Page", "u": u, "d": d, "s": ""})

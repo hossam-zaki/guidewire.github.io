@@ -45,18 +45,14 @@ class QuizText(unittest.TestCase):
 
 
 class QuizUse(unittest.TestCase):
-    def test_first_indication(self):
-        self.assertEqual(build.quiz_use(item("rosen")), "Exchanges where a curled tip protects the vessel")
+    def test_subtitle_first(self):
+        self.assertTrue(item("rosen")["indications"])
+        self.assertEqual(build.quiz_use(item("rosen")), "J-tipped exchange wire")
 
-    def test_subtitle_when_no_indication(self):
+    def test_first_indication_when_no_subtitle(self):
         it = item("rosen")
-        it["indications"] = []
-        self.assertEqual(build.quiz_use(it), "J-tipped exchange wire")
-
-    def test_subtitle_when_indication_too_long(self):
-        it = item("rosen")
-        it["indications"] = ["very long " * 30]
-        self.assertEqual(build.quiz_use(it), "J-tipped exchange wire")
+        it["subtitle"] = ""
+        self.assertEqual(build.quiz_use(it), "Exchanges where a curled tip protects the vessel")
 
     def test_maker_before_a_bullet_dropped(self):
         it = item("rosen")
@@ -156,7 +152,7 @@ class QuizOverlaps(unittest.TestCase):
         self.assertCountEqual(q["rosen"]["notUse"], ["cobra", "roadrunner"])
 
     def test_own_later_indication_is_not_wrong(self):
-        q = self.lists(self.device("angioseal", indications=["Selecting **veins**"]),
+        q = self.lists(self.device("angioseal", subtitle="Selecting **veins**"),
                        self.device("rosen", indications=["Exchanges", "Selecting veins [2]"]))
         self.assertEqual(q["rosen"]["notUse"], ["angioseal"])
         self.assertEqual(q["angioseal"]["notUse"], [])

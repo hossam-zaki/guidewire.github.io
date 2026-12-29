@@ -84,14 +84,14 @@ eq("one marked right", [...opts].filter((b) => b.classList.contains("is-right"))
 eq("one marked as the wrong pick", [...opts].filter((b) => b.classList.contains("is-wrong")).length, 1);
 eq("verdict names the device", steps(w)[0].querySelector(".quiz-verdict").textContent, "Not quite. The answer is " + q.name + ".");
 eq("use question follows", steps(w).length, 2);
-eq("asks what it's for", steps(w)[1].querySelector(".quiz-ask").textContent, "What is it used for?");
+eq("asks which description fits", steps(w)[1].querySelector(".quiz-ask").textContent, "Which description fits?");
 eq("four use choices", steps(w)[1].querySelectorAll(".quiz-option").length, 4);
 eq("focus moves to the use question, not a choice", w.document.activeElement === steps(w)[1].querySelector(".quiz-ask"), true);
 eq("use question scrolled into view", w.scrolled, ["quiz-step nearest"]);
 
 // Right use: explanation with link, subcategory and pearl (when the device has one).
 answer(w, 1, true);
-eq("use verdict", steps(w)[1].querySelector(".quiz-verdict").textContent, "Right. That's what it's for.");
+eq("use verdict", steps(w)[1].querySelector(".quiz-verdict").textContent, "Right. That's the one.");
 eq("explanation links to the device page", $(w, ".quiz-explain h3 a").getAttribute("href"), q.url);
 eq("explanation shows what it is", $(w, ".quiz-explain p")?.textContent || "", q.about);
 eq("pearl shown when the device has one", !!$(w, ".quiz-pearl"), !!q.pearl);
@@ -106,7 +106,7 @@ eq("score after device 1", $(w, ".quiz-score").textContent, "1 of 2 right");
 q = answer(w, 0, true);
 eq("right name verdict", steps(w)[0].querySelector(".quiz-verdict").textContent, "Right. " + q.name + ".");
 answer(w, 1, false);
-eq("wrong use verdict gives the use", steps(w)[1].querySelector(".quiz-verdict").textContent, "Not quite. It's used for: " + q.use + ".");
+eq("wrong use verdict gives the use", steps(w)[1].querySelector(".quiz-verdict").textContent, "Not quite. The answer is: " + q.use.replace(/[.!?]$/, "") + ".");
 
 // ---------- A whole round, keyboard only ----------
 w = open();
@@ -127,9 +127,9 @@ for (let i = 0; i < 10; i++) {
 eq("ten different devices", new Set(seen).size, 10);
 eq("round complete screen", $(w, ".quiz-done .eyebrow").textContent, "Round complete");
 eq("score out of 20", $(w, ".quiz-done h2").textContent, "15 of 20");
-eq("breakdown", $(w, ".quiz-done .lede").textContent, "You named 10 of 10 devices and knew what 5 of them are for.");
+eq("breakdown", $(w, ".quiz-done .lede").textContent, "You named 10 of 10 devices and matched 5 to their description.");
 eq("five devices to look at again", $$(w, ".quiz-missed li").length, 5);
-eq("missed list says which part", $(w, ".quiz-missed li .muted").textContent, " · missed the use");
+eq("missed list says which part", $(w, ".quiz-missed li .muted").textContent, " · missed the description");
 eq("retry button counts them", $$(w, ".quiz-done .btn")[1].textContent, "Retry the 5 you missed");
 
 // Retry the missed ones: a round of exactly those five.
