@@ -56,6 +56,9 @@
     var boxes = Array.prototype.slice.call(root.querySelectorAll(".pc-box"));
     var clear = root.querySelector("[data-pc-clear]");
 
+    // Ticks stored by another tab that has a newer or older version of this sheet: kept, not shown.
+    var others = [];
+
     function sync() {
       var ids = [];
       boxes.forEach(function (b) {
@@ -63,7 +66,7 @@
         if (li) li.classList.toggle("pc-done", b.checked);
         if (b.checked) ids.push(b.getAttribute("data-check"));
       });
-      writeTicks(storage, slug, day, ids);
+      writeTicks(storage, slug, day, ids.concat(others));
       if (clear) clear.hidden = ids.length === 0;
     }
 
@@ -72,13 +75,16 @@
       var d = today(clock());
       if (d === day) return false;
       day = d;
+      others = [];
       boxes.forEach(function (b) { if (b !== keep) b.checked = false; });
       return true;
     }
 
     function restore() {
       var saved = readTicks(storage, slug, day);
-      boxes.forEach(function (b) { b.checked = saved.indexOf(b.getAttribute("data-check")) !== -1; });
+      var mine = boxes.map(function (b) { return b.getAttribute("data-check"); });
+      others = saved.filter(function (id) { return mine.indexOf(id) === -1; });
+      boxes.forEach(function (b, i) { b.checked = saved.indexOf(mine[i]) !== -1; });
       sync();
     }
     restore();
@@ -101,6 +107,7 @@
     });
     if (clear) {
       clear.addEventListener("click", function () {
+        others = [];
         boxes.forEach(function (b) { b.checked = false; });
         sync();
       });
