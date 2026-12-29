@@ -110,15 +110,18 @@
     } catch (err) { /* an old browser keeps the address as it was */ }
   }
 
-  function start(list) {
+  // byUser: started from a button on the card, which is about to go, so focus moves to the question.
+  function start(list, byUser) {
     qs = list; at = 0; answers = [];
     show();
+    if (byUser) focusAsk(card);
   }
 
   // One set of four choices. onPick gets whether the pick was right.
   function choices(label, opts, onPick) {
     var box = el("div", "quiz-step");
     var h = el("h2", "quiz-ask", label);
+    h.tabIndex = -1;  // takes focus when its question appears (focusAsk)
     var list = el("div", "quiz-options");
     var buttons = opts.map(function (o, i) {
       var b = el("button", "quiz-option");
@@ -193,15 +196,16 @@
         explain(q);
       });
       card.appendChild(useStep);
-      focusFirst(useStep);
+      focusAsk(useStep);
       reveal(useStep);
     });
     card.appendChild(nameStep);
   }
 
-  function focusFirst(box) {
-    var b = box.querySelector(".quiz-option");
-    if (b) b.focus({ preventScroll: true });
+  // Focus goes to the question, not its first choice: a focus ring there reads as a hint.
+  function focusAsk(box) {
+    var h = box.querySelector(".quiz-ask");
+    if (h) h.focus({ preventScroll: true });
   }
 
   function explain(q) {
@@ -226,7 +230,7 @@
     next.type = "button";
     next.setAttribute("data-quiz-next", "");
     next.addEventListener("click", function () {
-      if (last) { finish(); } else { at++; show(); }
+      if (last) { finish(); } else { at++; show(); focusAsk(card); }
       card.scrollIntoView({ block: "start", behavior: "smooth" });
     });
     var more = el("a", "btn btn-ghost", "Read about it");
@@ -267,12 +271,12 @@
     var row = el("div", "quiz-actions");
     var again = el("button", "btn", "New round");
     again.type = "button";
-    again.addEventListener("click", function () { start(round(pool())); });
+    again.addEventListener("click", function () { start(round(pool()), true); });
     row.appendChild(again);
     if (missed.length) {
       var retry = el("button", "btn btn-ghost", "Retry the " + (missed.length === 1 ? "one" : missed.length) + " you missed");
       retry.type = "button";
-      retry.addEventListener("click", function () { start(shuffle(missed, Math.random)); });
+      retry.addEventListener("click", function () { start(shuffle(missed, Math.random), true); });
       row.appendChild(retry);
     }
     box.appendChild(row);

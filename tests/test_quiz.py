@@ -58,6 +58,11 @@ class QuizUse(unittest.TestCase):
         it["indications"] = ["very long " * 30]
         self.assertEqual(build.quiz_use(it), "J-tipped exchange wire")
 
+    def test_maker_before_a_bullet_dropped(self):
+        it = item("rosen")
+        it["indications"], it["subtitle"] = [], "SomeMaker • Resorbable beads"
+        self.assertEqual(build.quiz_use(it), "Resorbable beads")
+
     def test_description_sentence_last(self):
         it = item("rosen")
         it["indications"], it["subtitle"] = [], ""
@@ -107,6 +112,14 @@ class QuizDontAsk(unittest.TestCase):
     def test_flag(self):
         qs = {q["id"]: q["ask"] for q in build.quiz_items([item("simmons_1"), item("angioseal"), item("rosen")])}
         self.assertEqual(qs, {"simmons_1": False, "angioseal": False, "rosen": True})
+
+    def test_no_photo_is_asked_twice(self):
+        photos = ROOT / "assets" / "supply-photos"
+        seen = {}
+        for sid, src in build.SUPPLY_PHOTO_SOURCES.items():
+            if sid not in build.QUIZ_DONT_ASK and (photos / src["image"]).exists():
+                seen.setdefault((photos / src["image"]).read_bytes(), []).append(sid)
+        self.assertEqual([ids for ids in seen.values() if len(ids) > 1], [])
 
     def test_count_leaves_them_out(self):
         self.assertEqual(build.quiz_count([item("simmons_1"), item("rosen"), item("bentson")]), 2)

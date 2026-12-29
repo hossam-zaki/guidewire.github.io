@@ -1266,9 +1266,12 @@ QUIZ_PATH = "quiz"  # /supply-room/quiz/; main() checks no Supply Room item uses
 QUIZ_DONT_ASK = {
     # The photo shows the device's name, or its short name.
     "headhunter", "mikaelsson", "mpa", "rim", "simmons_1", "simmons_2", "simmons_3",        # catheters
+    "picc",                                                                                 # lines (hub reads PowerPICC)
     "lava", "obsidio", "onyx", "sakura_beads",                                              # embolics
     "angiojet", "indigo",                                                                   # thrombectomy
     "angioseal", "flow_stasis", "perclose", "starclose",                                    # closure
+    # Its photo is the SOS Omni's, which is asked; one picture can't have two right names.
+    "sos",
     # Its Supply Room text gives it a detachable tip; Medtronic lists that for Apollo, not Echelon.
     # Take it off this list once the text is corrected.
     "echelon",
@@ -1340,12 +1343,13 @@ def quiz_text(t, n: int = 160) -> str:
 
 
 def quiz_use(it: dict) -> str:
-    """One line on what the device is for: its first indication, else its subtitle, else its description's first sentence."""
+    """One line on what the device is for: its first indication, else its subtitle, else its description's first sentence.
+    A maker's name before a bullet ("CrannMed • Resorbable alginate") is dropped: it would name the product."""
     first = next((quiz_text(x, 400) for x in it.get("indications", []) if quiz_text(x, 400)), "")
     if first and len(first) <= 140:
         return first
     if quiz_text(it.get("subtitle")):
-        return quiz_text(it.get("subtitle"), 140)
+        return quiz_text(str(it.get("subtitle")).split(" • ", 1)[-1], 140)
     if first:
         return quiz_text(first, 140)
     sentence = re.split(r"(?<=[.!?])\s", quiz_text(it.get("description"), 1000), maxsplit=1)[0]
@@ -1404,7 +1408,7 @@ def build_supply_quiz(items: list[dict]) -> str:
     <div class="crumbs"><a href="/supply-room/">Supply Room</a> / Name that device</div>
     <p class="eyebrow">Supply Room quiz</p>
     <h1>Name that device</h1>
-    <p class="lede">You see the photo. Name the device, then say what it's for. Ten devices a round, drawn from {len(asked)} in the Supply Room.</p>
+    <p class="lede">You see the photo. Name the device, then say what it's for. Up to ten devices a round, drawn from {len(asked)} in the Supply Room.</p>
   </div>
   <div class="chips quiz-chips" role="group" aria-label="Which devices">{chips}</div>
   <section class="quiz-card" data-quiz-card aria-live="polite">

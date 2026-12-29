@@ -67,6 +67,7 @@ function answer(w, stepIndex, right) {
 // ---------- First question ----------
 let w = open();
 eq("starts on device 1 of 10", $(w, ".quiz-top span").textContent, "Device 1 of 10");
+eq("focus left alone when the page opens", w.document.activeElement === w.document.body, true);
 eq("one question shown first: the name", steps(w).length, 1);
 eq("asks what the device is", $(w, ".quiz-ask").textContent, "What is this device?");
 eq("four name choices", $$(w, ".quiz-step .quiz-option").length, 4);
@@ -85,7 +86,7 @@ eq("verdict names the device", steps(w)[0].querySelector(".quiz-verdict").textCo
 eq("use question follows", steps(w).length, 2);
 eq("asks what it's for", steps(w)[1].querySelector(".quiz-ask").textContent, "What is it used for?");
 eq("four use choices", steps(w)[1].querySelectorAll(".quiz-option").length, 4);
-eq("focus moves to the use choices", w.document.activeElement.classList.contains("quiz-option"), true);
+eq("focus moves to the use question, not a choice", w.document.activeElement === steps(w)[1].querySelector(".quiz-ask"), true);
 eq("use question scrolled into view", w.scrolled, ["quiz-step nearest"]);
 
 // Right use: explanation with link, subcategory and pearl (when the device has one).
@@ -99,6 +100,7 @@ eq("focus on next", w.document.activeElement === $(w, "[data-quiz-next]"), true)
 eq("explanation scrolled into view", w.scrolled.pop(), "quiz-explain nearest");
 eq("score waits for the next device", $(w, ".quiz-score").textContent, "0 of 0 right");
 $(w, "[data-quiz-next]").click();
+eq("focus moves to the next device's question", w.document.activeElement === $(w, ".quiz-ask"), true);
 eq("device 2 of 10", $(w, ".quiz-top span").textContent, "Device 2 of 10");
 eq("score after device 1", $(w, ".quiz-score").textContent, "1 of 2 right");
 q = answer(w, 0, true);
@@ -133,6 +135,7 @@ eq("retry button counts them", $$(w, ".quiz-done .btn")[1].textContent, "Retry t
 // Retry the missed ones: a round of exactly those five.
 const missedNames = $$(w, ".quiz-missed a").map((a) => a.textContent).sort();
 $$(w, ".quiz-done .btn")[1].click();
+eq("focus moves to the retry round's question", w.document.activeElement === $(w, ".quiz-ask"), true);
 eq("retry round has five", $(w, ".quiz-top span").textContent, "Device 1 of 5");
 const retried = [];
 for (let i = 0; i < 5; i++) {
