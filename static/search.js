@@ -80,7 +80,7 @@
     var hit = M.bestLine(x.i, words);
     if (hit) return { label: "Indication", text: M.snippet(hit.line, words, 96) };
     var names = (x.a || []).filter(function (t) { var n = norm(t); return words.some(function (w) { return M.find(n, w) >= 0; }); });
-    return names.length ? { label: "Also called", text: names.join(", ") } : null;
+    return names.length ? { label: "Related term", text: names.join(", ") } : null;
   }
 
   function draw() {

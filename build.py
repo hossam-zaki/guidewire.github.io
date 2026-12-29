@@ -527,7 +527,7 @@ def signup_form(source: str, button: str = "Get updates", form_id: str = "signup
 </form>"""
 
 
-def indication_lines(a: dict, limit: int = 40) -> list[str]:
+def indication_lines(a: dict) -> list[str]:
     """Every indication of a guide, from all three reading levels, as short plain lines for search:
     nested bullets become lines of their own, 'Absolute:'-style labels are dropped, repeats kept once.
     This is what lets someone find a guide by the problem it treats ("hemoptysis") and not only its name."""
@@ -540,22 +540,37 @@ def indication_lines(a: dict, limit: int = 40) -> list[str]:
                     t = t[2:].strip()
                 if not t or (t.endswith(":") and len(t) <= 60):
                     continue
-                t = plain(t, 200)
+                t = plain(t, len(t))  # whole, however long: a condition named at the end still counts
                 key = re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
                 if key and key not in seen:
                     seen.add(key)
                     out.append(t)
-    return out[:limit]
+    return out
+
+
+# Several guides share one Guidelines procedure (all catheter-directed thrombolysis and thrombectomy is
+# one entry), so some of its search terms name a different guide's procedure, device or organ.
+# Those are left out here: "Indigo" shouldn't find the FlowTriever guide.
+NOT_THIS_GUIDE = {
+    "Kidney Biopsy": {"liver biopsy"},
+    "Peripheral Artery Disease": {"aortoiliac", "visceral"},
+    "Aortoiliac Disease": {"visceral"},
+    "PE Catheter-Directed Thrombolysis": {"thrombectomy", "FlowTriever", "Indigo", "DVT"},
+    "PE Thrombectomy: Inari FlowTriever": {"CDT", "lysis", "Indigo", "EKOS", "DVT"},
+    "PE Thrombectomy: Penumbra Indigo": {"CDT", "lysis", "FlowTriever", "EKOS", "DVT"},
+    "Acute Deep Venous Thrombosis": {"FlowTriever", "Indigo", "PE"},
+}
 
 
 def guide_terms(a: dict) -> list[str]:
     """Other names for a guide's procedure (TACE, PEG, ascites, BPH), from the search terms of the
     Guidelines procedures it links to in static/periprocedural.json."""
     procs = {p["id"]: p for p in PERI["procedures"]}
+    skip = NOT_THIS_GUIDE.get(a["name"], set())
     out: list[str] = []
     for pid in PERI["guides"].get(a["name"]) or []:
         for t in procs.get(pid, {}).get("terms", []):
-            if t not in out:
+            if t not in out and t not in skip:
                 out.append(t)
     return out
 

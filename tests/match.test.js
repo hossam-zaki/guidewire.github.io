@@ -35,6 +35,14 @@ eq("longer word still matches inside a word", has("chemoembolization", "embol"),
 eq("short word not marked inside a word", M.mark("CT angiogram for GI bleeding", M.parse("gi")), "CT angiogram for <mark>GI</mark> bleeding");
 eq("no false equivalence: fibroid is not ascites", has("symptomatic fibroids", "ascites"), false);
 
+eq("equivalent not matched inside another word: kidney, adrenal", has("adrenal vein sampling", "kidney"), false);
+eq("nor when typed: renal, adrenal", has("adrenal vein sampling", "renal"), false);
+eq("equivalent not matched inside another word: hepatic, delivery", has("coil delivery system", "hepatic"), false);
+eq("liver, delivery", has("coil delivery system", "liver"), false);
+eq("adrenal still finds itself", has("adrenal vein sampling", "adrenal"), true);
+eq("typed word still matches inside a longer one", has("transarterial chemoembolization", "embolization"), true);
+eq("not marked inside another word", M.mark("Adrenal and renal", M.parse("kidney")), "Adrenal and <mark>renal</mark>");
+
 // Groups: one word belongs to one group only, so a word's meaning never depends on list order.
 const seen = {};
 let dup = [];

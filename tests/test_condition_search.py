@@ -41,15 +41,17 @@ class IndicationLines(unittest.TestCase):
     def test_no_indications(self):
         self.assertEqual(build.indication_lines(fixture("test-no-indications")), [])
 
-    def test_long_lines_shortened(self):
+    def test_long_lines_kept_whole(self):
         a = fixture("paracentesis")
-        a["hy"]["indications"] = ["word " * 80]
-        self.assertLessEqual(len(build.indication_lines(a)[0]), 200)
+        a["hy"]["indications"] = ["word " * 80 + "lastcondition"]
+        self.assertTrue(build.indication_lines(a)[0].endswith("lastcondition"))
 
-    def test_limit(self):
+    def test_every_line_kept(self):
         a = fixture("paracentesis")
         a["hy"]["indications"] = [f"Indication {i}" for i in range(60)]
-        self.assertEqual(len(build.indication_lines(a)), 40)
+        for lvl in ("student", "clinician"):
+            a[lvl]["indications"] = []
+        self.assertEqual(len(build.indication_lines(a)), 60)
 
 
 class GuideTerms(unittest.TestCase):
@@ -63,6 +65,20 @@ class GuideTerms(unittest.TestCase):
         for name in build.PERI["guides"]:
             with self.subTest(guide=name):
                 self.assertTrue(build.guide_terms({"name": name}))
+
+    def test_shared_terms_stay_with_their_own_guide(self):
+        terms = lambda name: build.guide_terms({"name": name})
+        self.assertNotIn("liver biopsy", terms("Kidney Biopsy"))
+        self.assertIn("kidney biopsy", terms("Kidney Biopsy"))
+        self.assertEqual([n for n in build.PERI["guides"] if "Indigo" in terms(n)], ["PE Thrombectomy: Penumbra Indigo"])
+        self.assertEqual([n for n in build.PERI["guides"] if "FlowTriever" in terms(n)], ["PE Thrombectomy: Inari FlowTriever"])
+
+    def test_left_out_terms_exist(self):
+        # A renamed guide or term would silently switch its exclusion off.
+        procs = {p["id"]: p for p in build.PERI["procedures"]}
+        for name, skip in build.NOT_THIS_GUIDE.items():
+            have = {t for i in build.PERI["guides"][name] for t in procs[i]["terms"]}
+            self.assertLessEqual(skip, have, name)
 
     def test_unmapped_guide(self):
         self.assertEqual(build.guide_terms(fixture("test-embolization")), [])

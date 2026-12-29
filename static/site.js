@@ -330,7 +330,7 @@
           const n = M.norm(t);
           return t && words.some(function (w) { return M.find(n, w) >= 0; });
         });
-        if (names.length) { label = "Also called"; text = names.join(", "); }
+        if (names.length) { label = "Related term"; text = names.join(", "); }
       }
     }
     box.hidden = !text;

@@ -93,7 +93,7 @@ eq("reason is that indication", why("Uterine Artery Embolization"), '<span class
 
 type("lvp");
 eq("a Guidelines search term finds the guide", shown(), ["Paracentesis"]);
-eq("reason names the other name", why("Paracentesis"), '<span class="why">Also called:</span> <mark>LVP</mark>');
+eq("reason names the other name", why("Paracentesis"), '<span class="why">Related term:</span> <mark>LVP</mark>');
 
 type("uterine");
 eq("name search unchanged", shown(), ["Uterine Artery Embolization"]);
