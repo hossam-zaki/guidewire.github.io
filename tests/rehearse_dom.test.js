@@ -88,12 +88,30 @@ ok("full pass saved", rec.had === 18 && rec.total === 22 && typeof rec.at === "n
 ok("start becomes Rehearse again", q("[data-rh-start]").textContent === "Rehearse again");
 ok("missed-steps button offered", !q("[data-rh-missed]").hidden);
 
+// Changing a mark after the score is shown updates it without pulling focus (and the page) to the bar.
+let jumps = 0;
+q("[data-rh-status]").addEventListener("focus", () => jumps++);
+s[2].querySelector('.rh-grade [data-g="1"]').focus();  // as a real click does
+s[2].querySelector('.rh-grade [data-g="1"]').click();
+ok("changed mark updates the score", status() === "You had 19 of 22 steps. Review steps 6, 12 and 20.");
+ok("changed mark doesn't move the reader", jumps === 0);
+s[2].querySelector('.rh-grade [data-g="0"]').click();
+
+// Warning and Pearl labels keep their color: a rule that sets it must still match them.
+const colorRules = fs.readFileSync(path.join(ROOT, "static", "style.css"), "utf8")
+  .match(/[^{}]+(?=\{ color: var\(--c-call\); \})/g).map((r) => r.trim());
+ok("callout labels keep their color", [5, 11].every((i) => {
+  const label = s[i].querySelector("strong");
+  return label && colorRules.some((r) => label.matches(r));
+}));
+
 q("[data-rh-missed]").click();
 const covered = steps().filter((li) => li.classList.contains("rh-covered"));
 ok("only the 4 missed are covered", covered.length === 4);
 ok("they keep their numbers", covered.map((li) => li.querySelector(".rh-cover").textContent.split(":")[0]).join() === "Step 3,Step 6,Step 12,Step 20");
 for (let i = 0; i < 4; i++) q("[data-rh-next]").click();
 covered.forEach((li, i) => li.querySelector(`.rh-grade [data-g="${i === 2 ? 0 : 1}"]`).click());
+ok("finishing a new pass goes to the score", jumps === 1);
 ok("missed pass score", status() === "You had 3 of 4 steps. Review step 12.");
 ok("missed pass doesn't replace the full score", JSON.parse(w.localStorage.getItem("gw-rehearse:test-guide:clinician")).total === 22);
 

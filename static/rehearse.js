@@ -75,7 +75,7 @@
     const status = bar.querySelector("[data-rh-status]");
     const idle = bar.querySelector("[data-rh-idle]");
     const live = bar.querySelector("[data-rh-live]");
-    let items = [], numbers = [], results = [], level = "", fullPass = true;
+    let items = [], numbers = [], results = [], level = "", fullPass = true, finished = false;
 
     function currentList() {
       const box = section.querySelector("[data-level]:not([hidden])");
@@ -113,7 +113,7 @@
         li.removeAttribute("data-rh");
         li.querySelectorAll(":scope > .rh-cover, :scope > .rh-grade").forEach(function (n) { n.remove(); });
       });
-      items = []; numbers = []; results = [];
+      items = []; numbers = []; results = []; finished = false;
       section.classList.remove("is-rehearsing");
       idle.hidden = false; live.hidden = true;
     }
@@ -135,7 +135,10 @@
       again.dataset.missed = s.missed.join(",");
       section.classList.remove("is-rehearsing");
       status.textContent = summaryText(s);
-      status.focus();
+      // Go to the score once, when the last step is marked. Changing a mark afterwards updates
+      // the score but leaves the reader at the step they're on.
+      if (!finished) status.focus();
+      finished = true;
     }
 
     function grade(i, had) {

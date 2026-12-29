@@ -382,7 +382,7 @@ body:has(.level-bar)::before {
 .callout-warn { --c-call: var(--warning); }
 .callout-pearl { --c-call: var(--teal); }
 .callout-note { --c-call: #7f8ea3; }
-.prose li.callout > strong:first-child { color: var(--c-call); }
+.prose li.callout > strong:first-child, .prose li.callout > .rh-body > strong:first-child { color: var(--c-call); }
 
 /* Equipment items that name a Supply Room device link to it */
 .device-link { color: var(--text); text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 1.5px;
