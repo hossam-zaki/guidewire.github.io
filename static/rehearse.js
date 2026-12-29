@@ -75,6 +75,7 @@
     const nextBtn = bar.querySelector("[data-rh-next]");
     const stopBtn = bar.querySelector("[data-rh-stop]");
     const status = bar.querySelector("[data-rh-status]");
+    const say = bar.querySelector("[data-rh-say]");  // reads a shown step to screen readers
     const idle = bar.querySelector("[data-rh-idle]");
     const live = bar.querySelector("[data-rh-live]");
     let items = [], numbers = [], results = [], level = "", fullPass = true, finished = false;
@@ -116,6 +117,7 @@
         li.querySelectorAll(":scope > .rh-cover, :scope > .rh-grade").forEach(function (n) { n.remove(); });
       });
       items = []; numbers = []; results = []; finished = false;
+      if (say) say.textContent = "";
       section.classList.remove("is-rehearsing");
       idle.hidden = false; live.hidden = true;
     }
@@ -151,6 +153,12 @@
         b.setAttribute("aria-pressed", String((b.dataset.g === "1") === had));
       });
       update();
+    }
+
+    // Moves keyboard and screen reader focus to a shown step, whose text is then read out.
+    function focusStep(li) {
+      li.tabIndex = -1;
+      li.focus({ preventScroll: true });
     }
 
     function reveal(i) {
@@ -193,7 +201,7 @@
         cover.type = "button";
         cover.className = "rh-cover";
         cover.textContent = "Step " + n + ": recall it, then tap to show";
-        cover.addEventListener("click", function () { reveal(i); });
+        cover.addEventListener("click", function () { reveal(i); focusStep(li); });  // the cover is gone now
         li.insertBefore(cover, li.firstChild);
       });
       idle.hidden = true; live.hidden = false;
@@ -211,6 +219,10 @@
       const i = items.findIndex(function (li) { return li.classList.contains("rh-covered"); });
       if (i !== -1) {
         reveal(i);
+        // Focus stays on this button so it can be pressed again; a screen reader hears the step.
+        // After the last step the button is gone, so go to that step instead.
+        if (nextBtn.hidden) focusStep(items[i]);
+        else if (say) say.textContent = "Step " + numbers[i] + ": " + items[i].querySelector(":scope > .rh-body").textContent.trim();
         if (items[i].scrollIntoView) items[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
     });

@@ -884,6 +884,7 @@ def rehearse_bar(slug: str) -> str:
     for a reading level with fewer than two steps."""
     return f"""<div class="rehearse" data-rehearse data-guide="{e(slug)}" hidden>
       <p class="rh-status muted" data-rh-status role="status" aria-live="polite" tabindex="-1"></p>
+      <p class="rh-say" data-rh-say aria-live="polite"></p>
       <div class="rh-actions" data-rh-idle>
         <button type="button" class="chip rh-primary" data-rh-start>Rehearse the steps</button>
         <button type="button" class="chip" data-rh-missed hidden>Practice the missed steps</button>

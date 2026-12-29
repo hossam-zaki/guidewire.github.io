@@ -71,7 +71,9 @@ ok("starts at 0 of 22", status() === "0 of 22 steps shown");
 
 q("[data-rh-next]").click();
 ok("next shows step 1 with grade chips", !s[0].classList.contains("rh-covered") && s[0].querySelectorAll(".rh-grade button").length === 2);
+ok("the shown step is read out, focus stays on the button", q("[data-rh-say]").textContent.startsWith("Step 1: ") && !/Did you have it/.test(q("[data-rh-say]").textContent) && d.activeElement === q("[data-rh-next]"));
 s[9].querySelector(".rh-cover").click();
+ok("tapping a cover moves focus to its step", d.activeElement === s[9]);
 ok("tapping a cover shows that step", !s[9].classList.contains("rh-covered"));
 ok("nested bullets come back", s[9].querySelectorAll("ul li").length === 2);
 ok("progress 2 of 22", status() === "2 of 22 steps shown");
@@ -79,6 +81,7 @@ pick("clinician");
 ok("tapping the current level keeps the pass going", status() === "2 of 22 steps shown" && s[2].classList.contains("rh-covered"));
 for (let i = 0; i < 25; i++) q("[data-rh-next]").click();
 ok("next button gone once all shown", q("[data-rh-next]").hidden);
+ok("focus goes to the last step when the button goes", d.activeElement === s[21]);
 ok("asks to mark", status() === "All 22 shown. Mark each one to see your score.");
 
 const miss = [3, 6, 12, 20];
