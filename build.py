@@ -1716,7 +1716,7 @@ def build_privacy() -> str:
   </section>{analytics}
   <section>
     <h2>Saved and recently read guides</h2>
-    <p>When you save a guide or read one, this browser remembers it, along with the section you reached, so the Articles page can show it under Your guides. The site also remembers your preferred reading level the same way. This stays in your browser's local storage and is never sent to us. Clearing your browsing data, or the Clear button under Your guides, removes it.</p>
+    <p>When you save a guide or read one, this browser remembers it, along with the section you reached, so the Articles page can show it under Your guides. The site also remembers your preferred reading level the same way. This stays in your browser's local storage and is never sent to us. The Clear button under Your guides empties the recently read list, including the section you reached in each guide. Saved guides stay until you remove them there, and clearing your browsing data removes everything, including your reading level.</p>
   </section>
   <section>
     <h2>Content from other sites</h2>

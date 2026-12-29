@@ -213,6 +213,8 @@ section.block { padding: 88px 0; border-top: 1px solid var(--divider); }
 
 /* Your guides (static/saved.js): saved and recently read guides, on the home and Articles pages */
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* room for the sticky header when "Find it under Your guides" links here */
+.your-guides-root { scroll-margin-top: 96px; }
 .your-guides { background: var(--surface); border-radius: var(--r-lg); padding: 24px 24px 18px; margin: 0 0 32px; }
 .yg-head { margin-bottom: 6px; }
 .yg-head h2 { font-size: 22px; margin: 0; }
