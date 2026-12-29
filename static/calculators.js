@@ -154,6 +154,11 @@
     renderFields(); renderResults();
   }
 
+  // Counts which calculator is opened, never what is entered or the score.
+  function trackOpen(name) {
+    if (typeof window.gtag === "function") window.gtag("event", "calculator_open", { calculator: name });
+  }
+
   function start(data) {
     DATA = data;
     var tabs = root.querySelector("[data-calc-tabs]");
@@ -161,10 +166,11 @@
       return '<button type="button" role="tab" data-cat-tab="' + i + '" style="--c:' + c.color + '">' + esc(c.name) + "</button>";
     }).join("");
     var params = new URLSearchParams(location.search), want = params.get("calc");
-    DATA.categories.forEach(function (c, i) { if (want && c.calculators.indexOf(want) >= 0) { state.cat = i; state.selected[want] = true; } });
+    DATA.categories.forEach(function (c, i) { if (want && c.calculators.indexOf(want) >= 0) { state.cat = i; state.selected[want] = true; trackOpen(want); } });
     if (!want) { var ci = parseInt(params.get("group"), 10); if (ci >= 0 && ci < DATA.categories.length) state.cat = ci; }
 
     function openPe(scroll) {
+      if (!state.pe) trackOpen("PE category");
       DATA.categories.forEach(function (c, i) { if (c.name === PE_CATEGORY) state.cat = i; });
       state.pe = true; state.selected = {};
       render();
@@ -179,8 +185,8 @@
       if (card) { e.preventDefault(); history.replaceState(null, "", "?calc=pe-category"); openPe(true); return; }
       var t = e.target.closest("button"); if (!t) return;
       if (t.dataset.catTab !== undefined) { state.cat = +t.dataset.catTab; state.selected = {}; state.pe = false; render(); }
-      else if (t.hasAttribute("data-pe-pick")) { state.pe = !state.pe; state.selected = {}; render(); }
-      else if (t.dataset.pick) { state.pe = false; state.selected[t.dataset.pick] = !state.selected[t.dataset.pick]; render(); }
+      else if (t.hasAttribute("data-pe-pick")) { state.pe = !state.pe; state.selected = {}; if (state.pe) trackOpen("PE category"); render(); }
+      else if (t.dataset.pick) { state.pe = false; state.selected[t.dataset.pick] = !state.selected[t.dataset.pick]; if (state.selected[t.dataset.pick]) trackOpen(t.dataset.pick); render(); }
       else if (t.dataset.bool) { var k = t.dataset.key, v = t.dataset.bool === "true"; state.values[k] = state.values[k] === v ? null : v; renderFields(); renderResults(); }
       else if (t.hasAttribute("data-calc-clear")) { state.values = {}; renderFields(); renderResults(); }
     });
