@@ -19,6 +19,7 @@
   var SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/;
   var COLOR = /^#[0-9a-fA-F]{3,8}$/;
   var DAY = 86400000;
+  var BACK_PAUSE = 1500;  // ms at an earlier section before it becomes the reader's place
 
   function clean(x) {
     if (!x || typeof x !== "object" || !SLUG.test(String(x.s || ""))) return null;
@@ -101,11 +102,14 @@
   function clearRecent(d) { d = normalize(d); d.recent = []; d.saved.forEach(function (x) { delete x.sec; }); return d; }
 
   // Drop guides that no longer exist and refresh names and categories from the page's own cards.
-  function prune(d, guides) {
+  // asOf: when that page was made. A guide added to the lists after that may just be newer than an
+  // old copy of the page, so it stays.
+  function prune(d, guides, asOf) {
     d = normalize(d);
     function fix(arr) {
-      return arr.filter(function (x) { return guides[x.s]; }).map(function (x) {
+      return arr.filter(function (x) { return guides[x.s] || (asOf && x.t > asOf); }).map(function (x) {
         var g = guides[x.s];
+        if (!g) return x;
         x.n = g.n || x.n; x.c = g.c || x.c;
         if (g.k) x.k = g.k;
         return x;
@@ -163,14 +167,17 @@
     store = window.localStorage;
     store.setItem("gw-test", "1");
     store.removeItem("gw-test");
-  } catch (err) { store = null; }
+  } catch (err) {
+    // Full, or blocked? If there are lists to read, show them so something can be removed.
+    try { if (!store.getItem(KEY)) store = null; } catch (err2) { store = null; }
+  }
   if (!store) return;  // private mode with storage blocked: no button, no panel
 
   function load() {
     try { return normalize(JSON.parse(store.getItem(KEY) || "{}")); } catch (err) { return normalize({}); }
   }
   function save(d) {
-    try { store.setItem(KEY, JSON.stringify(normalize(d))); } catch (err) { /* storage full: keep going */ }
+    try { store.setItem(KEY, JSON.stringify(normalize(d))); return true; } catch (err) { return false; }  // full
   }
   var base = "";
   var me = document.currentScript || document.querySelector('script[src*="/assets/saved.js"]');
@@ -193,6 +200,7 @@
       var on = isSaved(load(), guide.s);
       btns.forEach(function (b) {
         b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.title = on ? "Remove this guide from Your guides" : "Save this guide to Your guides";
         var label = b.querySelector("[data-save-label]");
         if (label) label.textContent = on ? "Saved" : "Save guide";
       });
@@ -207,25 +215,45 @@
         if (hint) hint.hidden = !isSaved(load(), guide.s);  // from storage: a full one keeps nothing
       });
     });
+    var last = "";  // the section seen at the last scroll
     // Saved or removed in another tab, or back from the back-forward cache: show what's stored now.
     var refresh = function () {
       paint();
       if (hint && !isSaved(load(), guide.s)) hint.hidden = true;
+      last = "";  // the lists may have changed: look at the section again on the next scroll
     };
     window.addEventListener("storage", function (ev) { if (ev.key === KEY || ev.key === null) refresh(); });
     window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
 
     // The section being read is the last one whose heading has passed a line a third of the way
     // down the screen, or just under where section links stop (below the sticky header and reading-level bar). Recorded only once the
-    // reader scrolls or follows a section link, never on load.
+    // reader scrolls or follows a section link, never on load. Going further is recorded at once;
+    // going back only after a pause there, and never for the top of the page, so scrolling up to
+    // the title (where phones have the Save button) doesn't lose the place.
     var sections = Array.prototype.slice.call(document.querySelectorAll("article.prose > section[id]")).filter(function (s) {
       return Object.prototype.hasOwnProperty.call(SECTIONS, s.id);
     });
-    var current = null, pending = false;
+    var pending = false, settle = 0, jumping = 0;
+    var place = function () {
+      var d = load(), x = find(d.recent, guide.s) || find(d.saved, guide.s);
+      return (x && x.sec) || "";
+    };
     var record = function (sec) {
-      if (!sec || sec === current) return;
-      current = sec;
-      save(setSection(load(), guide.s, sec, now()));
+      clearTimeout(settle);
+      var d = load();
+      if (d.recent.length && d.recent[0].s === guide.s && d.recent[0].sec === sec) return;
+      // Pushed off the recent list by other guides, or cleared in another tab: it's being read again.
+      if (!find(d.recent, guide.s)) d = visit(d, guide, now());
+      save(setSection(d, guide.s, sec, now()));
+    };
+    var order = function (id) { return sections.findIndex(function (s) { return s.id === id; }); };
+    var scrolledTo = function (sec) {
+      if (jumping || sec === last) return;
+      last = sec;
+      clearTimeout(settle);
+      if (order(sec) <= 0) return;
+      if (order(sec) >= order(place())) record(sec);
+      else settle = setTimeout(function () { record(sec); }, BACK_PAUSE);
     };
     var measure = function () {
       pending = false;
@@ -236,14 +264,20 @@
       for (var i = 0; i < sections.length; i++) {
         if (sections[i].getBoundingClientRect().top <= line) sec = sections[i].id; else break;
       }
-      record(sec || (sections[0] && sections[0].id));
+      scrolledTo(sec);
     };
     window.addEventListener("scroll", function () {
       if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(measure); }
     }, { passive: true });
     window.addEventListener("hashchange", function () {
       var id = decodeURIComponent(location.hash.slice(1));
-      if (Object.prototype.hasOwnProperty.call(SECTIONS, id)) record(id);
+      if (Object.prototype.hasOwnProperty.call(SECTIONS, id)) {
+        record(id);
+        last = id;
+        // The page may glide past other sections on its way there: they don't count.
+        clearTimeout(jumping);
+        jumping = setTimeout(function () { jumping = 0; }, 1200);
+      }
     });
   }
 
@@ -271,7 +305,7 @@
         var col = (card.getAttribute("style") || "").match(/--c:\s*(#[0-9a-fA-F]{3,8})/);
         known[m[1]] = { n: h3 ? h3.textContent.trim() : "", c: tag ? tag.textContent.trim() : "", k: col ? col[1] : "" };
       });
-      if (Object.keys(known).length) save(prune(load(), known));
+      if (Object.keys(known).length) save(prune(load(), known, Date.parse(document.lastModified)));
     }
 
     function row(x, kind) {
@@ -307,17 +341,29 @@
       rm.title = kind === "saved" ? "Remove from saved" : "Remove from recently read";
       rm.textContent = "×";
       rm.addEventListener("click", function () {
-        save(kind === "saved" ? unsave(load(), x.s) : forget(load(), x.s));
+        var at = Array.prototype.indexOf.call(li.parentElement.children, li);
+        if (!save(kind === "saved" ? unsave(load(), x.s) : forget(load(), x.s))) { say(FAILED); return; }
         say((kind === "saved" ? "Removed " : "Removed from recently read: ") + x.n + (kind === "saved" ? " from saved." : "."));
-        render(true);
+        render(kind, at);
       });
       li.appendChild(rm);
       return li;
     }
 
+    var FAILED = "That didn't work: this browser isn't storing changes.";
     function say(text) { if (status) status.textContent = text; }
 
-    function render(keepFocus) {
+    // Where focus goes when the row or button that had it is gone: the next guide's link in the same
+    // list, else any guide, else the panel's place. Never a remove button, so pressing Enter twice
+    // can't remove two guides.
+    function refocus(kind, at) {
+      var same = (kind === "saved" ? savedList : recentList).querySelectorAll(".yg-link");
+      var to = panel.hidden ? null : same[Math.min(at, same.length - 1)] || panel.querySelector(".yg-link");
+      if (!to) { to = root; root.tabIndex = -1; }
+      to.focus({ preventScroll: to === root });
+    }
+
+    function render(kind, at) {
       var d = load(), v = view(d, now());
       savedList.textContent = "";
       recentList.textContent = "";
@@ -328,29 +374,26 @@
       recentGroup.hidden = !d.recent.length && !d.saved.some(function (x) { return x.sec; });
       if (recentNote) recentNote.hidden = v.recent.length > 0;
       panel.hidden = !v.saved.length && !v.recent.length;
-      if (keepFocus) {
-        var next = panel.querySelector(".yg-remove") || panel.querySelector("a");
-        if (next && !panel.hidden) next.focus();
-      }
+      if (kind) refocus(kind, at);
     }
 
     if (clearBtn) clearBtn.addEventListener("click", function () {
-      save(clearRecent(load()));
+      if (!save(clearRecent(load()))) { say(FAILED); return; }
       say("Cleared recently read guides.");
-      render(true);
+      render("recent", 0);
     });
-    render(false);
+    render();
     // Another tab saved or read a guide: keep this page's panel current, and keyboard focus where it was.
     window.addEventListener("storage", function (ev) {
       if (ev.key !== KEY && ev.key !== null) return;
       var el = document.activeElement, li = el && panel.contains(el) ? el.closest(".yg-item") : null;
       var key = li && li.dataset.key, tag = el && el.tagName;
-      render(false);
+      render();
       if (!key) return;
       Array.prototype.forEach.call(panel.querySelectorAll(".yg-item"), function (n) {
         if (n.dataset.key === key) n.querySelector(tag === "BUTTON" ? "button" : "a").focus({ preventScroll: true });
       });
     });
-    window.addEventListener("pageshow", function (ev) { if (ev.persisted) render(false); });
+    window.addEventListener("pageshow", function (ev) { if (ev.persisted) render(); });
   });
 })();

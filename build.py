@@ -97,7 +97,7 @@ GA_MEASUREMENT_ID = "G-D619NYV2P1"
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
 CONTACT_EMAIL = "team@guidewireapp.com"
-PRIVACY_UPDATED = "December 29, 2026"  # change when the privacy page's content changes
+PRIVACY_UPDATED = "December 30, 2026"  # change when the privacy page's content changes
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
@@ -1776,8 +1776,8 @@ def build_privacy() -> str:
   </section>{analytics}
   <section>
     <h2>Saved and recently read guides</h2>
-    <p>When you save a guide or read one, this browser remembers it, along with the section you reached, so the Articles page can show it under Your guides. The site keeps a few other small things in the same place, such as your preferred reading level and your progress in a guide's tools. All of it stays in your browser's local storage: we never receive your lists or your progress.</p>
-    <p>The Clear button under Your guides empties the recently read list, including the section you reached in each guide. Saved guides stay until you remove them there, and clearing your browsing data removes everything.</p>
+    <p>When you save a guide or read one, this browser remembers it, along with the section you reached, so the Articles page can show it under Your guides. The site keeps a few other small things in the same place, such as your preferred reading level. All of it stays in your browser's local storage: we never receive your lists or your progress.</p>
+    <p>The Clear button under Your guides empties the recently read list, including the section you reached in each guide. Saved guides stay until you remove them there or the guide is taken off the site, and clearing your browsing data removes everything.</p>
   </section>
   <section>
     <h2>Content from other sites</h2>

@@ -100,6 +100,10 @@ const p = G.prune(G.toggleSave(G.visit(null, { s: "gone", n: "Gone", c: "GU" }, 
 eq("deleted guide dropped from recent", p.recent, []);
 eq("existing guide kept and renamed", [slugs(p.saved), p.saved[0].n], [["uae"], "UAE (renamed)"]);
 
+const fresh = G.toggleSave(null, { s: "new-guide", n: "New", c: "GU" }, T);
+eq("an older copy of the page doesn't drop a guide saved since", slugs(G.prune(fresh, { uae: { n: "UAE" } }, T - D).saved), ["new-guide"]);
+eq("a newer page without it does", G.prune(fresh, { uae: { n: "UAE" } }, T + D).saved, []);
+
 // Links.
 eq("link to the place", G.href("", { s: "uae", sec: "technique" }), "/articles/uae/#technique");
 eq("link with base path", G.href("/guidewire.github.io", { s: "uae", sec: "" }), "/guidewire.github.io/articles/uae/");

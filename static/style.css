@@ -227,7 +227,11 @@ section.block { padding: 88px 0; border-top: 1px solid var(--divider); }
 .yg-clear:hover { color: var(--text); }
 .yg-note { margin: 0 0 6px; font-size: 13px; }
 .yg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
-@media (max-width: 700px) { .yg-list { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .yg-list { grid-template-columns: minmax(0, 1fr); }
+  .yg-list .yg-name { white-space: normal; }  /* similar names (IVC filter placement, removal) must show in full */
+}
+[data-your-guides]:focus { outline: none; }
 .yg-item { display: flex; align-items: center; gap: 8px; min-width: 0; border-top: 1px solid var(--divider); }
 .yg-link { flex: 1; min-width: 0; display: block; padding: 11px 0; text-decoration: none; color: var(--text); }
 .yg-link:hover .yg-name { text-decoration: underline; text-underline-offset: 3px; }

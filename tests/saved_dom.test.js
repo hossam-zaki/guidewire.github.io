@@ -78,6 +78,7 @@ function scrollTo(w, id) {
   });
   w.dispatchEvent(new w.Event("scroll"));
 }
+const pause = () => new Promise((r) => setTimeout(r, 1700));  // longer than BACK_PAUSE and a link's glide
 const flush = (w) => new Promise((r) => w.requestAnimationFrame(() => setTimeout(r, 0)));
 const NOW = new Date(2026, 11, 27, 21, 0).getTime();
 
@@ -114,16 +115,27 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   eq("guide: place follows scrolling", data(g).recent[0].sec, "workup");
   scrollTo(g, "technique"); await flush(g);
   eq("guide: further down", data(g).recent[0].sec, "technique");
+  scrollTo(g, "workup"); await flush(g); scrollTo(g, "overview"); await flush(g); await pause();
+  eq("guide: scrolling back up to the title keeps the place", data(g).recent[0].sec, "technique");
+  scrollTo(g, "equipment"); await flush(g); await pause();
+  eq("guide: staying at an earlier section moves it there", data(g).recent[0].sec, "equipment");
+  g.localStorage.setItem("gw-guides", JSON.stringify({ saved: data(g).saved, recent: data(g).recent.slice(1) }));
+  g.dispatchEvent(new g.StorageEvent("storage", { key: "gw-guides" }));
+  scrollTo(g, "technique"); await flush(g);
+  eq("guide: reading on in an old tab puts it back on the list", [data(g).recent[0].s, data(g).recent[0].sec], ["test-venous-guide", "technique"]);
   g.location.hash = "#post";
   g.dispatchEvent(new g.HashChangeEvent("hashchange"));
   eq("guide: section link from the contents counts", data(g).recent[0].sec, "post");
+  scrollTo(g, "references"); await flush(g);
+  eq("guide: sections passed on the way there don't", data(g).recent[0].sec, "post");
+  await pause();
   // a phone on its side: a section link stops its heading 160px down, below a third of the screen
   const tall = g.innerHeight;
   g.innerHeight = 390;
   const gcs = g.getComputedStyle;
   g.getComputedStyle = (el) => (el.id === "overview" ? { scrollMarginTop: "160px" } : gcs.call(g, el));
   ["overview", "workup", "equipment"].forEach((id, i) => { g.document.getElementById(id).getBoundingClientRect = () => ({ top: 160 + (i - 1) * 600 }); });
-  g.dispatchEvent(new g.Event("scroll")); await flush(g);
+  g.dispatchEvent(new g.Event("scroll")); await flush(g); await pause();
   eq("guide: short screen records the section the link went to", data(g).recent[0].sec, "workup");
   g.innerHeight = tall;
   g.getComputedStyle = gcs;
@@ -141,10 +153,18 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   lib.document.querySelector("[data-yg-clear]").click();
   eq("library: and it forgets that place", [data(lib).saved[0].sec, lib.document.querySelector("[data-yg-recent-group]").hidden], [undefined, true]);
 
+  // ---- reading levels by keyboard
+  const kb = open(OUT, "articles/test-gu-guide/index.html", "http://localhost/articles/test-gu-guide/", {}, { now: NOW });
+  const lv = (k) => kb.document.querySelector(`[data-level-btn="${k}"]`);
+  const press = (key) => { kb.document.activeElement.dispatchEvent(new kb.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); return kb.document.activeElement.dataset.levelBtn + " " + kb.document.activeElement.getAttribute("aria-selected"); };
+  lv("student").focus();
+  eq("levels: arrow keys, Home and End switch level", [press("ArrowRight"), press("ArrowRight"), press("ArrowLeft"), press("Home")], ["clinician true", "hy true", "clinician true", "hy true"]);
+
   // ---- storage full: nothing is kept, so nothing says it was
   const full = open(OUT, "articles/test-gu-guide/index.html", "http://localhost/articles/test-gu-guide/", {}, { now: NOW });
   full.Storage.prototype.setItem = () => { throw new full.DOMException("full", "QuotaExceededError"); };
   full.document.querySelector("[data-guide-save]").click();
+  eq("guide: button's tooltip follows", [btn.title, full.document.querySelector("[data-guide-save]").title], ["Remove this guide from Your guides", "Save this guide to Your guides"]);
   eq("guide: a save that didn't stick isn't announced", [full.document.querySelector("[data-guide-save]").getAttribute("aria-pressed"), full.document.querySelector("[data-guide-save-hint]").hidden], ["false", true]);
 
   // ---- saved or removed in another tab: the button follows
@@ -185,8 +205,18 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   lib.dispatchEvent(new lib.StorageEvent("storage", { key: "gw-guides" }));
   eq("library: focus survives an update from another tab", [lib.document.activeElement !== link, lib.document.activeElement.getAttribute("href")], [true, link.getAttribute("href")]);
 
+  // a removal the browser can't store changes nothing and says so
+  const put = lib.Storage.prototype.setItem;
+  lib.Storage.prototype.setItem = () => { throw new lib.DOMException("full", "QuotaExceededError"); };
+  lib.document.querySelector("[data-yg-recent] .yg-remove").click();
+  const said = lib.document.querySelector("[data-yg-status]").textContent;
+  lib.document.querySelector("[data-yg-clear]").click();
+  lib.Storage.prototype.setItem = put;
+  eq("library: failed removal and Clear aren't announced as done", [rows(lib, "recent").length, said, lib.document.querySelector("[data-yg-status]").textContent], [2, "That didn't work: this browser isn't storing changes.", "That didn't work: this browser isn't storing changes."]);
+
   // remove one recent, then clear the rest
   lib.document.querySelector("[data-yg-recent] .yg-remove").click();
+  eq("library: focus goes to the next guide in that list, on its link", [lib.document.activeElement.className, lib.document.activeElement.getAttribute("href").split("#")[0]], ["yg-link", "/articles/test-msk-guide/"]);
   eq("library: removed from recent", rows(lib, "recent").map((r) => r.name), ["Test Musculoskeletal Guide"]);
   eq("library: removal announced", lib.document.querySelector("[data-yg-status]").textContent, "Removed from recently read: Test Genitourinary Guide.");
   lib.document.querySelector("[data-yg-clear]").click();
@@ -201,6 +231,7 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   eq("home: saved guide listed", rows(home, "saved").map((r) => r.href), ["/articles/test-venous-guide/"]);
   home.document.querySelector("[data-yg-saved] .yg-remove").click();
   eq("home: last one removed hides the panel", home.document.querySelector("[data-yg-box]").hidden, true);
+  eq("home: focus stays at the panel's place", home.document.activeElement === home.document.querySelector("[data-your-guides]"), true);
   eq("home: removal announced outside the hidden panel", home.document.querySelector("[data-yg-status]").textContent, "Removed Test Venous Guide from saved.");
 
   // ---- a saved guide that was taken down disappears on the Articles page
