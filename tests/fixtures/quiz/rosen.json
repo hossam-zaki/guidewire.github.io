@@ -1,0 +1,11 @@
+{
+ "name": "Rosen",
+ "category": "Wires",
+ "subcategory": "Stiff",
+ "subtitle": "J-tipped exchange wire",
+ "indications": [
+  "Exchanges where a curled tip protects the vessel"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

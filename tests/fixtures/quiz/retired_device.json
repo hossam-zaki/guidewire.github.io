@@ -1,0 +1,10 @@
+{
+ "name": "Retired device",
+ "category": "Wires",
+ "subcategory": "Access",
+ "subtitle": "Not active",
+ "indications": [
+  "x"
+ ],
+ "isActive": false
+}

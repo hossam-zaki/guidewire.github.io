@@ -1,0 +1,11 @@
+{
+ "name": "Chiba needle",
+ "category": "Needles",
+ "subcategory": "Fine needle",
+ "subtitle": "Thin flexible needle",
+ "indications": [
+  "Fine-needle access such as biliary ducts"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}
