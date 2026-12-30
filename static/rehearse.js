@@ -100,7 +100,7 @@
     const live = bar.querySelector("[data-rh-live]");
     const missedBtn = bar.querySelector("[data-rh-missed]");
     const paused = {};  // level -> an unfinished pass left by switching level
-    let items = [], numbers = [], results = [], level = "", fullPass = true, finished = false;
+    let items = [], numbers = [], results = [], level = "", fullPass = true, finished = false, since = 0;
 
     function currentList() {
       const box = section.querySelector("[data-level]:not([hidden])");
@@ -164,7 +164,8 @@
       if (fullPass) save(key, { had: s.had, total: s.total, at: Date.now(), missed: s.missed });
       else {  // practice: the score stays that of the full pass, only what's left to practice changes
         const rec = load(key);
-        if (rec) { rec.missed = s.missed; save(key, rec); }
+        // since: the full pass this practice came from. A newer one, from another tab, keeps its own list.
+        if (rec && rec.at === since) { rec.missed = s.missed; save(key, rec); }
       }
       live.hidden = true; idle.hidden = false;
       startBtn.textContent = "Rehearse again";
@@ -219,6 +220,7 @@
       clear();
       level = currentLevel();
       fullPass = !only;
+      since = (load(storageKey(guide, level)) || {}).at;
       section.classList.add("is-rehearsing");
       steps.forEach(function (li, i) {
         wrap(li);
@@ -275,7 +277,7 @@
       b.addEventListener("click", function () {
         if (items.length && currentLevel() === level) return;
         if (items.length && !finished) {
-          paused[level] = { items: items, numbers: numbers, results: results, fullPass: fullPass };
+          paused[level] = { items: items, numbers: numbers, results: results, fullPass: fullPass, since: since };
           items = [];
         }
         clear();
@@ -284,7 +286,7 @@
         const back = paused[currentLevel()];
         if (!back) return;
         delete paused[currentLevel()];
-        items = back.items; numbers = back.numbers; results = back.results; fullPass = back.fullPass;
+        items = back.items; numbers = back.numbers; results = back.results; fullPass = back.fullPass; since = back.since;
         level = currentLevel();
         section.classList.add("is-rehearsing");
         idle.hidden = true; live.hidden = false; missedBtn.hidden = true;

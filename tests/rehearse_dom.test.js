@@ -132,6 +132,13 @@ q("[data-rh-missed]").click();
 q("[data-rh-stop]").click();
 ok("also after stopping the practice", !q("[data-rh-missed]").hidden);
 
+q("[data-rh-missed]").click();
+const recKey = "gw-rehearse:test-guide:clinician";
+w.localStorage.setItem(recKey, JSON.stringify({ had: 20, total: 22, at: 5, missed: [4, 6] }));  // another tab's newer pass
+q("[data-rh-next]").click();
+steps()[11].querySelector('.rh-grade [data-g="1"]').click();
+ok("an older practice doesn't touch a newer pass", JSON.parse(w.localStorage.getItem(recKey)).missed.join() === "4,6");
+
 q("[data-rh-start]").click();
 q("[data-rh-next]").click();
 steps()[0].querySelector('.rh-grade [data-g="1"]').click();
