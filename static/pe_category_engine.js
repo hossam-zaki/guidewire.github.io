@@ -1492,72 +1492,73 @@ t=a.a
 s=B.aB.k(0,t)
 s.toString
 return A.a1(["type",t.b,"name",s,"ready",a.b,"elevated",a.c,"text",a.d],u.N,u.z)},
-eb(c2){var t,s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2=null,b3=A.cu(c2,c2.c),b4=A.d3(c2),b5=c2.a,b6=b5===B.A&&c2.b===B.h,b7=b6&&c2.d&&b4.c,b8=b7&&b4.a,b9=b7&&!b4.a,c0=c2.b,c1=c0!=null
-if(c1)if(c0===B.h){t=b8&&c2.dx!=null&&c2.dy!=null
+eb(c3){var t,s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2,b3=null,b4=A.cu(c3,c3.c),b5=A.d3(c3),b6=c3.a,b7=b6===B.A&&c3.b===B.h,b8=b7&&c3.d&&b5.c,b9=b8&&b5.a,c0=b8&&!b5.a,c1=c3.b,c2=c1!=null
+if(c2)if(c1===B.h){t=b9&&c3.dx!=null&&c3.dy!=null
 s=t}else s=!0
 else s=!1
-r=c2.fx
-q=b2
+r=c3.fx
+q=b3
 p=0
-if(b5!=null&&c1)if(c0!==B.h)q=r!=null?c0.b.toUpperCase():b2
-else if(b5===B.w)q="A"
-else if(c2.d&&b4.c)if(!b4.a){b5=c2.fr
-if(b5!=null)q=b5?"B1":"B2"}else{b5=c2.dx
-if(b5!=null&&c2.dy!=null&&r!=null){c0=c2.dy
-o=b5===B.p
-n=c0===B.p
-b5=b5===B.c?1:0
-c0=c0===B.c?1:0
-m=1+b5+c0
+if(b6!=null&&c2)if(c1!==B.h)q=r!=null?c1.b.toUpperCase():b3
+else if(b6===B.w)q="A"
+else if(c3.d&&b5.c)if(!b5.a){b6=c3.fr
+if(b6!=null)q=b6?"B1":"B2"}else{b6=c3.dx
+if(b6!=null&&c3.dy!=null&&r!=null){c1=c3.dy
+o=b6===B.p
+n=c1===B.p
+b6=b6===B.c?1:0
+c1=c1===B.c?1:0
+m=1+b6+c1
 q="C"+m
-if(o||n){b5=o?1:0
-c0=n?1:0
-p=m+b5+c0}}}r=q==null?b2:A.e9(c2,q,p,b4,b3)
-l=A.d3(c2)
-b5=c2.ai()
-c0=c2.ga2()
-c1=c2.cx
-if(4>=c1.length)return A.e(c1,4)
-c1=c1[4]||c2.id
-t=A.d2(b3)
-k=l.b
-j=A.m(k)
-i=j.h("q<1,o<a,@>>")
-k=A.a2(new A.q(k,j.h("o<a,@>(1)").a(A.fm()),i),i.h("E.E"))
-if(r==null)j=b2
-else{j=r.a
-if(0>=j.length)return A.e(j,0)
-i=j[0]
-h=r.b
-g=r.c
-f=r.d
-e=r.e
-d=r.f
-c=r.r
-b=c.c
-a=A.m(b)
-a0=a.h("q<1,o<a,@>>")
-b=A.a2(new A.q(b,a.h("o<a,@>(1)").a(A.cK()),a0),a0.h("E.E"))
-a=u.N
-a0=u.K
-c=A.a1(["verdict",c.a,"level",c.b,"rows",b,"detail",c.d],a,a0)
-b=A.d1(r.w)
-a1=r.x
-a2=A.m(a1)
-a3=a2.h("q<1,o<a,@>>")
-a1=A.a2(new A.q(a1,a2.h("o<a,@>(1)").a(A.cK()),a3),a3.h("E.E"))
-a2=u.p
-a3=A.f([],a2)
-for(a4=r.y,a5=a4.length,a6=0;a6<a4.length;a4.length===a5||(0,A.cM)(a4),++a6){a7=a4[a6]
-a3.push(A.a1(["title",a7.a,"body",a7.b],a,a))}a4=r.z
-a2=A.f([],a2)
-for(a5=r.Q,a8=a5.length,a6=0;a6<a8;++a6){a9=a5[a6]
-a2.push(A.a1(["finding",a9.a,"effect",a9.b],a,a))}a5=r.as
-a8=r.at
-b0=A.m(a8)
-b1=b0.h("q<1,o<a,@>>")
-a8=A.a2(new A.q(a8,b0.h("o<a,@>(1)").a(A.cK()),b1),b1.h("E.E"))
-j=A.a1(["key",j,"group",i,"pendingHigh",h,"label",g,"respiratoryModifier",f,"name",e,"definition",d,"advanced",c,"setting",b,"lab",a1,"flags",a3,"notes",a4,"changes",a2,"baselineTitle",a5,"baseline",a8,"summary",r.ax],a,a0)}return A.a1(["inputs",b5,"respiratoryImplied",c0,"peOnAnticoag",c1,"score",t,"scoreReady",l.c,"othersElevated",k,"scoreShown",b6,"rvShown",b8,"clotShown",b9,"respShown",s,"result",j],u.N,u.z)},
+if(o||n){b6=o?1:0
+c1=n?1:0
+p=m+b6+c1}}}r=q==null?b3:A.e9(c3,q,p,b5,b4)
+l=A.d3(c3)
+b6=c3.ai()
+c1=c3.ga2()
+c2=c3.fx===0&&c3.ga2()?1:c3.fx
+t=c3.cx
+if(4>=t.length)return A.e(t,4)
+t=t[4]||c3.id
+k=A.d2(b4)
+j=l.b
+i=A.m(j)
+h=i.h("q<1,o<a,@>>")
+j=A.a2(new A.q(j,i.h("o<a,@>(1)").a(A.fm()),h),h.h("E.E"))
+if(r==null)i=b3
+else{i=r.a
+if(0>=i.length)return A.e(i,0)
+h=i[0]
+g=r.b
+f=r.c
+e=r.d
+d=r.e
+c=r.f
+b=r.r
+a=b.c
+a0=A.m(a)
+a1=a0.h("q<1,o<a,@>>")
+a=A.a2(new A.q(a,a0.h("o<a,@>(1)").a(A.cK()),a1),a1.h("E.E"))
+a0=u.N
+a1=u.K
+b=A.a1(["verdict",b.a,"level",b.b,"rows",a,"detail",b.d],a0,a1)
+a=A.d1(r.w)
+a2=r.x
+a3=A.m(a2)
+a4=a3.h("q<1,o<a,@>>")
+a2=A.a2(new A.q(a2,a3.h("o<a,@>(1)").a(A.cK()),a4),a4.h("E.E"))
+a3=u.p
+a4=A.f([],a3)
+for(a5=r.y,a6=a5.length,a7=0;a7<a5.length;a5.length===a6||(0,A.cM)(a5),++a7){a8=a5[a7]
+a4.push(A.a1(["title",a8.a,"body",a8.b],a0,a0))}a5=r.z
+a3=A.f([],a3)
+for(a6=r.Q,a9=a6.length,a7=0;a7<a9;++a7){b0=a6[a7]
+a3.push(A.a1(["finding",b0.a,"effect",b0.b],a0,a0))}a6=r.as
+a9=r.at
+b1=A.m(a9)
+b2=b1.h("q<1,o<a,@>>")
+a9=A.a2(new A.q(a9,b1.h("o<a,@>(1)").a(A.cK()),b2),b2.h("E.E"))
+i=A.a1(["key",i,"group",h,"pendingHigh",g,"label",f,"respiratoryModifier",e,"name",d,"definition",c,"advanced",b,"setting",a,"lab",a2,"flags",a4,"notes",a5,"changes",a3,"baselineTitle",a6,"baseline",a9,"summary",r.ax],a0,a1)}return A.a1(["inputs",b6,"respiratoryImplied",c1,"respiratoryLevel",c2,"peOnAnticoag",t,"score",k,"scoreReady",l.c,"othersElevated",j,"scoreShown",b7,"rvShown",b9,"clotShown",c0,"respShown",s,"result",i],u.N,u.z)},
 e8(a,b,c){var t,s,r,q=B.N.k(0,b)
 if(q==null){q=B.N.k(0,c)
 q.toString}t=A.a2(q,u.n)
@@ -1580,14 +1581,9 @@ if(0>=b8.length)return A.e(b8,0)
 t=b8[0]
 s=B.aA.k(0,t)
 if(s==null)s=0
-if(b7.fx==null)r=0
-else{if(b7.ga2()){q=b7.fx
-q.toString
-q=q<1}else q=!1
-if(q)r=1
-else{q=b7.fx
-q.toString
-r=q}}q=s>0
+r=b7.fx===0&&b7.ga2()?1:b7.fx
+if(r==null)r=0
+q=s>0
 p=q&&r>=s
 o=b7.dx===B.p
 n=b7.dy===B.p
@@ -2771,7 +2767,7 @@ p=A.fj(t)
 t=o.cx
 if(p<t.length){s=A.i(n.$0())
 B.a.u(t,p,s)
-if(p===4&&!s)o.id=!1}}}if(o.ga2()&&o.fx===0)o.fx=1},
+if(p===4&&!s)o.id=!1}}}},
 sb2(a){this.a=u.x.a(a)},
 saZ(a){this.b=u.w.a(a)},
 sao(a){this.c=u.X.a(a)},

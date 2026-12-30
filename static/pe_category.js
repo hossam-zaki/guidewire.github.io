@@ -17,7 +17,7 @@
   var inputs = {};
   var st = null;
   var hadResult = false;
-  var badAge = null; // age box text that isn't a whole number, kept as typed
+  var ageText = null; // age box text, kept as typed when it isn't just the age
 
   var SEV = { A: "#8c8a85", B: "#8c8a85", C: "#7fafcb", D: "#be9a5e", E: "#a75d55" };
   var KEYS = ["A", "B1", "B2", "C1", "C2", "C3", "D1", "D2", "E1", "E2"];
@@ -26,7 +26,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function apply(field, value) {
-    if (!field || field === "ageOver80") badAge = null;
+    if (!field || field === "ageOver80") ageText = null;
     st = JSON.parse(window.GWPeCategory(JSON.stringify(inputs), field || "", JSON.stringify(value === undefined ? null : value)));
     inputs = st.inputs;
     render();
@@ -80,7 +80,7 @@
       case "pesi":
         return '<label class="pe-row" for="pe-age"><span>Age<small>Years; adds 1 point per year</small></span>' +
           '<input class="calc-input pe-age" id="pe-age" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="—" data-f="age" value="' +
-          esc(badAge != null ? badAge : inputs.age) + '"' + (badAge != null ? ' aria-invalid="true"' : "") + '></label>' +
+          esc(ageText != null ? ageText : inputs.age) + '"' + (ageText != null && inputs.age == null && ageText.trim() ? ' aria-invalid="true"' : "") + '></label>' +
           toggle("male", "Male", "+10") + toggle("cancer", "Cancer", "+30") + toggle("heartFailure", "Heart failure", "+10") +
           toggle("chronicLung", "Chronic lung disease", "+10") + toggle("hr110", "Heart rate ≥110", "+20") +
           toggle("sbp100", "Systolic BP <100", "+30") + toggle("rr30", "Respiratory rate ≥30", "+20") +
@@ -146,7 +146,7 @@
     }
 
     if (st.respShown) {
-      var imp = st.respiratoryImplied, r = inputs.respiratory;
+      var imp = st.respiratoryImplied, r = st.respiratoryLevel;
       html += section("Respiratory",
         '<div class="pe-choices">' +
         choice("respiratory", 0, r, "No compromise", { disabled: imp, detail: imp ? "Not available: SpO₂ <90%, RR ≥30 or an oxygen need was entered" : "" }) +
@@ -282,7 +282,7 @@
     // Text like "8.5" or "-85" stays in the box and asks for an age. Dropping
     // the other characters, or cutting it short, would score a different age.
     var typed = t.value, whole = /^\s*\d{0,9}\s*$/.test(typed), digits = typed.trim();
-    badAge = whole ? null : typed;
+    ageText = whole && typed === digits ? null : typed;
     apply("age", whole && digits !== "" ? parseInt(digits, 10) : null);
   });
 

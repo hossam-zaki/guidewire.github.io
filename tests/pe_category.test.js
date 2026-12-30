@@ -74,6 +74,10 @@ eq("recurrent PE on anticoagulation is a Hestia item", [run(rec).peOnAnticoag, r
 eq("so a B2 becomes C1", label([...rec, ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]]), "C1");
 eq("and turning it off goes back to B2", label([...rec, ["recurrentOnAnticoag", false]]), "B2");
 eq("oxygen for over 24 h meets R", label([...sym, ["hestia3", true], ["scoreConfirmed", true], ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]]), "C1R");
+for (const f of ["hestia3", "spo2Under90", "rr30"]) {
+  const c = [...sym, ["cancer", true], ["scoreConfirmed", true], ["rv", "yes"], ["biomarker", "yes"], ["respiratory", 0], [f, true]];
+  eq(f + " on, then off", [label(c), label([...c, [f, false]])], ["C3R", "C3"]);
+}
 const hit = run([...sym, ["hestia10", true], ["scoreConfirmed", true], ["rv", "yes"], ["biomarker", "yes"], ["respiratory", 0]]).result;
 eq("history of HIT leaves out heparin", [...hit.baseline, ...hit.lab].map((r) => r.text).filter((t) => /LMWH|UFH/.test(t)).length, 1);
 eq("history of HIT is flagged", hit.flags.map((f) => f.title), ["History of HIT"]);
