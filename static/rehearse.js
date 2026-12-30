@@ -100,7 +100,7 @@
     const live = bar.querySelector("[data-rh-live]");
     const missedBtn = bar.querySelector("[data-rh-missed]");
     const paused = {};  // level -> an unfinished pass left by switching level
-    let items = [], numbers = [], results = [], level = "", fullPass = true, finished = false, since = 0;
+    let items = [], numbers = [], results = [], level = "", fullPass = true, finished = false, since = 0, offeredAt = 0;
 
     function currentList() {
       const box = section.querySelector("[data-level]:not([hidden])");
@@ -126,6 +126,7 @@
       const ol = currentList();
       bar.hidden = !ol || stepsOf(ol).length < 2;
       const rec = load(storageKey(guide, currentLevel()));
+      offeredAt = rec ? rec.at : 0;
       offerMissed(ol ? missedOf(rec, stepsOf(ol).length) : []);
       const last = lastText(rec);
       status.textContent = last || "Cover the steps and recall each one before you reveal it.";
@@ -161,7 +162,10 @@
 
     function finish(s) {
       const key = storageKey(guide, level);
-      if (fullPass) save(key, { had: s.had, total: s.total, at: Date.now(), missed: s.missed });
+      if (fullPass) {
+        offeredAt = Date.now();
+        save(key, { had: s.had, total: s.total, at: offeredAt, missed: s.missed });
+      }
       else {  // practice: the score stays that of the full pass, only what's left to practice changes
         const rec = load(key);
         // since: the full pass this practice came from. A newer one, from another tab, keeps its own list.
@@ -220,7 +224,7 @@
       clear();
       level = currentLevel();
       fullPass = !only;
-      since = (load(storageKey(guide, level)) || {}).at;
+      since = offeredAt;
       section.classList.add("is-rehearsing");
       steps.forEach(function (li, i) {
         wrap(li);
