@@ -35,5 +35,10 @@ eq("last time without a date", R.lastText({ had: 3, total: 4 }), "Last time: 3 o
 eq("nothing saved", R.lastText(null), "");
 eq("bad record ignored", R.lastText({ had: "x", total: 4 }), "");
 
+eq("missed steps offered again", R.missedOf({ had: 2, total: 4, missed: [2, 4] }, 4), [2, 4]);
+eq("not once the guide's list has changed length", R.missedOf({ had: 2, total: 4, missed: [2, 4] }, 5), []);
+eq("results saved before this offer nothing", R.missedOf({ had: 2, total: 4 }, 4), []);
+eq("junk step numbers ignored", R.missedOf({ had: 2, total: 4, missed: [0, "x", 3, 9] }, 4), [3]);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);

@@ -127,10 +127,24 @@ ok("stop shows every step, no controls left", steps().every((li) => !li.classLis
 ok("guide text unchanged", text(sec.querySelector('[data-level="clinician"]')) === before);
 ok("last result shown on return", /^Last time: 18 of 22 steps \(\w{3} \d{1,2}\)$/.test(status()));
 
+ok("the steps still missed are offered again", !q("[data-rh-missed]").hidden && q("[data-rh-missed]").dataset.missed === "12");
+q("[data-rh-missed]").click();
+q("[data-rh-stop]").click();
+ok("also after stopping the practice", !q("[data-rh-missed]").hidden);
+
 q("[data-rh-start]").click();
+q("[data-rh-next]").click();
+steps()[0].querySelector('.rh-grade [data-g="1"]').click();
 pick("hy");
-ok("switching level ends the pass", !sec.querySelector(".rh-covered, .rh-cover") && !q("[data-rh-idle]").hidden);
-ok("other level has no saved result", status().startsWith("Cover the steps"));
+ok("switching level shows the other level's bar", !q("[data-rh-idle]").hidden && q("[data-rh-live]").hidden);
+ok("other level has no saved result", status().startsWith("Cover the steps") && q("[data-rh-missed]").hidden);
+pick("clinician");
+ok("coming back carries on the pass", status() === "1 of 22 steps shown" && steps()[0].dataset.rh === "had" && !q("[data-rh-live]").hidden);
+for (let i = 0; i < 9; i++) q("[data-rh-next]").click();
+ok("sub-items are read with pauses", /;|[.:] /.test(q("[data-rh-say]").textContent) && !/[a-z][A-Z]/.test(q("[data-rh-say]").textContent));
+console.log("      " + q("[data-rh-say]").textContent);
+q("[data-rh-stop]").click();
+ok("stop still restores the text", text(sec.querySelector('[data-level="clinician"]')) === before);
 
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);

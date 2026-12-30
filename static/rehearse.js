@@ -63,8 +63,28 @@
     try { localStorage.setItem(key, JSON.stringify(rec)); } catch (err) { /* private mode: skip */ }
   }
 
+  // The missed steps of the last pass, if the guide's list still has as many steps as then.
+  function missedOf(rec, total) {
+    if (!rec || rec.total !== total || !Array.isArray(rec.missed)) return [];
+    return rec.missed.filter(function (n) { return Number.isInteger(n) && n >= 1 && n <= total; });
+  }
+
+  // A step's text for screen readers, with a pause where the page starts a new line or sub-item.
+  function spoken(node) {
+    let out = "";
+    (function walk(n) {
+      if (n.nodeType === 3) { out += n.nodeValue; return; }
+      const brk = /^(LI|DIV|BR|UL|OL|P)$/.test(n.tagName);
+      if (brk) out += "\n";
+      Array.from(n.childNodes).forEach(walk);
+      if (brk) out += "\n";
+    })(node);
+    return out.split("\n").map(function (t) { return t.replace(/\s+/g, " ").trim(); }).filter(Boolean)
+      .map(function (t, i, all) { return i < all.length - 1 && !/[.,:;!?]$/.test(t) ? t + ";" : t; }).join(" ");
+  }
+
   root.GWRehearse = { storageKey: storageKey, score: score, summaryText: summaryText,
-    progressText: progressText, lastText: lastText };
+    progressText: progressText, lastText: lastText, missedOf: missedOf };
 
   if (typeof document === "undefined" || !document.querySelectorAll) return;
 
@@ -78,6 +98,8 @@
     const say = bar.querySelector("[data-rh-say]");  // reads a shown step to screen readers
     const idle = bar.querySelector("[data-rh-idle]");
     const live = bar.querySelector("[data-rh-live]");
+    const missedBtn = bar.querySelector("[data-rh-missed]");
+    const paused = {};  // level -> an unfinished pass left by switching level
     let items = [], numbers = [], results = [], level = "", fullPass = true, finished = false;
 
     function currentList() {
@@ -94,11 +116,18 @@
       });
     }
 
+    function offerMissed(nums) {
+      missedBtn.hidden = !nums.length;
+      missedBtn.dataset.missed = nums.join(",");
+    }
+
     // Shown only for a level whose steps are listed; says how the last pass went.
     function refreshIdle() {
       const ol = currentList();
       bar.hidden = !ol || stepsOf(ol).length < 2;
-      const last = lastText(load(storageKey(guide, currentLevel())));
+      const rec = load(storageKey(guide, currentLevel()));
+      offerMissed(ol ? missedOf(rec, stepsOf(ol).length) : []);
+      const last = lastText(rec);
       status.textContent = last || "Cover the steps and recall each one before you reveal it.";
     }
 
@@ -131,12 +160,15 @@
     }
 
     function finish(s) {
-      if (fullPass) save(storageKey(guide, level), { had: s.had, total: s.total, at: Date.now() });
+      const key = storageKey(guide, level);
+      if (fullPass) save(key, { had: s.had, total: s.total, at: Date.now(), missed: s.missed });
+      else {  // practice: the score stays that of the full pass, only what's left to practice changes
+        const rec = load(key);
+        if (rec) { rec.missed = s.missed; save(key, rec); }
+      }
       live.hidden = true; idle.hidden = false;
       startBtn.textContent = "Rehearse again";
-      const again = bar.querySelector("[data-rh-missed]");
-      again.hidden = !s.missed.length;
-      again.dataset.missed = s.missed.join(",");
+      offerMissed(s.missed);
       section.classList.remove("is-rehearsing");
       status.textContent = summaryText(s);
       if (say) say.textContent = "";
@@ -206,13 +238,13 @@
         li.insertBefore(cover, li.firstChild);
       });
       idle.hidden = true; live.hidden = false;
-      bar.querySelector("[data-rh-missed]").hidden = true;
+      missedBtn.hidden = true;
       update();
       nextBtn.focus();
     }
 
     startBtn.addEventListener("click", function () { start(null); });
-    bar.querySelector("[data-rh-missed]").addEventListener("click", function (ev) {
+    missedBtn.addEventListener("click", function (ev) {
       const nums = (ev.currentTarget.dataset.missed || "").split(",").filter(Boolean).map(Number);
       if (nums.length) start(nums);
     });
@@ -223,8 +255,11 @@
         // Focus stays on this button so it can be pressed again; a screen reader hears the step.
         // After the last step the button is gone, so go to that step instead.
         if (nextBtn.hidden) focusStep(items[i]);
-        else if (say) say.textContent = "Step " + numbers[i] + ": " + items[i].querySelector(":scope > .rh-body").textContent.trim();
-        if (items[i].scrollIntoView) items[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
+        else if (say) say.textContent = "Step " + numbers[i] + ": " + spoken(items[i].querySelector(":scope > .rh-body"));
+        if (items[i].scrollIntoView) {
+          const still = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          items[i].scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+        }
       }
     });
     stopBtn.addEventListener("click", function () {
@@ -233,15 +268,27 @@
       refreshIdle();
       startBtn.focus();
     });
-    // Switching reading level shows other steps: end any pass and show that level's last result.
+    // Switching reading level shows other steps. An unfinished pass is set aside and carries on when
+    // the reader comes back to its level; otherwise that level's last result shows.
     // Tapping the level already on screen changes nothing, so the pass carries on.
     document.querySelectorAll("[data-level-btn]").forEach(function (b) {
       b.addEventListener("click", function () {
         if (items.length && currentLevel() === level) return;
+        if (items.length && !finished) {
+          paused[level] = { items: items, numbers: numbers, results: results, fullPass: fullPass };
+          items = [];
+        }
         clear();
         startBtn.textContent = "Rehearse the steps";
-        bar.querySelector("[data-rh-missed]").hidden = true;
         refreshIdle();
+        const back = paused[currentLevel()];
+        if (!back) return;
+        delete paused[currentLevel()];
+        items = back.items; numbers = back.numbers; results = back.results; fullPass = back.fullPass;
+        level = currentLevel();
+        section.classList.add("is-rehearsing");
+        idle.hidden = true; live.hidden = false; missedBtn.hidden = true;
+        update();
       });
     });
 
