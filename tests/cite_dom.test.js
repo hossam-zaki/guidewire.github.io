@@ -1,6 +1,6 @@
-// End-to-end check of contributor pages and "Cite this guide" in jsdom (a browser DOM without layout
+// End-to-end check of "Cite this guide" in jsdom (a browser DOM without layout
 // or pixels). Builds the whole site with build.py from the placeholder guides in
-// tests/fixtures/contributors/, then runs the real cite.js on a built guide and contributor page.
+// tests/fixtures/cite/, then runs the real cite.js on a built guide.
 //
 // Needs jsdom, which the repo doesn't install:  npm install --no-save jsdom
 // then:                                         node tests/cite_dom.test.js
@@ -23,7 +23,7 @@ function buildSite(base) {
     "from pathlib import Path",
     "sys.path.insert(0, sys.argv[1])",
     "import build",
-    "build.ARTICLES_DIR = Path(sys.argv[1]) / 'tests' / 'fixtures' / 'contributors'",
+    "build.ARTICLES_DIR = Path(sys.argv[1]) / 'tests' / 'fixtures' / 'cite'",
     "build.OUT = Path(sys.argv[2]); build.ROOT = build.OUT.parent",
     "sys.argv = ['build.py'] + (['--base-path', sys.argv[3]] if sys.argv[3] else [])",
     "with contextlib.redirect_stdout(io.StringIO()): build.main()",
@@ -62,8 +62,6 @@ const today = (() => {
   let w = page(OUT, "articles/test-drainage/index.html");
   let d = w.document, btn = d.querySelector(".cite-btn");
   eq("button shown once the script runs", btn.hidden, false);
-  eq("names link to pages", [...d.querySelectorAll(".byline .author a")].map((a) => a.getAttribute("href")),
-     ["/contributors/alex-trainee/", "/contributors/riley-resident/", "/contributors/morgan-faculty/"]);
   const panel = d.getElementById(btn.getAttribute("aria-controls"));
   eq("panel starts closed", [panel.hidden, btn.getAttribute("aria-expanded")], [true, "false"]);
   eq("panel sits right under the byline", panel.previousElementSibling.className, "byline");
@@ -94,26 +92,6 @@ const today = (() => {
   eq("blocked clipboard: tells the reader", w.document.querySelector(".cite-status").textContent.startsWith("Copying is blocked here."), true);
   eq("blocked clipboard: text selected", w.getSelection().toString().startsWith("Trainee A"), true);
 
-  // ---- contributor page
-  w = page(OUT, "contributors/alex-trainee/index.html");
-  d = w.document;
-  const box = d.querySelector("[data-cite-all]");
-  eq("citations section shown", box.hidden, false);
-  const items = [...box.querySelectorAll(".cite-list li")].map((li) => li.textContent);
-  eq("one citation per guide", items.length, 3);
-  eq("first citation", items[0], want);
-  d.querySelector("[data-cite-copy-all]").click(); await tick();
-  eq("copy all: one per line", w.copied, [items.join("\n")]);
-  eq("copy all: says how many", d.querySelector(".cite-all .cite-status").textContent, "Copied all 3 citations, one per line.");
-  eq("guide cards listed", [...d.querySelectorAll(".cards .card h3")].map((h) => h.textContent),
-     ["Placeholder Drainage Guide", "Placeholder Embolization Guide", "Placeholder Guide With Eight Authors"]);
-
-  // page left open past midnight: copying uses the new date, in the list too
-  w.eval("var RealDate = Date; Date = function () { return new RealDate(2030, 0, 2); };");
-  d.querySelector("[data-cite-copy-all]").click(); await tick();
-  eq("copy all: dated the day it's copied", w.copied[1].split("Accessed January 2, 2030.").length - 1, 3);
-  eq("copy all: list matches what was copied", [...box.querySelectorAll(".cite-list li")].map((li) => li.textContent).join("\n"), w.copied[1]);
-
   // ---- no script: nothing to press
   const raw = fs.readFileSync(path.join(OUT, "articles/test-drainage/index.html"), "utf8");
   eq("button hidden without the script", /class="cite-btn"[^>]*\bhidden>/.test(raw), true);
@@ -121,9 +99,7 @@ const today = (() => {
   // ---- built under a subfolder (GitHub Pages project site): links and cited address carry it
   const SUB = buildSite("/guidewire.github.io");
   const sub = fs.readFileSync(path.join(SUB, "articles/test-drainage/index.html"), "utf8");
-  eq("subfolder: byline link", sub.includes('href="/guidewire.github.io/contributors/alex-trainee/"'), true);
-  const subPerson = fs.readFileSync(path.join(SUB, "contributors/alex-trainee/index.html"), "utf8");
-  eq("subfolder: cited address", subPerson.includes("https://guidewireapp.com/guidewire.github.io/articles/test-drainage/"), true);
+  eq("subfolder: cited address", sub.includes('rel="canonical" href="https://guidewireapp.com/guidewire.github.io/articles/test-drainage/"'), true);
 
   if (fails) { console.log(fails + " failed"); process.exit(1); }
   console.log("all passed");

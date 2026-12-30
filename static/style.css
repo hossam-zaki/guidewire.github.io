@@ -394,8 +394,6 @@ body:has(.level-bar)::before {
 .byline .author { white-space: nowrap; }
 .byline .cred { color: var(--text-2); }
 .byline .sep { color: #5a5a5a; }
-.byline .author a { color: inherit; text-decoration: none; }
-.byline .author a:hover { text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 3px; }
 
 /* Cite this guide (static/cite.js): a button in the byline, and a panel under it */
 .cite-btn { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-left: 10px;
@@ -410,30 +408,8 @@ body:has(.level-bar)::before {
 .cite-status { margin: 8px 0 0; font-size: 13px; color: var(--teal-bright); }
 .cite-status:empty { display: none; }
 
-/* Contributor pages (/contributors/) */
-.contrib-head h1 .cred { color: var(--text-2); font-weight: 400; }
-.contrib-role { margin: 10px 0 0; color: var(--teal-bright); font-size: 15px; font-weight: 500; }
-.cite-all { margin-top: 48px; padding: 24px; background: var(--surface); border-radius: var(--r-card); }
-.cite-all-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.cite-all h2 { flex: 1 1 auto; margin: 0; font-size: 20px; }
-.cite-all > .muted { margin: 6px 0 0; font-size: 13px; }
-.cite-list { margin: 16px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.5; }
-.cite-list li { padding: 6px 0; overflow-wrap: anywhere; }
-.contrib-note { margin-top: 32px; font-size: 13px; }
-.contrib-index { columns: 3 240px; column-gap: 32px; margin: 0; padding: 0; list-style: none; }
-.contrib-index li { break-inside: avoid; display: flex; justify-content: space-between; gap: 12px; padding: 10px 0;
-  border-bottom: 1px solid var(--divider); font-size: 15px; }
-.contrib-index a { color: var(--text); text-decoration: none; }
-.contrib-index a:hover { text-decoration: underline; text-decoration-color: var(--teal); }
-.contrib-index .cred, .contrib-index span { color: var(--text-2); font-size: 13px; }
-.contrib-index span { white-space: nowrap; }
-.contrib-links { display: flex; gap: 28px; flex-wrap: wrap; margin: 24px 0 0; }
-.contrib-links .contribute-link { margin-top: 0; }
-.authors li a { color: inherit; text-decoration: none; }
-.authors li a:hover { text-decoration: underline; text-decoration-color: var(--teal); }
 @media (max-width: 600px) {
   .cite-btn { display: flex; width: max-content; margin: 10px 0 0; }
-  .cite-all { padding: 18px; }
 }
 @media print {
   .cite-btn, .cite-panel { display: none !important; }

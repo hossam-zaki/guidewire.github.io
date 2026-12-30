@@ -1,10 +1,10 @@
-// "Cite this guide" (guide pages) and "Copy all citations" (contributor pages).
+// "Cite this guide" on guide pages.
 //
 // A guide's byline carries a button with the authors' names (no credentials); the title and address
-// come from the page itself (its h1 and canonical link). A contributor page carries every one of its
-// guides in data-cite-all. Citations are AMA style for a web page, dated the day they're copied:
+// come from the page itself (its h1 and canonical link). Citations are AMA style for a web page, dated
+// the day they're copied:
 //   Asokan K, Patel M. Transarterial Chemoembolization. guidewIRe. Accessed December 30, 2026. https://...
-// The buttons stay hidden until this script runs, so a page without it shows no dead button.
+// The button stays hidden until this script runs, so a page without it shows no dead button.
 (function () {
   var G = typeof window !== "undefined" ? window : globalThis;
 
@@ -65,7 +65,7 @@
   if (typeof document === "undefined") return;
 
   // Copy text; on a page where the clipboard is blocked, select the text so the reader can copy it.
-  function copy(text, status, selectEl, done) {
+  function copy(text, status, selectEl) {
     function fallback() {
       if (selectEl && G.getSelection) {
         var r = document.createRange();
@@ -77,13 +77,13 @@
       status.textContent = "Copying is blocked here. The text is selected: press Ctrl+C or ⌘C to copy it.";
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { status.textContent = done || "Copied. Paste it into your CV or reference list."; }, fallback);
+      navigator.clipboard.writeText(text).then(function () { status.textContent = "Copied. Paste it into your CV or reference list."; }, fallback);
     } else {
       fallback();
     }
   }
 
-  // ---------- guide page: the button in the byline ----------
+  // The button in the byline
   var n = 0;
   Array.prototype.forEach.call(document.querySelectorAll("[data-cite]"), function (btn) {
     var names;
@@ -121,32 +121,6 @@
     panel.querySelector("[data-cite-copy]").addEventListener("click", function () {
       textEl.textContent = current();
       copy(textEl.textContent, status, textEl);
-    });
-  });
-
-  // ---------- contributor page: every guide's citation, and one button for all ----------
-  Array.prototype.forEach.call(document.querySelectorAll("[data-cite-all]"), function (box) {
-    var guides;
-    try { guides = JSON.parse(box.getAttribute("data-cite-all")); } catch (err) { return; }
-    if (!guides.length) return;
-    var list = box.querySelector("[data-cite-list]"), status = box.querySelector("[data-cite-status]");
-    // Written again on each copy, so a page left open past midnight doesn't copy yesterday's date.
-    function write() {
-      var today = new Date(), lines = guides.map(function (g) { return citation(g, today); });
-      list.textContent = "";
-      lines.forEach(function (t) {
-        var li = document.createElement("li");
-        li.textContent = t;
-        list.appendChild(li);
-      });
-      return lines;
-    }
-    write();
-    box.hidden = false;
-    box.querySelector("[data-cite-copy-all]").addEventListener("click", function () {
-      var lines = write();
-      copy(lines.join("\n"), status, list, lines.length === 1 ? null
-        : "Copied all " + lines.length + " citations, one per line.");
     });
   });
 })();

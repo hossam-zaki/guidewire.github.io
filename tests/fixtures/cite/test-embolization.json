@@ -1,14 +1,13 @@
 {
- "name": "Placeholder Drainage Guide",
- "category": "Non-Vascular",
+ "name": "Placeholder Embolization Guide",
+ "category": "Vascular",
  "iconName": "",
  "author": {
-  "author1": "Alex  Trainee",
-  "author2": "Riley Resident",
-  "author3": "Morgan Faculty, MD, FSIR"
+  "author1": "Alex Trainee",
+  "author2": "Morgan Faculty, MD, FSIR"
  },
  "hy": {
-  "description": "Placeholder summary for the contributor page tests (Placeholder Drainage Guide).",
+  "description": "Placeholder summary for the citation tests (Placeholder Embolization Guide).",
   "indications": [
    "Placeholder indication"
   ],
