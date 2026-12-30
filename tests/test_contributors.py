@@ -10,10 +10,12 @@ import html
 import io
 import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -105,22 +107,38 @@ class Byline(unittest.TestCase):
         self.assertNotIn("data-cite", build.byline(["Alex Trainee"], cite=False))
 
 
+def build_site(tmp: str, articles: Path) -> Path:
+    out = Path(tmp) / "public"
+    saved = (build.ARTICLES_DIR, build.OUT, build.ROOT, list(sys.argv), build.BASE, list(build.PAGES))
+    build.ARTICLES_DIR, build.OUT, build.ROOT = articles, out, out.parent
+    sys.argv = ["build.py"]
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.main()
+    finally:
+        build.ARTICLES_DIR, build.OUT, build.ROOT, sys.argv, build.BASE, pages = saved
+        build.PAGES[:] = pages
+        build.CONTRIBUTOR_SLUGS.clear()
+    return out
+
+
+class NoPages(unittest.TestCase):
+    def test_index_exists_with_nobody_listed(self):
+        """The footer and home page link to /contributors/ even when no one has a page."""
+        off = {"Alex Trainee", "Riley Resident", "Morgan Faculty"}
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as src:
+            shutil.copy(FIXTURES / "test-drainage.json", src)
+            with mock.patch.object(build, "CONTRIBUTOR_PAGES_OFF", off):
+                out = build_site(tmp, Path(src))
+            self.assertTrue((out / "contributors" / "index.html").is_file())
+            self.assertEqual([p.name for p in (out / "contributors").iterdir()], ["index.html"])
+
+
 class BuiltSite(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        out = Path(cls.tmp.name) / "public"
-        saved = (build.ARTICLES_DIR, build.OUT, build.ROOT, list(sys.argv), build.BASE, list(build.PAGES))
-        build.ARTICLES_DIR, build.OUT, build.ROOT = FIXTURES, out, out.parent
-        sys.argv = ["build.py"]
-        try:
-            with contextlib.redirect_stdout(io.StringIO()):
-                build.main()
-        finally:
-            build.ARTICLES_DIR, build.OUT, build.ROOT, sys.argv, build.BASE, pages = saved
-            build.PAGES[:] = pages
-            build.CONTRIBUTOR_SLUGS.clear()
-        cls.out = out
+        cls.out = build_site(cls.tmp.name, FIXTURES)
 
     @classmethod
     def tearDownClass(cls):

@@ -130,14 +130,21 @@
     try { guides = JSON.parse(box.getAttribute("data-cite-all")); } catch (err) { return; }
     if (!guides.length) return;
     var list = box.querySelector("[data-cite-list]"), status = box.querySelector("[data-cite-status]");
-    var today = new Date(), lines = guides.map(function (g) { return citation(g, today); });
-    lines.forEach(function (t) {
-      var li = document.createElement("li");
-      li.textContent = t;
-      list.appendChild(li);
-    });
+    // Written again on each copy, so a page left open past midnight doesn't copy yesterday's date.
+    function write() {
+      var today = new Date(), lines = guides.map(function (g) { return citation(g, today); });
+      list.textContent = "";
+      lines.forEach(function (t) {
+        var li = document.createElement("li");
+        li.textContent = t;
+        list.appendChild(li);
+      });
+      return lines;
+    }
+    write();
     box.hidden = false;
     box.querySelector("[data-cite-copy-all]").addEventListener("click", function () {
+      var lines = write();
       copy(lines.join("\n"), status, list, lines.length === 1 ? null
         : "Copied all " + lines.length + " citations, one per line.");
     });

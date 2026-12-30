@@ -2101,12 +2101,11 @@ def main() -> None:
         write(OUT / "reading" / sub / "index.html", page)
     (OUT / "contribute").mkdir()
     write(OUT / "contribute" / "index.html", build_contribute())
-    if CONTRIBUTOR_SLUGS:
-        (OUT / "contributors").mkdir()
-        write(OUT / "contributors" / "index.html", build_contributors(people))
-        for person in (p for p in people if p["slug"]):
-            (OUT / "contributors" / person["slug"]).mkdir()
-            write(OUT / "contributors" / person["slug"] / "index.html", build_contributor(person))
+    (OUT / "contributors").mkdir()  # always, since the footer and home page link to it
+    write(OUT / "contributors" / "index.html", build_contributors(people))
+    for person in (p for p in people if p["slug"]):
+        (OUT / "contributors" / person["slug"]).mkdir()
+        write(OUT / "contributors" / person["slug"] / "index.html", build_contributor(person))
     (OUT / "privacy").mkdir()
     write(OUT / "privacy" / "index.html", build_privacy())
     if (STEPWISE / "index.html").exists():

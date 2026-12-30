@@ -108,6 +108,12 @@ const today = (() => {
   eq("guide cards listed", [...d.querySelectorAll(".cards .card h3")].map((h) => h.textContent),
      ["Placeholder Drainage Guide", "Placeholder Embolization Guide", "Placeholder Guide With Eight Authors"]);
 
+  // page left open past midnight: copying uses the new date, in the list too
+  w.eval("var RealDate = Date; Date = function () { return new RealDate(2030, 0, 2); };");
+  d.querySelector("[data-cite-copy-all]").click(); await tick();
+  eq("copy all: dated the day it's copied", w.copied[1].split("Accessed January 2, 2030.").length - 1, 3);
+  eq("copy all: list matches what was copied", [...box.querySelectorAll(".cite-list li")].map((li) => li.textContent).join("\n"), w.copied[1]);
+
   // ---- no script: nothing to press
   const raw = fs.readFileSync(path.join(OUT, "articles/test-drainage/index.html"), "utf8");
   eq("button hidden without the script", /class="cite-btn"[^>]*\bhidden>/.test(raw), true);
