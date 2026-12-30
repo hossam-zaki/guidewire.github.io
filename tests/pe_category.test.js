@@ -89,5 +89,9 @@ eq("HIT can be entered in E2", drugs([...e2, ["hitHistory", true]]), 1);
 const moved = run([...b2, ["hitHistory", true]]);
 eq("other findings stay when one hides the result", [moved.result, moved.otherShown], [null, true]);
 
+const c1 = [...elev, ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]];
+eq("contraindicated: not anticoagulation alone", run([...c1, ["anticoagContraindicated", true]]).result.advanced.verdict, "Cannot anticoagulate: an IVC filter can be useful");
+eq("Hestia instability is flagged", run([...c1, ["hestia0", true]]).result.flags.map((f) => f.title), ["Recheck the hemodynamics"]);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);
