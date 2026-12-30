@@ -152,18 +152,34 @@ def cat_color(cat: str) -> str:
 CREDENTIALS = {"MD", "DO", "MBBS", "MBChB", "PhD", "MS", "MSc", "MPH", "MBA", "FSIR", "FCIRSE", "RPVI", "FACR", "EBIR"}
 
 
+CITE_ICON = ('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" '
+             'stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>')
+
+
+def split_name(full: str) -> tuple[str, list[str]]:
+    """'Mihir Patel, MD, FSIR' -> ('Mihir Patel', ['MD', 'FSIR'])."""
+    words = full.split()
+    n = len(words)
+    while n > 1 and words[n - 1].strip(",.") in CREDENTIALS:
+        n -= 1
+    return " ".join(words[:n]).rstrip(","), [w.strip(",.") for w in words[n:]]
+
+
 def byline(authors: list[str]) -> str:
-    """'Name, MD, FSIR · Name, MD': the same format for every article, credentials muted."""
+    """'Name, MD, FSIR · Name, MD': the same format for every article, credentials muted.
+
+    Ends with the "Cite this guide" button (static/cite.js). It carries the names without credentials
+    and takes the guide's title and address from the page it's on (its h1 and canonical link), so it
+    rides in the byline and the guide template needs no new line."""
     parts = []
     for full in authors:
-        words = full.split()
-        n = len(words)
-        while n > 1 and words[n - 1].strip(",.") in CREDENTIALS:
-            n -= 1
-        name, creds = " ".join(words[:n]).rstrip(","), [w.strip(",.") for w in words[n:]]
+        name, creds = split_name(full)
         parts.append(f'<span class="author"><strong>{e(name)}</strong>'
                      + (f'<span class="cred">, {e(", ".join(creds))}</span>' if creds else "") + "</span>")
-    return '<span class="sep" aria-hidden="true"> · </span>'.join(parts)
+    data = json.dumps([split_name(x)[0] for x in authors], ensure_ascii=False)
+    return ('<span class="sep" aria-hidden="true"> · </span>'.join(parts)
+            + f' <button type="button" class="cite-btn" data-cite="{e(data)}" aria-expanded="false" hidden>'
+              f'{CITE_ICON}Cite this guide</button><script src="{asset("cite.js")}" defer></script>')
 
 
 def authors_of(a: dict) -> list[str]:

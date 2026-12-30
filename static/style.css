@@ -394,6 +394,26 @@ body:has(.level-bar)::before {
 .byline .author { white-space: nowrap; }
 .byline .cred { color: var(--text-2); }
 .byline .sep { color: #5a5a5a; }
+
+/* Cite this guide (static/cite.js): a button in the byline, and a panel under it */
+.cite-btn { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-left: 10px;
+  height: 28px; padding: 0 12px; border: 1px solid var(--divider); border-radius: 999px; background: var(--surface);
+  color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.cite-btn:hover, .cite-btn[aria-expanded="true"] { color: var(--text); border-color: #3a3a3a; }
+.cite-panel { max-width: 760px; margin: 14px 0 0; padding: 16px 18px; background: var(--surface); border-radius: var(--r); }
+.cite-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); user-select: all; -webkit-user-select: all;
+  overflow-wrap: anywhere; }
+.cite-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+.cite-copy { display: inline-flex; align-items: center; gap: 6px; height: 32px; background: var(--surface-2); color: var(--text); }
+.cite-status { margin: 8px 0 0; font-size: 13px; color: var(--teal-bright); }
+.cite-status:empty { display: none; }
+
+@media (max-width: 600px) {
+  .cite-btn { display: flex; width: max-content; margin: 10px 0 0; }
+}
+@media print {
+  .cite-btn, .cite-panel { display: none !important; }
+}
 .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: var(--surface); margin-bottom: 16px; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 /* guidewIRe's own overview film, at the top of a guide */
