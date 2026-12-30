@@ -1,0 +1,11 @@
+{
+ "name": "Pigtail catheter",
+ "category": "Catheters",
+ "subcategory": "Flush",
+ "subtitle": "Multi-side-hole flush catheter",
+ "indications": [
+  "Power injection for aortograms and venograms"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

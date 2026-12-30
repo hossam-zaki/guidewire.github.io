@@ -1,0 +1,11 @@
+{
+ "name": "Detachable coils",
+ "category": "Embolics",
+ "subcategory": "Coils",
+ "subtitle": "Coils released on command",
+ "indications": [
+  "Precise vessel occlusion where position matters"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

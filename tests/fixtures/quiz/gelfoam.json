@@ -1,0 +1,11 @@
+{
+ "name": "Gelfoam",
+ "category": "Embolics",
+ "subcategory": "Temporary",
+ "subtitle": "Temporary gelatin embolic",
+ "indications": [
+  "Temporary occlusion, for example in trauma"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

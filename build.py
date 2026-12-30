@@ -152,18 +152,34 @@ def cat_color(cat: str) -> str:
 CREDENTIALS = {"MD", "DO", "MBBS", "MBChB", "PhD", "MS", "MSc", "MPH", "MBA", "FSIR", "FCIRSE", "RPVI", "FACR", "EBIR"}
 
 
+CITE_ICON = ('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" '
+             'stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>')
+
+
+def split_name(full: str) -> tuple[str, list[str]]:
+    """'Mihir Patel, MD, FSIR' -> ('Mihir Patel', ['MD', 'FSIR'])."""
+    words = full.split()
+    n = len(words)
+    while n > 1 and words[n - 1].strip(",.") in CREDENTIALS:
+        n -= 1
+    return " ".join(words[:n]).rstrip(","), [w.strip(",.") for w in words[n:]]
+
+
 def byline(authors: list[str]) -> str:
-    """'Name, MD, FSIR · Name, MD': the same format for every article, credentials muted."""
+    """'Name, MD, FSIR · Name, MD': the same format for every article, credentials muted.
+
+    Ends with the "Cite this guide" button (static/cite.js). It carries the names without credentials
+    and takes the guide's title and address from the page it's on (its h1 and canonical link), so it
+    rides in the byline and the guide template needs no new line."""
     parts = []
     for full in authors:
-        words = full.split()
-        n = len(words)
-        while n > 1 and words[n - 1].strip(",.") in CREDENTIALS:
-            n -= 1
-        name, creds = " ".join(words[:n]).rstrip(","), [w.strip(",.") for w in words[n:]]
+        name, creds = split_name(full)
         parts.append(f'<span class="author"><strong>{e(name)}</strong>'
                      + (f'<span class="cred">, {e(", ".join(creds))}</span>' if creds else "") + "</span>")
-    return '<span class="sep" aria-hidden="true"> · </span>'.join(parts)
+    data = json.dumps([split_name(x)[0] for x in authors], ensure_ascii=False)
+    return ('<span class="sep" aria-hidden="true"> · </span>'.join(parts)
+            + f' <button type="button" class="cite-btn" data-cite="{e(data)}" aria-expanded="false" hidden>'
+              f'{CITE_ICON}Cite this guide</button><script src="{asset("cite.js")}" defer></script>')
 
 
 def authors_of(a: dict) -> list[str]:
@@ -888,6 +904,24 @@ def peri_callout(name: str) -> str:
     </aside>"""
 
 
+def rehearse_bar(slug: str) -> str:
+    """'Rehearse the steps' above a guide's Technique steps (static/rehearse.js): cover the steps,
+    recall each one, reveal it and mark whether you had it. Hidden until the script runs, and
+    for a reading level with fewer than two steps."""
+    return f"""<div class="rehearse" data-rehearse data-guide="{e(slug)}" hidden>
+      <p class="rh-status muted" data-rh-status role="status" aria-live="polite" tabindex="-1"></p>
+      <p class="rh-say" data-rh-say aria-live="polite"></p>
+      <div class="rh-actions" data-rh-idle>
+        <button type="button" class="chip rh-primary" data-rh-start>Rehearse the steps</button>
+        <button type="button" class="chip" data-rh-missed hidden>Practice the missed steps</button>
+      </div>
+      <div class="rh-actions" data-rh-live hidden>
+        <button type="button" class="chip rh-primary" data-rh-next>Show next step</button>
+        <button type="button" class="chip" data-rh-stop>Stop and show all</button>
+      </div>
+    </div>"""
+
+
 FIG_MENTION = re.compile(r"\((?:[Ss]ee )?[Ff]ig(?:ure)?s?\.?\s*(\d+(?:\s*(?:,|&|and)\s*\d+)*)\)")
 
 
@@ -988,7 +1022,7 @@ def build_article(a: dict, figure_files: dict) -> str:
 <section id="overview"><h2>Overview</h2>{overviews}{overview}</section>
 <section id="workup"><h2>Pre-procedural workup</h2>{workup}</section>
 <section id="equipment"><h2>Equipment</h2>{equipment}</section>
-<section id="technique"><h2>Technique</h2>{technique}</section>
+<section id="technique"><h2>Technique</h2>{rehearse_bar(a["slug"])}{technique}</section>
 <section id="post"><h2>Post-procedural care</h2>{post}</section>
 {f'<section id="figures"><h2>Figures</h2><div class="figure-grid">{figures}</div></section>' if figures else ''}
 {f'<section id="videos"><h2>Videos</h2><div class="video-grid">{videos}</div></section>' if videos else ''}
@@ -1049,6 +1083,7 @@ def build_article(a: dict, figure_files: dict) -> str:
   <article class="prose">{sections}</article>
 </div>
 </div>
+<script src="{asset('rehearse.js')}" defer></script>
 """
         + FOOT
     )
@@ -1202,6 +1237,7 @@ def build_supply_index(items: list[dict]) -> str:
     <h1>Know the device before it's handed to you</h1>
     <p class="lede">{len(items)} devices across {len(groups)} categories, organized the way an IR supply room is: what each one is, the sizes it comes in, and the pearls that matter mid-case.</p>
   </div>
+  {quiz_promo(items)}
   <div class="supply-tiles">{tiles}</div>
   <div class="toolbar">
     <input class="search" type="search" placeholder="Search devices, brands, sizes" aria-label="Search the Supply Room" data-article-search>
@@ -1212,6 +1248,18 @@ def build_supply_index(items: list[dict]) -> str:
   <p class="disclaimer" style="margin-top:48px">Educational reference. Product names and trademarks belong to their manufacturers; always follow the device's instructions for use. Device images belong to their manufacturers; each device's page credits and links to the image's source.</p>
 </div>
 """ + FOOT)
+
+
+def quiz_promo(items: list[dict]) -> str:
+    """The way into Name that device from the Supply Room page (none if the quiz isn't built)."""
+    n = quiz_count(items)
+    if n < 4:
+        return ""
+    return f"""<a class="pe-promo quiz-promo" href="/supply-room/{QUIZ_PATH}/">
+    <span class="pe-promo-mark" aria-hidden="true">?</span>
+    <span class="pe-promo-text"><b>Name that device <em>New</em></b><span>A photo quiz on {n} devices: name each one, then pick the description that fits.</span></span>
+    <span class="pe-promo-go" aria-hidden="true">→</span>
+  </a>"""
 
 
 def build_supply_item(it: dict, items: list[dict]) -> str:
@@ -1252,6 +1300,178 @@ def build_supply_item(it: dict, items: list[dict]) -> str:
   </article>
   {f'<section class="block" style="padding-top:40px"><h2 style="margin-bottom:24px">More {e(cat.lower())}</h2><div class="cards">{rel}</div></section>' if rel else ''}
 </div>
+""" + FOOT)
+
+
+# ---------------------------------------------------------------- Name that device (Supply Room quiz)
+
+# Imaging holds ultrasound, fluoroscopy and flow concepts, not devices someone hands you.
+QUIZ_SKIP_CATEGORIES = {"Imaging"}
+QUIZ_PATH = "quiz"  # /supply-room/quiz/; main() checks no Supply Room item uses this id
+
+# Devices the quiz never asks about. They stay in as other devices' wrong choices.
+QUIZ_DONT_ASK = {
+    # The photo shows the device's name, or its short name.
+    "headhunter", "mikaelsson", "mpa", "rim", "simmons_1", "simmons_2", "simmons_3",        # catheters
+    "picc",                                                                                 # lines (hub reads PowerPICC)
+    "lava", "obsidio", "onyx", "sakura_beads",                                              # embolics
+    "angiojet", "indigo",                                                                   # thrombectomy
+    "angioseal", "flow_stasis", "perclose", "starclose",                                    # closure
+    # Its photo is the SOS Omni's, which is asked; one picture can't have two right names.
+    "sos",
+    # Its Supply Room text gives it a detachable tip; Medtronic lists that for Apollo, not Echelon.
+    # Take it off this list once the text is corrected.
+    "echelon",
+    # Its Supply Room text says "Moveable core design", which Medtronic's Wholey page doesn't mention.
+    # Take it off this list once someone has checked it.
+    "wholey",
+}
+
+# Wrong choices that would also be right. These lists only ever take a wrong choice away: they
+# never change an answer or add text. Ids are Supply Room ids; one that doesn't exist is ignored.
+
+# Devices whose description ("use" in the quiz data) is too general to be wrong for a neighbor ("Versatile all-purpose wire",
+# "Workhorse PTA balloon", "Calcified lesions"). It can be the answer, never a wrong choice.
+QUIZ_GENERAL_USE = {
+    "bmw", "glidewire_advantage", "magic_torque", "roadrunner", "v18_control",              # wires
+    "cobra", "headhunter", "mikaelsson", "mpa", "rim", "sos_omni",                          # catheters
+    "advance", "charger", "conquest", "cutting_balloon", "mustang", "powerflex", "sterling",  # balloons
+    "long_sheath", "micropuncture_kit", "standard_sheath", "valve_controlled",              # sheaths
+    "pigtail_drain", "lava", "pushable_coils",                                              # drains, embolics
+    "clottriever", "flowtriever", "indigo",                                                 # thrombectomy
+    "balloon_expandable", "covered_stent", "self_expanding_peripheral",                     # stents
+    "rosch_uchida", "tips_stent",  # TIPS: balloons, sheaths, needles and bare stents are all used in one
+}
+# Devices whose descriptions are true of each other.
+QUIZ_SAME_USE = [
+    {"amplatz_extra_stiff", "amplatz_super_stiff", "lunderquist", "rosen", "bentson", "glidewire_advantage"},
+    {"glidewire", "roadrunner", "astato", "bmw", "fielder", "nitrex", "pilot", "runthrough", "sv5", "v18_control"},
+    {"glidewire_advantage", "astato", "fielder", "nitrex", "pilot"},
+    {"glidewire", "rosen", "wholey"},
+    {"cobra", "headhunter", "mikaelsson", "mpa", "rim", "simmons_1", "simmons_2", "simmons_3", "sos", "sos_omni"},
+    {"omni_flush", "pigtail", "simmons_1", "simmons_2", "simmons_3", "sos"},
+    {"large_bore", "long_sheath", "valve_controlled"},
+    {"peel_away", "large_bore"},
+    {"peel_away", "picc", "temp_dialysis", "tunneled_cvc"},
+    {"chiba", "micropuncture_kit"},
+    {"pigtail_drain", "nephrostomy", "biliary_drain"},
+    {"abscess_drain", "nephrostomy"},
+    {"embospheres", "sakura_beads"},
+    {"embospheres", "obsidio"},
+    {"biliary_drain", "balloon_expandable", "bare_metal_stent", "covered_stent", "self_expanding_peripheral", "viabahn"},
+    {"biliary_drain", "chiba"},
+    {"balloon_expandable", "bare_metal_stent", "self_expanding_peripheral", "tips_stent"},
+    {"covered_stent", "rosch_uchida", "tips_stent", "viabahn"},
+    {"dcb", "self_expanding_peripheral", "balloon_expandable"},  # the pictured self-expanding stent, Zilver PTX, is drug-coated; some balloon-expandable ones are too
+    {"bmw", "runthrough", "bentson", "rosen", "magic_torque"},  # all described as workhorse wires
+    {"glidewire", "magic_torque"},  # Magic Torque has a hydrophilic coating too
+    {"fogarty", "snare"},
+    {"flow_stasis", "perclose"},
+]
+# Devices whose names fit each other's photo: a kind of device and an example of it, or two kinds
+# the photo can't tell apart.
+QUIZ_SAME_NAME = [
+    {"balloon_expandable", "bare_metal_stent", "self_expanding_peripheral"},
+    {"balloon_expandable", "covered_stent"},
+    {"covered_stent", "self_expanding_peripheral", "tips_stent", "viabahn"},
+    {"large_bore", "long_sheath", "standard_sheath", "valve_controlled"},
+    {"long_sheath", "steerable_sheath"},
+    {"large_bore", "peel_away"},
+    {"peel_away", "standard_sheath"},  # a peel-away is an introducer sheath too
+    {"abscess_drain", "biliary_drain", "nephrostomy", "pigtail_drain"},
+    {"detachable_coils", "pushable_coils"},
+    {"simmons_1", "simmons_2", "simmons_3", "sos", "sos_omni"},
+]
+
+
+def quiz_overlaps(sid: str, groups: list[set]) -> set:
+    """The other ids that share a group with this one."""
+    return {x for g in groups if sid in g for x in g} - {sid}
+
+
+def quiz_text(t, n: int = 160) -> str:
+    """A list entry or subtitle as one plain line: no Markdown marks, citation numbers or trailing colon."""
+    t = re.sub(r"\[\d+(?:[,–-]\s*\d+)*\]", "", str(t or ""))
+    t = re.sub(r"[*_`]+", "", t)
+    return plain(t, n).strip().rstrip(":").strip()
+
+
+def quiz_use(it: dict) -> str:
+    """One line describing the device, for "Which description fits?": its subtitle, else its first indication,
+    else its description's first sentence. A maker's name before a bullet ("CrannMed • Resorbable alginate")
+    is dropped: it would name the product."""
+    subtitle = quiz_text(str(it.get("subtitle") or "").split(" • ", 1)[-1], 140)
+    if subtitle:
+        return subtitle
+    first = next((quiz_text(x, 140) for x in it.get("indications", []) if quiz_text(x, 140)), "")
+    if first:
+        return first
+    sentence = re.split(r"(?<=[.!?])\s", quiz_text(it.get("description"), 1000), maxsplit=1)[0]
+    return quiz_text(sentence, 140)
+
+
+def quiz_items(items: list[dict]) -> list[dict]:
+    """The devices in the quiz: every active item with a photo and a line describing it. Those with
+    "ask" false (QUIZ_DONT_ASK) are only ever wrong choices for the others."""
+    out, indications = [], {}
+    for it in items:
+        photo = supply_photo(it)
+        if not photo or (it.get("category") or "Other") in QUIZ_SKIP_CATEGORIES or not quiz_use(it):
+            continue
+        out.append({
+            "id": it["_id"], "ask": it["_id"] not in QUIZ_DONT_ASK, "name": quiz_text(it.get("name"), 80), "cat": it.get("category") or "Other",
+            "sub": quiz_text(it.get("subcategory"), 60), "use": quiz_use(it),
+            "about": quiz_text(it.get("subtitle"), 160),
+            "pearl": next((quiz_text(x, 220) for x in it.get("clinicalPearls", []) if quiz_text(x, 220)), ""),
+            "img": BASE + supply_photo_url(photo), "url": f"{BASE}/supply-room/{it['_id']}/",
+            "credit": photo["credit"], "site": photo["sourceSite"], "src": photo["sourceUrl"],
+        })
+        indications[it["_id"]] = {quiz_text(x, 400).lower() for x in it.get("indications", [])}
+    for q in out:
+        # Another device's description is no wrong choice if it's one of this device's own indications.
+        not_use = quiz_overlaps(q["id"], QUIZ_SAME_USE) | {
+            x["id"] for x in out if x is not q and (x["id"] in QUIZ_GENERAL_USE or x["use"].lower() in indications[q["id"]])}
+        not_name = quiz_overlaps(q["id"], QUIZ_SAME_NAME)
+        q["notUse"] = [x["id"] for x in out if x["id"] in not_use]
+        q["notName"] = [x["id"] for x in out if x["id"] in not_name]
+    order = [c for c, _ in SUPPLY_CATEGORIES]
+    return sorted(out, key=lambda q: (order.index(q["cat"]) if q["cat"] in order else len(order), q["name"]))
+
+
+def quiz_count(items: list[dict]) -> int:
+    """How many devices the quiz asks about."""
+    return sum(q["ask"] for q in quiz_items(items))
+
+
+def build_supply_quiz(items: list[dict]) -> str:
+    qs = quiz_items(items)
+    asked = [q for q in qs if q["ask"]]
+    cats = [c for c, _ in supply_groups([{"category": q["cat"]} for q in asked])]
+    counts = {c: sum(q["cat"] == c for q in asked) for c in cats}
+    # A category gets its own button once there are four devices to ask about.
+    chips = '<button class="chip" type="button" data-quiz-cat="all" aria-pressed="true">All devices</button>' + "".join(
+        f'<button class="chip" type="button" data-quiz-cat="{e(c)}" aria-pressed="false">{e(c)}</button>'
+        for c in cats if counts[c] >= 4)
+    data = json.dumps(qs, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return (head(f"Name that device · Supply Room · {SITE_NAME}",
+                 "A photo quiz on the IR supply room: name each wire, catheter, sheath, balloon and embolic, then pick the description that fits.",
+                 f"/supply-room/{QUIZ_PATH}/")
+            + f"""
+<div class="wrap quiz-wrap" data-quiz>
+  <div class="page-head">
+    <div class="crumbs"><a href="/supply-room/">Supply Room</a> / Name that device</div>
+    <p class="eyebrow">Supply Room quiz</p>
+    <h1>Name that device</h1>
+    <p class="lede">You see the photo. Name the device, then pick the description that fits. Up to ten devices a round, drawn from {len(asked)} in the Supply Room.</p>
+  </div>
+  <div class="chips quiz-chips" role="group" aria-label="Which devices">{chips}</div>
+  <section class="quiz-card" data-quiz-card aria-live="polite">
+    <noscript><p class="muted">The quiz needs JavaScript. Every device is also in the <a href="/supply-room/">Supply Room</a>.</p></noscript>
+  </section>
+  <p class="disclaimer" style="margin-top:40px">Educational reference. Product names and trademarks belong to their manufacturers. Device images belong to their manufacturers; each question credits and links to the image's source.</p>
+</div>
+<script type="application/json" data-quiz-data>{data}</script>
+<script src="{asset('quiz.js')}" defer></script>
 """ + FOOT)
 
 
@@ -1975,6 +2195,9 @@ def write_search_index(articles: list[dict], supply: list[dict], new_papers: lis
             idx.append({"t": p["title"], "k": kind, "u": f"/reading/#p-{pmid}", "d": f"{p.get('journal') or ''}, {year}".strip(", "),
                         "s": " ".join(x for x in [p.get("tag"), p.get("topic"), p.get("why"), dg.get("area"), dg.get("headline"),
                                                   dg.get("takeaway")] if x)})
+    if quiz_count(supply) >= 4:
+        idx.append({"t": "Name that device", "k": "Supply Room", "u": f"/supply-room/{QUIZ_PATH}/",
+                    "d": "Photo quiz: name the device and pick its description", "s": "quiz test yourself devices supply room"})
     for u, t, d in (("/stepwise/", "IR Stepwise", "Interactive procedure walkthroughs"), ("/reading/", "Reading list", "Seminal IR papers and new research"),
                     ("/contribute/", "Contribute", "Write or review a guide")):
         idx.append({"t": t, "k": "Page", "u": u, "d": d, "s": ""})
@@ -2081,6 +2304,11 @@ def main() -> None:
         for it in supply:
             (OUT / "supply-room" / it["_id"]).mkdir()
             write(OUT / "supply-room" / it["_id"] / "index.html", build_supply_item(it, supply))
+        if any(it["_id"] == QUIZ_PATH for it in supply):
+            raise SystemExit(f"A Supply Room item has the id '{QUIZ_PATH}', which the quiz page uses; rename QUIZ_PATH in build.py.")
+        if quiz_count(supply) >= 4:
+            (OUT / "supply-room" / QUIZ_PATH).mkdir()
+            write(OUT / "supply-room" / QUIZ_PATH / "index.html", build_supply_quiz(supply))
     (OUT / "calculators").mkdir()
     write(OUT / "calculators" / "index.html", build_calculators())
     (OUT / "guidelines").mkdir()

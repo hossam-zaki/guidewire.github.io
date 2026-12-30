@@ -1,0 +1,13 @@
+{
+ "name": "Cobra",
+ "category": "Catheters",
+ "subcategory": "Selective",
+ "subtitle": "Gentle-curve selective catheter",
+ "indications": [
+  "Selecting **renal** and visceral branches [3]"
+ ],
+ "clinicalPearls": [
+  "Push to advance into a branch; pull to back out."
+ ],
+ "isActive": true
+}

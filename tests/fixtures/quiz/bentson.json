@@ -1,0 +1,11 @@
+{
+ "name": "Bentson",
+ "category": "Wires",
+ "subcategory": "Access",
+ "subtitle": "Floppy-tipped starter wire",
+ "indications": [
+  "Safe initial access and advancing through a new vessel"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

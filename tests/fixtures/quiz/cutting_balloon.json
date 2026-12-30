@@ -1,0 +1,11 @@
+{
+ "name": "Cutting balloon",
+ "category": "Balloons",
+ "subcategory": "Specialty",
+ "subtitle": "Balloon with blades",
+ "indications": [
+  "Resistant stenoses such as dialysis access"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

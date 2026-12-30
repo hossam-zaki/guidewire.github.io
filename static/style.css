@@ -382,7 +382,7 @@ body:has(.level-bar)::before {
 .callout-warn { --c-call: var(--warning); }
 .callout-pearl { --c-call: var(--teal); }
 .callout-note { --c-call: #7f8ea3; }
-.prose li.callout > strong:first-child { color: var(--c-call); }
+.prose li.callout > strong:first-child, .prose li.callout > .rh-body > strong:first-child { color: var(--c-call); }
 
 /* Equipment items that name a Supply Room device link to it */
 .device-link { color: var(--text); text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 1.5px;
@@ -394,6 +394,26 @@ body:has(.level-bar)::before {
 .byline .author { white-space: nowrap; }
 .byline .cred { color: var(--text-2); }
 .byline .sep { color: #5a5a5a; }
+
+/* Cite this guide (static/cite.js): a button in the byline, and a panel under it */
+.cite-btn { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-left: 10px;
+  height: 28px; padding: 0 12px; border: 1px solid var(--divider); border-radius: 999px; background: var(--surface);
+  color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.cite-btn:hover, .cite-btn[aria-expanded="true"] { color: var(--text); border-color: #3a3a3a; }
+.cite-panel { max-width: 760px; margin: 14px 0 0; padding: 16px 18px; background: var(--surface); border-radius: var(--r); }
+.cite-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); user-select: all; -webkit-user-select: all;
+  overflow-wrap: anywhere; }
+.cite-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+.cite-copy { display: inline-flex; align-items: center; gap: 6px; height: 32px; background: var(--surface-2); color: var(--text); }
+.cite-status { margin: 8px 0 0; font-size: 13px; color: var(--teal-bright); }
+.cite-status:empty { display: none; }
+
+@media (max-width: 600px) {
+  .cite-btn { display: flex; width: max-content; margin: 10px 0 0; }
+}
+@media print {
+  .cite-btn, .cite-panel { display: none !important; }
+}
 .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: var(--surface); margin-bottom: 16px; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 /* guidewIRe's own overview film, at the top of a guide */
@@ -886,6 +906,35 @@ main:focus { outline: none; }
 .prose li[data-grouped] { margin-left: 18px; }
 
 /* ---------- Print: just the guide, black on white, at the level being read ---------- */
+/* "Rehearse the steps" on the Technique section (static/rehearse.js) */
+.rehearse { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
+  margin: 0 0 18px; padding: 12px 14px; border-radius: var(--r); background: var(--surface); }
+/* During a pass the bar stays in reach under the reading-level bar, however long the guide is. */
+.is-rehearsing .rehearse { position: sticky; top: 156px; z-index: 15; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
+.is-rehearsing ol.steps > li { scroll-margin: 240px 0 80px; }
+@media (max-width: 760px) {
+  .is-rehearsing .rehearse { top: 130px; padding: 8px 10px; gap: 6px; }
+  .is-rehearsing .rehearse .rh-status { flex-basis: 100%; font-size: 13px; }
+  .is-rehearsing .rehearse .chip { height: 34px; }
+}
+.rehearse .rh-status { margin: 0; font-size: 14px; flex: 1 1 240px; }
+.rehearse .rh-status:focus:not(:focus-visible), .prose ol.steps > li[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.rh-say { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.rehearse .rh-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rehearse .rh-primary { background: var(--text); color: #000; }
+.rehearse .chip:not(.rh-primary) { background: var(--surface-2); color: var(--text); }
+.rh-body { display: contents; }
+.prose ol.steps > li.rh-covered > .rh-body { display: none; }
+.rh-cover { display: block; width: 100%; min-height: 28px; padding: 3px 12px; border: 1px dashed #3a3a3a; border-radius: 8px;
+  background: transparent; color: var(--text-2); font-size: 15px; text-align: left; cursor: pointer; }
+.rh-cover:hover { border-color: var(--teal); color: var(--text); }
+.rh-grade { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: var(--text-2); }
+.rh-grade .chip { height: 30px; padding: 0 12px; font-size: 13px; background: var(--surface-2); color: var(--text); }
+.rh-grade .chip[data-g="1"][aria-pressed="true"] { background: var(--success); color: #000; }
+.rh-grade .chip[data-g="0"][aria-pressed="true"] { background: var(--warning); color: #000; }
+.prose ol.steps > li[data-rh="had"]::before { background: color-mix(in srgb, var(--success) 55%, var(--surface-2)); }
+.prose ol.steps > li[data-rh="missed"]::before { background: color-mix(in srgb, var(--warning) 75%, var(--surface-2)); color: #000; }
+
 @media print {
   @page { margin: 16mm 14mm; }
   :root { color-scheme: light; }  /* or the page margins print black when backgrounds are on */
@@ -894,6 +943,8 @@ main:focus { outline: none; }
   .rise { animation: none !important; opacity: 1 !important; transform: none !important; }
   .site-header, .skip-link, .level-bar, .toc, .toc-menu, .article-cta, .article-cta + p, .signup, .site-footer, .search-btn,
   .gw-search, .lightbox, #videos, .overview-video, .crumbs, .stepwise-cta, .peri-cta, .figure-media::after { display: none !important; }
+  .rehearse, .rh-cover, .rh-grade { display: none !important; }
+  .prose ol.steps > li.rh-covered > .rh-body { display: contents !important; }
   .wrap, .article-grid { display: block !important; max-width: none !important; padding: 0 !important; }
   .prose { max-width: none; }
   .prose, .prose p, .prose li, .prose h2, .prose h3, h1, .byline, .byline strong, .refs, .figure figcaption,
@@ -924,3 +975,51 @@ main:focus { outline: none; }
 .card .card-why[hidden] { display: none; }
 .card .card-why .why { color: var(--text); font-weight: 600; }
 .card .card-why mark { background: none; color: var(--teal-bright); font-weight: 600; }
+
+/* ---------- Name that device (Supply Room quiz, static/quiz.js) ---------- */
+.quiz-promo .pe-promo-mark { background: color-mix(in srgb, var(--teal) 22%, transparent); color: var(--teal-bright); font-size: 22px; }
+.quiz-promo { border-color: color-mix(in srgb, var(--teal) 55%, transparent); }
+.quiz-promo .pe-promo-text b em { background: var(--teal); }
+.quiz-chips { margin-bottom: 20px; }
+.quiz-card { max-width: 760px; background: var(--surface); border-radius: var(--r-lg); padding: 24px; scroll-margin-top: 96px; }
+.quiz-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--text-2); margin-bottom: 14px; }
+.quiz-score { color: var(--teal-bright); font-weight: 600; }
+.quiz-figure { margin: 0 0 8px; }
+.quiz-figure figcaption { margin-top: 8px; font-size: 12px; color: var(--text-2); }
+.quiz-figure figcaption a { color: var(--teal-bright); }
+.quiz-photo.lg { height: clamp(200px, 34vw, 320px); }
+.quiz-step { margin-top: 22px; }
+.quiz-step, .quiz-explain { scroll-margin: 96px 0 24px; }
+.quiz-ask:focus { outline: none; }
+.quiz-ask { font-size: 20px; letter-spacing: -0.01em; margin-bottom: 12px; }
+.quiz-options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.quiz-text { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .quiz-options { grid-template-columns: 1fr; } .quiz-card { padding: 16px; } }
+.quiz-option {
+  display: flex; align-items: flex-start; gap: 10px; text-align: left; width: 100%;
+  padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--divider);
+  background: var(--surface-2); cursor: pointer; line-height: 1.35; font-size: 15px;
+}
+.quiz-option:hover:not(:disabled) { background: #363636; }
+.quiz-option:disabled { cursor: default; opacity: 0.55; }
+.quiz-option.is-right, .quiz-option.is-wrong { opacity: 1; }
+.quiz-option.is-right { border-color: var(--success); background: color-mix(in srgb, var(--success) 28%, var(--surface-2)); }
+.quiz-option.is-wrong { border-color: var(--error); background: color-mix(in srgb, var(--error) 28%, var(--surface-2)); }
+.quiz-key { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #000; color: var(--text-2); font-size: 12px; font-weight: 700; margin-top: 1px; }
+.quiz-verdict { margin: 12px 0 0; font-size: 15px; }
+.quiz-verdict.is-right strong { color: #9cc3a0; }
+.quiz-verdict.is-wrong strong { color: #d08a82; }
+.quiz-explain { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--divider); }
+.quiz-explain h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+.quiz-explain h3 a { color: var(--text); }
+.quiz-sub { font-size: 13px; font-weight: 600; color: var(--teal-bright); }
+.quiz-explain p { margin: 6px 0 0; color: var(--text-2); }
+.quiz-pearl strong { color: var(--text); }
+.quiz-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.quiz-actions .btn { text-decoration: none; }
+.quiz-done h2 { font-size: clamp(40px, 6vw, 56px); }
+.quiz-done .lede { margin-top: 8px; }
+.quiz-missed-head { margin-top: 24px; }
+.quiz-missed { margin: 10px 0 0; padding-left: 20px; }
+.quiz-missed li { margin: 4px 0; }
+.quiz-missed a { color: var(--teal-bright); }

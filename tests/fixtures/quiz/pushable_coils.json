@@ -1,0 +1,11 @@
+{
+ "name": "Pushable coils",
+ "category": "Embolics",
+ "subcategory": "Coils",
+ "subtitle": "Coils pushed out of the catheter",
+ "indications": [
+  "Vessel occlusion where a little movement is acceptable"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

@@ -1,0 +1,11 @@
+{
+ "name": "Simmons 2",
+ "category": "Catheters",
+ "subcategory": "Reverse curve",
+ "subtitle": "Reverse-curve catheter, larger loop",
+ "indications": [
+  "Selecting downward-pointing branches off a wider aorta"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

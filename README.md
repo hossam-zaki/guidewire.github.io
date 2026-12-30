@@ -61,11 +61,31 @@ section) and also needs "Anyone with the link".
   JavaScript) both come from the app through `sync_from_app.py`, so every score
   and every line of result text is the app's own. `calculators.js` only draws the
   form and results. Check them with `node tests/calculators.test.js`.
+- `static/rehearse.js`: "Rehearse the steps" on every guide's Technique section. It
+  covers the steps of the reading level on screen; the reader recalls each one, reveals it,
+  and marks "Had it" or "Missed it", then can practice just the missed steps. The last
+  full pass per guide and level is kept in the browser's localStorage
+  (`gw-rehearse:<guide>:<level>`) and shown next time; nothing is sent anywhere. It only
+  hides and shows the guide's own text. Check it with `node tests/rehearse.test.js` and
+  `python3 tests/test_rehearse.py`; `tests/rehearse_dom.test.js` clicks through a whole pass on a
+  built page (needs `npm install --no-save jsdom`, and skips without it).
 - Supply Room pages at `/supply-room/` are built from the Firestore
   `supply_room` collection (98 items), with category icons in `assets/supply/`.
   Device photos (`assets/supply-photos/`, copied from the app by
   `sync_from_app.py`) show on the cards and item pages; each item page credits
   the image's owner and links to the page it came from (`sources.json`).
+- Name that device at `/supply-room/quiz/`: a photo quiz built from the same Supply
+  Room data. Each question shows a device photo and asks its name, then which
+  description fits, with four choices each; up to ten devices a round, by shelf or all together
+  (`?cat=Wires` opens one shelf). Only devices with a photo and a line describing them
+  are asked; Imaging is left out, and so are the devices in `QUIZ_DONT_ASK` (`build.py`), mostly
+  because the photo shows their name; those are only offered as wrong choices. The description is the device's subtitle, else its
+  first indication. The `QUIZ_` lists in `build.py` name the devices whose name or description would also
+  be right for another (Viabahn for Covered Stent), so they're never its wrong choices;
+  check them when a Supply Room device is added. `build_supply_quiz()` in `build.py` writes the data into the page and
+  `static/quiz.js` runs it; nothing is saved. Check it with `python3 -m unittest
+  tests.test_quiz`, `node tests/quiz.test.js` and `node tests/quiz_dom.test.js`
+  (jsdom, placeholder devices in `tests/fixtures/quiz/`).
 - Search by condition: the library search box and the site-wide search (⌘K) also
   match each guide's indications, from all three reading levels, and the other
   names its Guidelines procedures list in `static/periprocedural.json` (TACE,
