@@ -1,0 +1,84 @@
+{
+ "name": "Placeholder Biopsy Guide",
+ "category": "Non-Vascular",
+ "iconName": "",
+ "author": {
+  "author1": "Sam Ho Fellow, MD",
+  "author2": "Jean-Luc van der Placeholder",
+  "author3": "José Núñez-Test, MD, PhD"
+ },
+ "hy": {
+  "description": "Placeholder summary for the contributor page tests (Placeholder Biopsy Guide).",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "student": {
+  "description": "Placeholder summary.",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "clinician": {
+  "description": "Placeholder summary.",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "equipment": [
+  "Placeholder catheter"
+ ],
+ "references": [
+  {
+   "pub": "Placeholder reference."
+  }
+ ]
+}

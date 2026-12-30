@@ -27,6 +27,7 @@ import html
 import json
 import re
 import shutil
+import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import quote
@@ -152,18 +153,35 @@ def cat_color(cat: str) -> str:
 CREDENTIALS = {"MD", "DO", "MBBS", "MBChB", "PhD", "MS", "MSc", "MPH", "MBA", "FSIR", "FCIRSE", "RPVI", "FACR", "EBIR"}
 
 
-def byline(authors: list[str]) -> str:
-    """'Name, MD, FSIR · Name, MD': the same format for every article, credentials muted."""
+def split_name(full: str) -> tuple[str, list[str]]:
+    """'Mihir Patel, MD, FSIR' -> ('Mihir Patel', ['MD', 'FSIR'])."""
+    words = full.split()
+    n = len(words)
+    while n > 1 and words[n - 1].strip(",.") in CREDENTIALS:
+        n -= 1
+    return " ".join(words[:n]).rstrip(","), [w.strip(",.") for w in words[n:]]
+
+
+def byline(authors: list[str], cite: bool = True) -> str:
+    """'Name, MD, FSIR · Name, MD': the same format for every article, credentials muted. Each name
+    links to its contributor page (/contributors/<slug>/) once main() has listed contributors.
+
+    cite: add the "Cite this guide" button (static/cite.js). It carries the names without credentials
+    and takes the guide's title and address from the page it's on (its h1 and canonical link), so it
+    rides in the byline and the guide template needs no new line."""
     parts = []
     for full in authors:
-        words = full.split()
-        n = len(words)
-        while n > 1 and words[n - 1].strip(",.") in CREDENTIALS:
-            n -= 1
-        name, creds = " ".join(words[:n]).rstrip(","), [w.strip(",.") for w in words[n:]]
-        parts.append(f'<span class="author"><strong>{e(name)}</strong>'
+        name, creds = split_name(full)
+        slug = CONTRIBUTOR_SLUGS.get(contributor_key(name))
+        label = f'<a href="/contributors/{slug}/">{e(name)}</a>' if slug else e(name)
+        parts.append(f'<span class="author"><strong>{label}</strong>'
                      + (f'<span class="cred">, {e(", ".join(creds))}</span>' if creds else "") + "</span>")
-    return '<span class="sep" aria-hidden="true"> · </span>'.join(parts)
+    out = '<span class="sep" aria-hidden="true"> · </span>'.join(parts)
+    if cite:
+        data = json.dumps([split_name(x)[0] for x in authors], ensure_ascii=False)
+        out += (f' <button type="button" class="cite-btn" data-cite="{e(data)}" aria-expanded="false" hidden>'
+                f'{CITE_ICON}Cite this guide</button><script src="{asset("cite.js")}" defer></script>')
+    return out
 
 
 def authors_of(a: dict) -> list[str]:
@@ -506,7 +524,7 @@ FOOT = f"""</main>
 <footer class="site-footer">
   <div class="wrap">
     <p><strong style="color:var(--text)">guidewIRe</strong> is an educational reference for medical students and residents learning interventional radiology. Content is for education only and is not a substitute for clinical judgment or institutional protocols.</p>
-    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a> · <a href="/reading/">Reading list</a> · <a href="/contribute/">Contribute</a> · <a href="/privacy/">Privacy</a></p>
+    <p>© {date.today().year} guidewIRe · <a href="/articles/">Articles</a> · <a href="/reading/">Reading list</a> · <a href="/contributors/">Contributors</a> · <a href="/contribute/">Contribute</a> · <a href="/privacy/">Privacy</a></p>
   </div>
 </footer>
 <script src="{asset('config.js')}"></script>
@@ -624,13 +642,10 @@ def build_index(articles: list[dict]) -> str:
 
     cards = "".join(article_card(a) for a in articles[:6])
 
-    # Contributors across all articles, deduplicated, in first-seen order.
-    contributors: dict[str, list[str]] = {}
-    for a in articles:
-        for name in authors_of(a["author"]):
-            contributors.setdefault(name, []).append(a["name"])
+    # Contributors across all articles, one line per person (contributors_of), in first-seen order.
     contrib_html = "".join(
-        f"<li>{e(n)}<br><span>{e(', '.join(dict.fromkeys(arts)))}</span></li>" for n, arts in contributors.items()
+        f"<li>{contributor_link(p)}<br><span>{e(', '.join(g['name'] for g in p['guides']))}</span></li>"
+        for p in contributors_of(articles)
     )
 
     def person(slug: str, name: str, role: str, where: str) -> str:
@@ -762,7 +777,8 @@ def build_index(articles: list[dict]) -> str:
       <h2>Written by trainees. Reviewed by IR faculty.</h2>
     </div>
     <ul class="authors">{contrib_html}</ul>
-    <a class="contribute-link" href="/contribute/?from=home-contributors">Want to write a guide? →</a>
+    <p class="contrib-links"><a class="contribute-link" href="/contributors/">See every contributor's guides →</a>
+    <a class="contribute-link" href="/contribute/?from=home-contributors">Want to write a guide? →</a></p>
   </div>
 </section>
 
@@ -827,6 +843,159 @@ def build_library(articles: list[dict]) -> str:
     <h2>Want new guides as they're published?</h2>
     {signup_form("library", form_id="signup")}
   </div>
+</div>
+"""
+        + FOOT
+    )
+
+
+# ---------------------------------------------------------------- contributors (/contributors/)
+
+# Names whose contributor page is switched off, for anyone who'd rather not have one. Their name stays in
+# guide bylines, unlinked. Write the name as guides show it, without credentials ("Mihir Patel").
+CONTRIBUTOR_PAGES_OFF: set[str] = set()
+
+CONTRIBUTOR_SLUGS: dict[str, str] = {}  # contributor_key(name) -> page slug; filled in main() by set_contributors()
+
+CITE_ICON = ('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" '
+             'stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>')
+
+
+def contributor_key(name: str) -> str:
+    """The same person however a guide spells the spacing, case or dots: 'Mihir  Patel' = 'mihir patel'."""
+    return re.sub(r"\s+", " ", name.replace(".", " ")).strip().casefold()
+
+
+def contributor_slug(name: str) -> str:
+    plain_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain_name.lower()).strip("-") or "contributor"
+
+
+def surname(name: str) -> str:
+    """For sorting the contributors page: the last word that isn't Jr., Sr. or a numeral."""
+    words = [w for w in name.split() if not re.fullmatch(r"(jr|sr|ii|iii|iv)\.?", w, re.I)]
+    return (words or [name])[-1].casefold()
+
+
+def contributors_of(articles: list[dict]) -> list[dict]:
+    """Everyone named in a guide's author fields, in the order the library first names them, each with
+    the guides that name them. The name shown is the spelling most guides use (credentials included),
+    the first one on a tie. Only the author fields are read: guides carry no separate reviewer field,
+    so no one gets a role here. Someone in CONTRIBUTOR_PAGES_OFF is listed with no slug (no page)."""
+    off = {contributor_key(n) for n in CONTRIBUTOR_PAGES_OFF}
+    people: dict[str, dict] = {}
+    for a in articles:
+        for full in authors_of(a["author"]):
+            name, _ = split_name(full)
+            key = contributor_key(name)
+            if not key:
+                continue
+            p = people.setdefault(key, {"key": key, "spellings": {}, "guides": []})
+            p["spellings"][full] = p["spellings"].get(full, 0) + 1
+            if not any(g is a for g in p["guides"]):  # named twice on one guide
+                p["guides"].append(a)
+    out, used = [], set()
+    for p in people.values():
+        full = max(p["spellings"], key=lambda f: p["spellings"][f])  # first-seen wins a tie (dicts keep order)
+        p["full"] = " ".join(full.split())
+        p["name"], p["creds"] = split_name(full)
+        out.append(p)
+        if p["key"] in off:
+            p["slug"] = None
+            continue
+        slug = base = contributor_slug(p["name"])
+        i = 2
+        while slug in used:  # two different people whose names give the same slug
+            slug, i = f"{base}-{i}", i + 1
+        used.add(slug)
+        p["slug"] = slug
+    return out
+
+
+def set_contributors(people: list[dict]) -> None:
+    CONTRIBUTOR_SLUGS.clear()
+    CONTRIBUTOR_SLUGS.update({p["key"]: p["slug"] for p in people if p["slug"]})
+
+
+def editor_entry(name: str) -> tuple | None:
+    """The Editorial Review Board entry (EDITORS, shown on the home page) for this name, if any."""
+    for ed in EDITORS:
+        if contributor_key(split_name(ed[1])[0]) == contributor_key(name):
+            return ed
+    return None
+
+
+def contributor_link(p: dict) -> str:
+    """A contributor's name as guides spell it, linked to their page when they have one."""
+    return f'<a href="/contributors/{p["slug"]}/">{e(p["full"])}</a>' if p["slug"] else e(p["full"])
+
+
+def cite_data(guides: list[dict]) -> str:
+    """What static/cite.js needs to cite each guide: names without credentials, title, address."""
+    return json.dumps([{"a": [split_name(x)[0] for x in authors_of(a["author"])], "t": a["name"],
+                        "u": f"{SITE_URL}{BASE}/articles/{a['slug']}/"} for a in guides], ensure_ascii=False)
+
+
+def person_name(p: dict) -> str:
+    return e(p["name"]) + (f'<span class="cred">, {e(", ".join(p["creds"]))}</span>' if p["creds"] else "")
+
+
+def build_contributor(p: dict) -> str:
+    n = len(p["guides"])
+    ed = editor_entry(p["name"])
+    board = (f'<p class="contrib-role">Editorial Review Board · {e(ed[3])}</p>' if ed else "")
+    cards = "".join(article_card(a) for a in p["guides"])
+    guides_word = "guide" if n == 1 else "guides"
+    return (
+        head(f"{p['name']} · Contributors · {SITE_NAME}",
+             f"guidewIRe procedure {guides_word} by {p['name']}: {', '.join(a['name'] for a in p['guides'])}."[:300],
+             f"/contributors/{p['slug']}/",
+             {"@type": "ProfilePage", "url": f"{SITE_URL}{BASE}/contributors/{p['slug']}/",
+              "mainEntity": {"@type": "Person", "name": p["name"]}})
+        + f"""
+<div class="wrap">
+  <div class="page-head contrib-head">
+    <p class="eyebrow"><a href="/contributors/">Contributors</a></p>
+    <h1>{person_name(p)}</h1>
+    {board}
+    <p class="lede">Author of {n} guidewIRe procedure {guides_word}.</p>
+  </div>
+  <div class="cards">{cards}</div>
+  <section class="cite-all" data-cite-all="{e(cite_data(p['guides']))}" aria-labelledby="cite-all-title" hidden>
+    <div class="cite-all-head">
+      <h2 id="cite-all-title">Cite {"this guide" if n == 1 else f"these {n} guides"}</h2>
+      <button type="button" class="chip cite-copy" data-cite-copy-all>{CITE_ICON}Copy {"citation" if n == 1 else f"all {n} citations"}</button>
+    </div>
+    <p class="muted">AMA style, for a CV or a paper. Check the names before you use it.</p>
+    <ol class="cite-list" data-cite-list></ol>
+    <p class="cite-status" role="status" aria-live="polite" data-cite-status></p>
+  </section>
+  <script src="{asset('cite.js')}" defer></script>
+  <p class="muted contrib-note">This page lists the guides that name {e(p['name'])} as an author. Something wrong? Email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+</div>
+"""
+        + FOOT
+    )
+
+
+def build_contributors(people: list[dict]) -> str:
+    """The contributors page: everyone with a page, by surname."""
+    people = sorted((p for p in people if p["slug"]), key=lambda p: (surname(p["name"]), p["name"].casefold()))
+    rows = "".join(
+        f'<li><a href="/contributors/{p["slug"]}/">{person_name(p)}</a>'
+        f'<span>{len(p["guides"])} {"guide" if len(p["guides"]) == 1 else "guides"}</span></li>' for p in people)
+    return (
+        head(f"Contributors · {SITE_NAME}",
+             "The trainees and IR faculty who wrote guidewIRe's procedure guides.", "/contributors/")
+        + f"""
+<div class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Contributors</p>
+    <h1>Who wrote the guides</h1>
+    <p class="lede">Every guide is written by trainees and reviewed by IR faculty. Pick a name to see their guides and copy citations for them.</p>
+  </div>
+  <ul class="contrib-index">{rows}</ul>
+  <a class="contribute-link" href="/contribute/?from=contributors">Want to write a guide? →</a>
 </div>
 """
         + FOOT
@@ -1883,6 +2052,8 @@ def main() -> None:
         articles.append(data)
     # Group by category, then name — same feel as the app's procedure list.
     articles.sort(key=lambda a: (category_rank(a["category"]), a["name"]))
+    people = contributors_of(articles)
+    set_contributors(people)  # before any page with a byline or the home page's contributor list
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1930,6 +2101,12 @@ def main() -> None:
         write(OUT / "reading" / sub / "index.html", page)
     (OUT / "contribute").mkdir()
     write(OUT / "contribute" / "index.html", build_contribute())
+    if CONTRIBUTOR_SLUGS:
+        (OUT / "contributors").mkdir()
+        write(OUT / "contributors" / "index.html", build_contributors(people))
+        for person in (p for p in people if p["slug"]):
+            (OUT / "contributors" / person["slug"]).mkdir()
+            write(OUT / "contributors" / person["slug"] / "index.html", build_contributor(person))
     (OUT / "privacy").mkdir()
     write(OUT / "privacy" / "index.html", build_privacy())
     if (STEPWISE / "index.html").exists():

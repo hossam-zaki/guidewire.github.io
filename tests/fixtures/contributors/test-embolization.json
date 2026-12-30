@@ -1,0 +1,83 @@
+{
+ "name": "Placeholder Embolization Guide",
+ "category": "Vascular",
+ "iconName": "",
+ "author": {
+  "author1": "Alex Trainee",
+  "author2": "Morgan Faculty, MD, FSIR"
+ },
+ "hy": {
+  "description": "Placeholder summary for the contributor page tests (Placeholder Embolization Guide).",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "student": {
+  "description": "Placeholder summary.",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "clinician": {
+  "description": "Placeholder summary.",
+  "indications": [
+   "Placeholder indication"
+  ],
+  "contraindications": [
+   "Placeholder contraindication"
+  ],
+  "prepNotes": [
+   "Placeholder prep note"
+  ],
+  "steps": [
+   "Placeholder step one",
+   "Placeholder step two"
+  ],
+  "postProceduralCare": [
+   "Placeholder aftercare"
+  ],
+  "complications": [
+   "Placeholder complication"
+  ]
+ },
+ "equipment": [
+  "Placeholder catheter"
+ ],
+ "references": [
+  {
+   "pub": "Placeholder reference."
+  }
+ ]
+}
