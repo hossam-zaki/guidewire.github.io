@@ -1,0 +1,11 @@
+{
+ "name": "Snare",
+ "category": "Thrombectomy / Retrieval",
+ "subcategory": "Retrieval",
+ "subtitle": "Loop snare",
+ "indications": [
+  "Retrieving fragments and foreign bodies"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

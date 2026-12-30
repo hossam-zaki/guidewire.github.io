@@ -1,0 +1,11 @@
+{
+ "name": "Peel-away sheath",
+ "category": "Sheaths",
+ "subcategory": "Peel-away",
+ "subtitle": "Splittable sheath",
+ "indications": [
+  "Placing ports, PICCs and tunneled lines"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

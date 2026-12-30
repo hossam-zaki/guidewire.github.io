@@ -1,0 +1,11 @@
+{
+ "name": "Standard sheath",
+ "category": "Sheaths",
+ "subcategory": "Introducer",
+ "subtitle": "Short introducer with a hemostatic valve",
+ "indications": [
+  "Holding access for catheter and wire exchanges"
+ ],
+ "clinicalPearls": [],
+ "isActive": true
+}

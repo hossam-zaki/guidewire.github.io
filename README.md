@@ -66,6 +66,18 @@ section) and also needs "Anyone with the link".
   Device photos (`assets/supply-photos/`, copied from the app by
   `sync_from_app.py`) show on the cards and item pages; each item page credits
   the image's owner and links to the page it came from (`sources.json`).
+- Name that device at `/supply-room/quiz/`: a photo quiz built from the same Supply
+  Room data. Each question shows a device photo and asks its name, then which
+  description fits, with four choices each; up to ten devices a round, by shelf or all together
+  (`?cat=Wires` opens one shelf). Only devices with a photo and a line describing them
+  are asked; Imaging is left out, and so are the devices in `QUIZ_DONT_ASK` (`build.py`), mostly
+  because the photo shows their name; those are only offered as wrong choices. The description is the device's subtitle, else its
+  first indication. The `QUIZ_` lists in `build.py` name the devices whose name or description would also
+  be right for another (Viabahn for Covered Stent), so they're never its wrong choices;
+  check them when a Supply Room device is added. `build_supply_quiz()` in `build.py` writes the data into the page and
+  `static/quiz.js` runs it; nothing is saved. Check it with `python3 -m unittest
+  tests.test_quiz`, `node tests/quiz.test.js` and `node tests/quiz_dom.test.js`
+  (jsdom, placeholder devices in `tests/fixtures/quiz/`).
 - Search by condition: the library search box and the site-wide search (⌘K) also
   match each guide's indications, from all three reading levels, and the other
   names its Guidelines procedures list in `static/periprocedural.json` (TACE,
