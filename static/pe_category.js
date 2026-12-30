@@ -77,7 +77,7 @@
     switch (inputs.scoreType) {
       case "pesi":
         return '<label class="pe-row" for="pe-age"><span>Age<small>Years; adds 1 point per year</small></span>' +
-          '<input class="calc-input pe-age" id="pe-age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="—" data-f="age" value="' +
+          '<input class="calc-input pe-age" id="pe-age" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="—" data-f="age" value="' +
           (inputs.age == null ? "" : inputs.age) + '"></label>' +
           toggle("male", "Male", "+10") + toggle("cancer", "Cancer", "+30") + toggle("heartFailure", "Heart failure", "+10") +
           toggle("chronicLung", "Chronic lung disease", "+10") + toggle("hr110", "Heart rate ≥110", "+20") +
@@ -225,7 +225,8 @@
   // Every answer redraws the form, so the age box gets its cursor back. That
   // needs type="text": number inputs don't report where the cursor is.
   function render() {
-    var active = document.activeElement, focusId = active && active.id, caret = null;
+    var active = document.activeElement, focusId = active && active.id, caret = null, button = null;
+    if (active && !focusId && form.contains(active) && active.dataset.f) button = [active.dataset.f, active.dataset.v];
     if (focusId === "pe-age") { try { caret = active.selectionStart; } catch (e) { caret = null; } }
     renderForm();
     renderResult();
@@ -233,11 +234,21 @@
       var el = document.getElementById(focusId);
       if (el) { el.focus({ preventScroll: true }); if (caret != null) { try { el.setSelectionRange(caret, caret); } catch (e) { /* not a text box */ } } }
     }
+    if (button) focusButton(button[0], button[1]);
     var has = !!st.result;
     if (has && !hadResult && root.offsetParent && window.matchMedia("(max-width: 900px)").matches) {
       out.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
     hadResult = has;
+  }
+
+  // Keyboard focus goes back to the button that was pressed. Continue is gone
+  // by then, so focus moves on to the first answer of the next step.
+  function focusButton(field, value) {
+    var all = [].slice.call(form.querySelectorAll("button[data-f]"));
+    var el = all.filter(function (b) { return b.dataset.f === field && b.dataset.v === value; })[0];
+    if (!el && field === "scoreConfirmed") el = all.filter(function (b) { return b.dataset.f === "rv" || b.dataset.f === "subsegmental"; })[0];
+    if (el) el.focus({ preventScroll: true });
   }
 
   // ---------- events ----------
@@ -262,8 +273,9 @@
     var t = e.target;
     if (t.dataset.f !== "age") return;
     var typed = t.value, digits = typed.trim();
-    if (/\D/.test(digits)) {
-      // Letters, "8.5" or "-85": keep what was there rather than guess.
+    if (!/^\d{0,9}$/.test(digits)) {
+      // Letters, "8.5" or "-85": keep what was there rather than guess. No
+      // maxlength on the box, which would cut a pasted "100.5" to 100.
       digits = inputs.age == null ? "" : String(inputs.age);
       var at = Math.max(0, t.selectionStart - Math.max(0, typed.length - digits.length));
       t.value = digits;
