@@ -82,7 +82,7 @@ if(!(a instanceof A.l))return J.a5.prototype
 return a},
 R(a,b){if(a==null)return b==null
 if(typeof a!="object")return b!=null&&a===b
-return J.an(a).H(a,b)},
+return J.an(a).I(a,b)},
 dU(a,b,c){return J.fg(a).ae(a,b,c)},
 Z(a){return J.an(a).gq(a)},
 cp(a){return J.fe(a).gp(a)},
@@ -269,11 +269,11 @@ j=$.dO()
 $.dN()
 i=$.dS()
 h=$.dR()
-g=p.C(s)
+g=p.D(s)
 if(g!=null)return A.ap(a,A.cs(A.a7(s),g))
-else{g=o.C(s)
+else{g=o.D(s)
 if(g!=null){g.method="call"
-return A.ap(a,A.cs(A.a7(s),g))}else if(n.C(s)!=null||m.C(s)!=null||l.C(s)!=null||k.C(s)!=null||j.C(s)!=null||m.C(s)!=null||i.C(s)!=null||h.C(s)!=null){A.a7(s)
+return A.ap(a,A.cs(A.a7(s),g))}else if(n.D(s)!=null||m.D(s)!=null||l.D(s)!=null||k.D(s)!=null||j.D(s)!=null||m.D(s)!=null||i.D(s)!=null||h.D(s)!=null){A.a7(s)
 return A.ap(a,new A.aO())}}return A.ap(a,new A.bt(typeof s=="string"?s:""))}if(a instanceof RangeError){if(typeof s=="string"&&s.indexOf("call stack")!==-1)return new A.aU()
 s=function(b){try{return String(b)}catch(f){}return null}(a)
 return A.ap(a,new A.a9(!1,null,null,typeof s=="string"?s.replace(/^RangeError:\s*/,""):s))}if(typeof InternalError=="function"&&a instanceof InternalError)if(typeof s=="string"&&s==="too much recursion")return new A.aU()
@@ -1214,7 +1214,7 @@ d1(a,b,c){return new A.aK(a,b)},
 eI(a){return a.ak()},
 ej(a,b){return new A.ce(a,[],A.fa())},
 ek(a,b,c){var s,r=new A.ah(""),q=A.ej(r,b)
-q.O(a)
+q.P(a)
 s=r.a
 return s.charCodeAt(0)==0?s:s},
 bz:function bz(a,b){this.a=a
@@ -1391,7 +1391,7 @@ n.saw(p.$1("spo2Under90"))
 n.saI(p.$1("ageOver80"))
 n.saQ(p.$1("chronicCardiopulmonary"))
 s=A.ck(l.a(m.k(0,"age")))
-n.Q=s==null?null:B.m.N(s)
+n.Q=s==null?null:B.m.O(s)
 n.sb2(p.$1("male"))
 n.saZ(p.$1("heartFailure"))
 n.saR(p.$1("chronicLung"))
@@ -1405,7 +1405,7 @@ n.sb6(A.V(B.v,l.a(m.k(0,"rv")),s))
 n.saM(A.V(B.v,l.a(m.k(0,"biomarker")),s))
 n.fr=A.cE(l.a(m.k(0,"subsegmental")))
 s=A.ck(l.a(m.k(0,"respiratory")))
-n.fx=s==null?null:B.m.N(s)
+n.fx=s==null?null:B.m.O(s)
 n.saS(p.$1("clotInTransit"))
 n.saK(p.$1("anticoagContraindicated"))
 n.sb4(p.$1("recurrentOnAnticoag"))
@@ -1432,7 +1432,7 @@ else{if(p<=105)s="III"
 else s=p<=125?"IV":"V"
 o=s}if(r.length===0)n=""
 else{s=A.m(r)
-n=" ("+new A.q(r,s.h("a(1)").a(new A.c2()),s.h("q<1,a>")).D(0,e)+")"}s=q&&p>85
+n=" ("+new A.q(r,s.h("a(1)").a(new A.c2()),s.h("q<1,a>")).B(0,e)+")"}s=q&&p>85
 m=q?A.k(p)+" \xb7 class "+o:"enter age"
 return new A.D(b,q,s,m,q?"PESI "+A.k(p)+", class "+o+n:"")
 case 2:s=A.f([],t.s)
@@ -1442,7 +1442,7 @@ if(j){if(!(k<11))return A.c(B.J,k)
 s.push(B.J[k])}}m=s.length
 l=m===0
 m=l?"negative":"positive \xb7 "+m
-s=l?"Hestia negative":"Hestia positive ("+B.a.D(s,e)+")"
+s=l?"Hestia negative":"Hestia positive ("+B.a.B(s,e)+")"
 return new A.D(b,!0,!l,m,s)
 case 3:s=a.r||a.w
 m=t.t
@@ -1452,7 +1452,7 @@ if(p<=2)i="I"
 else i=p<=4?"II":"III"
 if(r.length===0)n=""
 else{s=A.m(r)
-n=" ("+new A.q(r,s.h("a(1)").a(new A.c5()),s.h("q<1,a>")).D(0,e)+")"}s=""+p
+n=" ("+new A.q(r,s.h("a(1)").a(new A.c5()),s.h("q<1,a>")).B(0,e)+")"}s=""+p
 return new A.D(b,!0,p>4,s+" \xb7 stage "+i,"Bova "+s+", stage "+i+n)
 case 0:s=A.f([],t.s)
 if(a.y)s.push("age >80")
@@ -1464,7 +1464,7 @@ if(a.x)s.push(f)
 m=s.length
 l=m===0
 m=""+m
-s=l?"":" ("+B.a.D(s,e)+")"
+s=l?"":" ("+B.a.B(s,e)+")"
 return new A.D(b,!0,!l,m,"sPESI "+m+s)}},
 eb(a){var s,r,q=A.f([A.cw(a,a.c)],t.Y)
 for(s=0;s<4;++s){r=B.A[s]
@@ -1482,10 +1482,10 @@ s=a.b
 r=a.c
 if(s.length===0)q=""
 else{q=a.gaz()
-p=B.b.I(s,"3")?"3":s
+p=B.b.G(s,"3")?"3":s
 o=r.length===0?"":" \xb7 "+r
 o=a.d+q+" \xb7 "+p+o
-q=o}return A.a1(["text",a.a,"cor",s,"loe",r,"tag",q,"against",B.b.I(s,"3")],t.N,t.z)},
+q=o}return A.a1(["text",a.a,"cor",s,"loe",r,"tag",q,"against",B.b.G(s,"3")],t.N,t.z)},
 d4(a){var s,r
 t.L.a(a)
 s=a.a
@@ -1522,8 +1522,8 @@ c3=c4[10]}}}else c3=!1
 q=b8?b5:A.ea(c5,p,o,b7,b6)
 k=A.d5(c5)
 b8=c5.ak()
-c4=c5.ga3()
-s=c5.fx===0&&c5.ga3()?1:c5.fx
+c4=c5.gN()
+s=c5.fx===0&&c5.gN()?1:c5.fx
 j=c5.cx
 if(4>=j.length)return A.c(j,4)
 j=j[4]||c5.id
@@ -1574,135 +1574,143 @@ r=p.length
 if(9>=r)return A.c(p,9)
 if(p[9]){q=B.a.ah(s,B.y)
 if(q>=0){B.a.u(s,q,B.C)
-B.a.Z(s,q+1,B.Y)}else B.a.Z(s,2,B.Y)}if(10>=r)return A.c(p,10)
+B.a.a_(s,q+1,B.Y)}else B.a.a_(s,2,B.Y)}if(10>=r)return A.c(p,10)
 if(p[10]){B.a.aj(s,new A.bR())
-B.a.Z(s,1,B.a_)}if(a.go){B.a.aj(s,new A.bS())
+B.a.a_(s,1,B.a_)}if(a.go){B.a.aj(s,new A.bS())
 B.a.ai(s,1,A.f([B.bf,B.b5,B.bj,B.b4],t.W))}if(a.id){q=B.a.ah(s,B.d)
 p=A.f([B.bi],t.W)
 if(!a.go)p.push(B.be)
 if(c!=="A")p.push(B.b9)
 B.a.ai(s,q,p)}return s},
-ea(c0,c1,c2,c3,c4){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2,b3,b4,b5,b6,b7,b8,b9
-if(0>=c1.length)return A.c(c1,0)
-s=c1[0]
+ea(c2,c3,c4,c5,c6){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2,b3,b4,b5,b6,b7,b8,b9,c0,c1
+if(0>=c3.length)return A.c(c3,0)
+s=c3[0]
 r=B.aE.k(0,s)
 if(r==null)r=0
-q=c0.fx===0&&c0.ga3()?1:c0.fx
+q=c2.fx===0&&c2.gN()?1:c2.fx
 if(q==null)q=0
 p=r>0
 o=p&&q>=r
-n=c0.dx===B.p
-m=c0.dy===B.p
-l=A.cx(B.b.a6(c1,1),null)
+n=c2.dx===B.p
+m=c2.dy===B.p
+l=A.cx(B.b.a6(c3,1),null)
 if(l==null)l=0
-k=c2===0
+k=c4===0
 if(k)j=""
 else if(n&&m)j="RV and biomarker pending"
 else{i=n?"RV assessment pending":"biomarker pending"
-j=i}if(k)h=c1
-else h=c2-l===2?"C":c1+"\u2013C"+c2
+j=i}if(k)h=c3
+else h=c4-l===2?"C":c3+"\u2013C"+c4
 g=h+(o?"R":"")
-i=B.aC.k(0,c1)
+i=B.aC.k(0,c3)
 i.toString
 k=!k
 if(k){if(0>=j.length)return A.c(j,0)
-f=j[0].toUpperCase()+B.b.a6(j,1)+"; subcategory "+c1+" to C"+c2}else f=B.b.a2(i[1],A.cz("\\.$"),"")
+f=j[0].toUpperCase()+B.b.a6(j,1)+"; subcategory "+c3+" to C"+c4}else f=B.b.a3(i[1],A.cz("\\.$"),"")
 e=f+(o?", with respiratory modifier.":".")
-d=c0.a===B.w&&c0.b===B.h
+d=c2.a===B.w&&c2.b===B.h
 c=A.f([],t.Q)
 b=t.s
 a=A.f([],b)
 a0=s==="B"
-if(a0)a1=c0.db||c0.cy||c0.dx===B.c||c0.dy===B.c
+if(a0)a1=c2.db||c2.cy||c2.dx===B.c||c2.dy===B.c
 else a1=!1
-if(k)B.a.m(c,new A.A("Results pending","The category could be "+c1+" to C"+c2+" once results return. The advanced therapy below reflects "+c1+"; recheck when results are in."))
+if(k)B.a.m(c,new A.z("Results pending","The category could be "+c3+" to C"+c4+" once results return. The advanced therapy below reflects "+c3+"; recheck when results are in."))
 if(a1)B.a.m(c,B.aY)
-if(d){k=c0.cx
-a2=k.length
-if(0>=a2)return A.c(k,0)
-if(!k[0]){if(1>=a2)return A.c(k,1)
+a2=a0&&c2.gN()
+if(a2){k=A.f([],b)
+if(c2.ay)k.push("a respiratory rate of 30 or more")
+if(c2.x)k.push("SpO\u2082 below 90%")
+a3=c2.cx
+if(3>=a3.length)return A.c(a3,3)
+if(a3[3])k.push("a need for oxygen")
+B.a.m(c,new A.z("Respiratory findings","The severity score is low, but the entries include "+B.a.B(k," and ")+'. The "R" modifier applies only to categories C to E, so the category stays B; review with the PERT before outpatient care.'))}if(d){k=c2.cx
+a3=k.length
+if(0>=a3)return A.c(k,0)
+if(!k[0]){if(1>=a3)return A.c(k,1)
 k=k[1]}else k=!0}else k=!1
-if(k){k=c0.cx
+if(k){k=c2.cx
 if(0>=k.length)return A.c(k,0)
-B.a.m(c,new A.A("Recheck the hemodynamics",'Hestia says "'+B.ax[k[0]?0:1]+'", but the hemodynamics step says normotensive and well perfused. Transient hypotension, hypoperfusion or shock would be category D or E.'))}if(c0.a===B.x&&c0.b!==B.h)B.a.m(a,'Hemodynamic compromise overrides "incidental".')
-if(p&&q>r)B.a.m(c,new A.A("Reassess the category","Respiratory support meets the "+(q===3?"E":"D")+'-level "R" threshold, above this category\'s. The guideline lets prominent respiratory compromise define its own subcategory; reassess with the PERT.'))
-if(c0.go)B.a.m(c,B.aX)
-k=c0.cx
+B.a.m(c,new A.z("Recheck the hemodynamics",'Hestia says "'+B.ax[k[0]?0:1]+'", but the hemodynamics step says normotensive and well perfused. Transient hypotension, hypoperfusion or shock would be category D or E.'))}if(c2.a===B.x&&c2.b!==B.h)B.a.m(a,'Hemodynamic compromise overrides "incidental".')
+if(p&&q>r)B.a.m(c,new A.z("Reassess the category","Respiratory support meets the "+(q===3?"E":"D")+'-level "R" threshold, above this category\'s. The guideline lets prominent respiratory compromise define its own subcategory; reassess with the PERT.'))
+if(c2.go)B.a.m(c,B.aX)
+k=c2.cx
 if(10>=k.length)return A.c(k,10)
-if(k[10])B.a.m(c,new A.A("History of HIT","Heparin recommendations are left out. The PE guideline gives no anticoagulant advice for a history of HIT; for remote HIT, ASH 2018 recommends a non-heparin anticoagulant rather than UFH or LMWH."+(k[9]?" Its options include DOACs and warfarin, which the PE guideline says to avoid in pregnancy.":"")))
+if(k[10])B.a.m(c,new A.z("History of HIT","Heparin recommendations are left out. The PE guideline gives no anticoagulant advice for a history of HIT; for remote HIT, ASH 2018 recommends a non-heparin anticoagulant rather than UFH or LMWH."+(k[9]?" Its options include DOACs and warfarin, which the PE guideline says to avoid in pregnancy.":"")))
 if(o)B.a.m(a,"Respiratory modifier: for moderate to severe hypoxia, heated high-flow nasal cannula may be beneficial over standard nasal cannula (2a).")
-a3=c0.fy&&B.bl.Y(0,c1)
-if(c0.fy&&!a3)B.a.m(c,B.aZ)
-a2=$.dH()
-a4=a2.k(0,c1)
-if(a4==null){a2=a2.k(0,s)
-a2.toString
-a4=a2}if(c0.go&&a4===$.cn())a4=new A.aw(u.d,0,$.cn().c,"The recommendations against advanced therapy compare it with anticoagulation, which this patient cannot have. Review with the PERT.")
-if(a3){a2=a4.b
-a5=a2>=2
-a6=a5?a4.a:"Reasonable (clot in transit)"
-a2=a5?a2:2
-a5=A.f([B.bk],t.W)
-B.a.V(a5,a4.c)
-a7=new A.aw(a6,a2,a5,"Free-floating right heart clot in transit: advanced therapy over anticoagulation alone is reasonable (2a). "+B.b.a2(a4.d," With free-floating right heart clot in transit, advanced therapy over anticoagulation alone is reasonable (2a).",""))}else a7=a4
-if(a1)a8=B.b_
-else a8=s==="A"||a0?B.bc:B.b6
-a2=a7.c
-a9=B.a.W(a2,new A.bT())
-b0=B.a.W(a2,new A.bU())
-b1=!k[10]&&!c0.go
-a5=t.W
-if(a7.gaL()){a6=A.f([],a5)
-if(b0||a9)a6.push(B.b3)
-if(b0)a6.push(B.bh)
-if(a9){a5=A.f([],a5)
-if(b1)a5.push(B.bd)
-a5.push(B.b2)
-a5.push(B.bb)
-B.a.V(a6,a5)}if(b1)a6.push(B.bg)
-if(s==="D"||s==="E")a6.push(B.b8)
-a6.push(B.b1)
-b2=a6}else b2=A.f([],a5)
-b3=c3.b
-b=A.f([c4.e],b)
-a5=A.m(b3)
-B.a.V(b,new A.q(b3,a5.h("a(1)").a(new A.bV()),a5.h("q<1,a>")))
-b4=new A.K(b,t.k.a(new A.bW()),t.U).D(0,"; ")
-b=c0.a
-b5=b===B.w&&c0.b===B.h
-b6=b5&&c3.a
-b7=b5&&!c3.a
+a4=c2.fy&&B.bl.Z(0,c3)
+if(c2.fy&&!a4)B.a.m(c,B.aZ)
+a3=$.dH()
+a5=a3.k(0,c3)
+if(a5==null){a3=a3.k(0,s)
+a3.toString
+a5=a3}if(c2.go&&a5===$.cn())a5=new A.aw(u.d,0,$.cn().c,"The recommendations against advanced therapy compare it with anticoagulation, which this patient cannot have. Review with the PERT.")
+if(a4){a3=a5.b
+a6=a3>=2
+a7=a6?a5.a:"Reasonable (clot in transit)"
+a3=a6?a3:2
+a6=A.f([B.bk],t.W)
+B.a.W(a6,a5.c)
+a8=new A.aw(a7,a3,a6,"Free-floating right heart clot in transit: advanced therapy over anticoagulation alone is reasonable (2a). "+B.b.a3(a5.d," With free-floating right heart clot in transit, advanced therapy over anticoagulation alone is reasonable (2a).",""))}else a8=a5
+a3=s!=="A"
+if(a3&&!a0)a9=B.b6
+else a9=a1||a2||c2.go?B.b_:B.bc
+a6=a8.c
+b0=B.a.X(a6,new A.bT())
+b1=B.a.X(a6,new A.bU())
+b2=!k[10]&&!c2.go
+a7=t.W
+if(a8.gaL()){b3=A.f([],a7)
+if(b1||b0)b3.push(B.b3)
+if(b1)b3.push(B.bh)
+if(b0){a7=A.f([],a7)
+if(b2)a7.push(B.bd)
+a7.push(B.b2)
+a7.push(B.bb)
+B.a.W(b3,a7)}if(b2)b3.push(B.bg)
+if(s==="D"||s==="E")b3.push(B.b8)
+b3.push(B.b1)
+b4=b3}else b4=A.f([],a7)
+b5=c5.b
+b=A.f([c6.e],b)
+a7=A.m(b5)
+B.a.W(b,new A.q(b5,a7.h("a(1)").a(new A.bV()),a7.h("q<1,a>")))
+b6=new A.K(b,t.k.a(new A.bW()),t.U).B(0,"; ")
+b=c2.a
+b7=b===B.w&&c2.b===B.h
+b8=b7&&c5.a
+b9=b7&&!c5.a
 b=b===B.x?"incidental/asymptomatic":"symptomatic"
-b=b+"; hemodynamics "+A.k(B.aD.k(0,c0.b))
-b8=new A.ah(b)
-if(b5){b+="; "+b4
-b8.a=b}if(b6){if(n)a5="pending"
-else a5=c0.dx===B.c?"yes":"no"
-if(m)a6="pending"
-else a6=c0.dy===B.c?"yes":"no"
-a6=b+("; RV dysfunction "+a5+"; biomarker elevated "+a6)
-b8.a=a6
-b=a6}if(b7){b+="; "+(c0.fr===!0?"subsegmental":"non-subsegmental")
-b8.a=b}if(p){if(!(q>=0&&q<4))return A.c(B.K,q)
+b=b+"; hemodynamics "+A.k(B.aD.k(0,c2.b))
+c0=new A.ah(b)
+if(b7){b+="; "+b6
+c0.a=b}if(b8){if(n)a7="pending"
+else a7=c2.dx===B.c?"yes":"no"
+if(m)b3="pending"
+else b3=c2.dy===B.c?"yes":"no"
+b3=b+("; RV dysfunction "+a7+"; biomarker elevated "+b3)
+c0.a=b3
+b=b3}if(b9){b+="; "+(c2.fr===!0?"subsegmental":"non-subsegmental")
+c0.a=b}if(p){if(!(q>=0&&q<4))return A.c(B.K,q)
 p=b+("; respiratory "+B.K[q])
-b8.a=p}else p=b
-if(c0.fy){p+="; clot in transit"
-b8.a=p}if(k[9]){p+="; pregnant"
-b8.a=p}if(k[10]){p+="; history of HIT"
-b8.a=p}if(c0.go)p=b8.a=p+"; anticoagulation contraindicated"
-if(c0.id)b8.a=p+"; recurrent PE on anticoagulation"
-b9=new A.q(c,t.h.a(new A.bX()),t.c).D(0," ")
+c0.a=p}else p=b
+if(c2.fy){p+="; clot in transit"
+c0.a=p}if(k[9]){p+="; pregnant"
+c0.a=p}if(k[10]){p+="; history of HIT"
+c0.a=p}if(c2.go)p=c0.a=p+"; anticoagulation contraindicated"
+if(c2.id)c0.a=p+"; recurrent PE on anticoagulation"
+c1=new A.q(c,t.h.a(new A.bX()),t.c).B(0," ")
 p=i[0]
-k=B.b.a2(e,A.cz("\\.$"),"")
-b=A.m(a2)
-b=new A.q(a2,b.h("a(1)").a(new A.bY()),b.h("q<1,a>")).D(0,"; ")
-a2=b8.i(0)
-a5=b9.length===0?"":" Flags: "+b9
+k=B.b.a3(e,A.cz("\\.$"),"")
+b=A.m(a6)
+b=new A.q(a6,b.h("a(1)").a(new A.bY()),b.h("q<1,a>")).B(0,"; ")
+a6=c0.i(0)
+a7=c1.length===0?"":" Flags: "+c1
 i=i[0]
-a6=B.O.k(0,c1)
-if(a6==null){a6=B.O.k(0,s)
-a6.toString}a0=s==="A"||a0?"Anticoagulation, risk check and follow-up":"Standard hospital care"
-return new A.c9(c1,c2,g,o,i,e,a7,a8,b2,c,a,a6,a0,A.e9(c0,c1,s),"AHA/ACC acute PE clinical category: "+g+" ("+p+"; "+k+"). Advanced therapy: "+b+". Inputs: "+a2+". Per 2026 AHA/ACC acute PE guideline (Circulation 2026;153:e977-e1051)."+a5)},
+b3=B.O.k(0,c3)
+if(b3==null){b3=B.O.k(0,s)
+b3.toString}a0=!a3||a0?"Anticoagulation, risk check and follow-up":"Standard hospital care"
+return new A.c9(c3,c4,g,o,i,e,a8,a9,b4,c,a,b3,a0,A.e9(c2,c3,s),"AHA/ACC acute PE clinical category: "+g+" ("+p+"; "+k+"). Advanced therapy: "+b+". Inputs: "+a6+". Per 2026 AHA/ACC acute PE guideline (Circulation 2026;153:e977-e1051)."+a7)},
 a3:function a3(a,b){this.a=a
 this.b=b},
 J:function J(a,b){this.a=a
@@ -1740,9 +1748,9 @@ _.b=b
 _.c=c
 _.d=d},
 bQ:function bQ(){},
-A:function A(a,b){this.a=a
-this.b=b},
 z:function z(a,b){this.a=a
+this.b=b},
+A:function A(a,b){this.a=a
 this.b=b},
 c9:function c9(a,b,c,d,e,f,g,h,i,j,k,l,m,n,o){var _=this
 _.a=a
@@ -1787,7 +1795,7 @@ var w=[A,J,B]
 var $={}
 A.cr.prototype={}
 J.bh.prototype={
-H(a,b){return a===b},
+I(a,b){return a===b},
 gq(a){return A.aQ(a)},
 i(a){return"Instance of '"+A.bo(a)+"'"},
 gF(a){return A.am(A.cG(this))}}
@@ -1798,7 +1806,7 @@ gF(a){return A.am(t.y)},
 $iW:1,
 $ih:1}
 J.aF.prototype={
-H(a,b){return null==b},
+I(a,b){return null==b},
 i(a){return"null"},
 gq(a){return 0},
 $iW:1}
@@ -1817,7 +1825,7 @@ J.j.prototype={
 m(a,b){A.m(a).c.a(b)
 a.$flags&1&&A.aq(a,29)
 a.push(b)},
-Z(a,b,c){A.m(a).c.a(c)
+a_(a,b,c){A.m(a).c.a(c)
 a.$flags&1&&A.aq(a,"insert",2)
 if(b<0||b>a.length)throw A.d(A.d9(b,null))
 a.splice(b,0,c)},
@@ -1844,7 +1852,7 @@ if(a.length!==r)throw A.d(A.M(a))}o=s.length
 if(o===r)return
 this.sj(a,o)
 for(q=0;q<s.length;++q)a[q]=s[q]},
-V(a,b){var s
+W(a,b){var s
 A.m(a).h("e<1>").a(b)
 a.$flags&1&&A.aq(a,"addAll",2)
 if(Array.isArray(b)){this.aB(a,b)
@@ -1855,7 +1863,7 @@ s=b.length
 if(s===0)return
 if(a===b)throw A.d(A.M(a))
 for(r=0;r<s;++r)a.push(b[r])},
-D(a,b){var s,r=A.cu(a.length,"",!1,t.N)
+B(a,b){var s,r=A.cu(a.length,"",!1,t.N)
 for(s=0;s<a.length;++s)this.u(r,s,A.k(a[s]))
 return r.join(b)},
 ag(a,b,c,d){var s,r,q
@@ -1881,7 +1889,7 @@ a[b+q]=r[p]}else for(q=0;q<s;++q){p=e+q
 if(!(p>=0&&p<r.length))return A.c(r,p)
 a[b+q]=r[p]}},
 av(a,b,c,d){return this.a4(a,b,c,d,0)},
-W(a,b){var s,r
+X(a,b){var s,r
 A.m(a).h("h(1)").a(b)
 s=a.length
 for(r=0;r<s;++r){if(b.$1(a[r]))return!0
@@ -1890,7 +1898,7 @@ ah(a,b){var s,r=a.length
 if(0>=r)return-1
 for(s=0;s<r;++s){if(!(s<a.length))return A.c(a,s)
 if(J.R(a[s],b))return s}return-1},
-Y(a,b){var s
+Z(a,b){var s
 for(s=0;s<a.length;++s)if(J.R(a[s],b))return!0
 return!1},
 i(a){return A.d_(a,"[","]")},
@@ -1930,7 +1938,7 @@ r.c=s+1
 return!0},
 $iC:1}
 J.aG.prototype={
-N(a){var s
+O(a){var s
 if(a>=-2147483648&&a<=2147483647)return a|0
 if(isFinite(a)){s=a<0?Math.ceil(a):Math.floor(a)
 return s+0}throw A.d(A.ei(""+a+".toInt()"))},
@@ -1961,13 +1969,13 @@ J.ae.prototype={
 ae(a,b,c){var s=b.length
 if(c>s)throw A.d(A.ag(c,0,s,null,null))
 return new A.bB(b,a,c)},
-a2(a,b,c){A.db(0,0,a.length,"startIndex")
+a3(a,b,c){A.db(0,0,a.length,"startIndex")
 return A.fq(a,b,c,0)},
-I(a,b){var s=b.length
+G(a,b){var s=b.length
 if(s>a.length)return!1
 return b===a.substring(0,s)},
-G(a,b,c){return a.substring(b,A.cy(b,c,a.length))},
-a6(a,b){return this.G(a,b,null)},
+H(a,b,c){return a.substring(b,A.cy(b,c,a.length))},
+a6(a,b){return this.H(a,b,null)},
 i(a){return a},
 gq(a){var s,r,q
 for(s=a.length,r=0,q=0;q<s;++q){r=r+a.charCodeAt(q)&536870911
@@ -1995,11 +2003,11 @@ $iC:1}
 A.aa.prototype={}
 A.aZ.prototype={$iu:1}
 A.ab.prototype={
-X(a,b,c){return new A.ab(this.a,this.$ti.h("@<1,2>").v(b).v(c).h("ab<1,2,3,4>"))},
+Y(a,b,c){return new A.ab(this.a,this.$ti.h("@<1,2>").v(b).v(c).h("ab<1,2,3,4>"))},
 k(a,b){return this.$ti.h("4?").a(this.a.k(0,b))},
 A(a,b){this.a.A(0,new A.bG(this,this.$ti.h("~(3,4)").a(b)))},
-gB(){var s=this.$ti
-return A.dY(this.a.gB(),s.c,s.y[2])},
+gC(){var s=this.$ti
+return A.dY(this.a.gC(),s.c,s.y[2])},
 gj(a){var s=this.a
 return s.gj(s)},
 gt(a){var s=this.a
@@ -2018,7 +2026,7 @@ A.F.prototype={
 gp(a){var s=this
 return new A.aM(s,s.gj(s),A.G(s).h("aM<F.E>"))},
 gt(a){return this.gj(this)===0},
-D(a,b){var s,r,q,p=this,o=p.gj(p)
+B(a,b){var s,r,q,p=this,o=p.gj(p)
 if(b.length!==0){if(o===0)return""
 s=A.k(p.E(0,0))
 if(o!==p.gj(p))throw A.d(A.M(p))
@@ -2053,7 +2061,7 @@ $iC:1}
 A.v.prototype={$r:"+(1,2,3)",$s:1}
 A.b1.prototype={$r:"+elevated,othersElevated,ready(1,2,3)",$s:2}
 A.as.prototype={
-X(a,b,c){var s=A.G(this)
+Y(a,b,c){var s=A.G(this)
 return A.d2(this,s.c,s.y[1],b,c)},
 gt(a){return this.gj(this)===0},
 i(a){return A.cv(this)},
@@ -2073,7 +2081,7 @@ this.$ti.h("~(1,2)").a(b)
 s=this.gaa()
 r=this.b
 for(q=s.length,p=0;p<q;++p)b.$2(s[p],r[p])},
-gB(){return new A.b_(this.gaa(),this.$ti.h("b_<1>"))}}
+gC(){return new A.b_(this.gaa(),this.$ti.h("b_<1>"))}}
 A.b_.prototype={
 gj(a){return this.a.length},
 gt(a){return 0===this.a.length},
@@ -2096,7 +2104,7 @@ s.$map=r}return r},
 k(a,b){return this.L().k(0,b)},
 A(a,b){this.$ti.h("~(1,2)").a(b)
 this.L().A(0,b)},
-gB(){var s=this.L()
+gC(){var s=this.L()
 return new A.T(s,A.G(s).h("T<1>"))},
 gj(a){return this.L().a}}
 A.aC.prototype={}
@@ -2106,11 +2114,11 @@ gp(a){var s,r=this,q=r.$keys
 if(q==null){q=Object.keys(r.a)
 r.$keys=q}s=q
 return new A.ai(s,s.length,r.$ti.h("ai<1>"))},
-Y(a,b){if("__proto__"===b)return!1
+Z(a,b){if("__proto__"===b)return!1
 return this.a.hasOwnProperty(b)}}
 A.aT.prototype={}
 A.cc.prototype={
-C(a){var s,r,q=this,p=new RegExp(q.a).exec(a)
+D(a){var s,r,q=this,p=new RegExp(q.a).exec(a)
 if(p==null)return null
 s=Object.create(null)
 r=q.b
@@ -2153,7 +2161,7 @@ i(a){var s=this.$static_name
 if(s==null)return"Closure of unknown static method"
 return"Closure '"+A.dF(s)+"'"}}
 A.ar.prototype={
-H(a,b){if(b==null)return!1
+I(a,b){if(b==null)return!1
 if(this===b)return!0
 if(!(b instanceof A.ar))return!1
 return this.$_target===b.$_target&&this.a===b.a},
@@ -2164,7 +2172,7 @@ i(a){return"RuntimeError: "+this.a}}
 A.af.prototype={
 gj(a){return this.a},
 gt(a){return this.a===0},
-gB(){return new A.T(this,A.G(this).h("T<1>"))},
+gC(){return new A.T(this,A.G(this).h("T<1>"))},
 k(a,b){var s,r,q,p,o=null
 if(typeof b=="string"){s=this.b
 if(s==null)return o
@@ -2177,23 +2185,23 @@ q=r==null?o:r.b
 return q}else return this.b1(b)},
 b1(a){var s,r,q=this.d
 if(q==null)return null
-s=q[this.a_(a)]
-r=this.a0(s,a)
+s=q[this.a0(a)]
+r=this.a1(s,a)
 if(r<0)return null
 return s[r].b},
 u(a,b,c){var s,r,q,p,o,n,m=this,l=A.G(m)
 l.c.a(b)
 l.y[1].a(c)
 if(typeof b=="string"){s=m.b
-m.a7(s==null?m.b=m.T():s,b,c)}else if(typeof b=="number"&&(b&0x3fffffff)===b){r=m.c
-m.a7(r==null?m.c=m.T():r,b,c)}else{q=m.d
-if(q==null)q=m.d=m.T()
-p=m.a_(b)
+m.a7(s==null?m.b=m.U():s,b,c)}else if(typeof b=="number"&&(b&0x3fffffff)===b){r=m.c
+m.a7(r==null?m.c=m.U():r,b,c)}else{q=m.d
+if(q==null)q=m.d=m.U()
+p=m.a0(b)
 o=q[p]
-if(o==null)q[p]=[m.U(b,c)]
-else{n=m.a0(o,b)
+if(o==null)q[p]=[m.V(b,c)]
+else{n=m.a1(o,b)
 if(n>=0)o[n].b=c
-else o.push(m.U(b,c))}}},
+else o.push(m.V(b,c))}}},
 A(a,b){var s,r,q=this
 A.G(q).h("~(1,2)").a(b)
 s=q.e
@@ -2205,21 +2213,21 @@ a7(a,b,c){var s,r=A.G(this)
 r.c.a(b)
 r.y[1].a(c)
 s=a[b]
-if(s==null)a[b]=this.U(b,c)
+if(s==null)a[b]=this.V(b,c)
 else s.b=c},
-U(a,b){var s=this,r=A.G(s),q=new A.bM(r.c.a(a),r.y[1].a(b))
+V(a,b){var s=this,r=A.G(s),q=new A.bM(r.c.a(a),r.y[1].a(b))
 if(s.e==null)s.e=s.f=q
 else s.f=s.f.c=q;++s.a
 s.r=s.r+1&1073741823
 return q},
-a_(a){return J.Z(a)&1073741823},
-a0(a,b){var s,r
+a0(a){return J.Z(a)&1073741823},
+a1(a,b){var s,r
 if(a==null)return-1
 s=a.length
 for(r=0;r<s;++r)if(J.R(a[r].a,b))return r
 return-1},
 i(a){return A.cv(this)},
-T(){var s=Object.create(null)
+U(){var s=Object.create(null)
 s["<non-identifier-key>"]=s
 delete s["<non-identifier-key>"]
 return s},
@@ -2241,8 +2249,8 @@ r.c=s.c
 return!0}},
 $iC:1}
 A.aJ.prototype={
-a_(a){return A.f9(a)&1073741823},
-a0(a,b){var s,r
+a0(a){return A.f9(a)&1073741823},
+a1(a,b){var s,r
 if(a==null)return-1
 s=a.length
 for(r=0;r<s;++r)if(J.R(a[r].a,b))return r
@@ -2272,7 +2280,7 @@ k.$flags=3
 return k}}
 A.ak.prototype={
 a9(){return[this.a,this.b,this.c]},
-H(a,b){var s=this
+I(a,b){var s=this
 if(b==null)return!1
 return b instanceof A.ak&&s.$s===b.$s&&J.R(s.a,b.a)&&J.R(s.b,b.b)&&J.R(s.c,b.c)},
 gq(a){var s=this
@@ -2357,16 +2365,16 @@ A.bx.prototype={
 i(a){return this.a}}
 A.b2.prototype={}
 A.p.prototype={
-X(a,b,c){var s=A.G(this)
+Y(a,b,c){var s=A.G(this)
 return A.d2(this,s.h("p.K"),s.h("p.V"),b,c)},
 A(a,b){var s,r,q,p=A.G(this)
 p.h("~(p.K,p.V)").a(b)
-for(s=this.gB(),s=s.gp(s),p=p.h("p.V");s.l();){r=s.gn()
+for(s=this.gC(),s=s.gp(s),p=p.h("p.V");s.l();){r=s.gn()
 q=this.k(0,r)
 b.$2(r,q==null?p.a(q):q)}},
-gj(a){var s=this.gB()
+gj(a){var s=this.gC()
 return s.gj(s)},
-gt(a){var s=this.gB()
+gt(a){var s=this.gC()
 return s.gt(s)},
 i(a){return A.cv(this)},
 $io:1}
@@ -2392,7 +2400,7 @@ else{s=r[b]
 return typeof s=="undefined"?this.aF(b):s}},
 gj(a){return this.b==null?this.c.a:this.J().length},
 gt(a){return this.gj(0)===0},
-gB(){if(this.b==null){var s=this.c
+gC(){if(this.b==null){var s=this.c
 return new A.T(s,A.G(s).h("T<1>"))}return new A.bA(this)},
 A(a,b){var s,r,q,p,o=this
 t.cQ.a(b)
@@ -2413,12 +2421,12 @@ return this.b[a]=s}}
 A.bA.prototype={
 gj(a){return this.a.gj(0)},
 E(a,b){var s=this.a
-if(s.b==null)s=s.gB().E(0,b)
+if(s.b==null)s=s.gC().E(0,b)
 else{s=s.J()
 if(!(b>=0&&b<s.length))return A.c(s,b)
 s=s[b]}return s},
 gp(a){var s=this.a
-if(s.b==null){s=s.gB()
+if(s.b==null){s=s.gC()
 s=s.gp(s)}else{s=s.J()
 s=new J.S(s,s.length,A.m(s).h("S<1>"))}return s}}
 A.bb.prototype={}
@@ -2446,7 +2454,7 @@ n=!(n<m&&(a.charCodeAt(n)&64512)===56320)}else n=!1
 if(!n)if(o===56320){o=q-1
 o=!(o>=0&&(a.charCodeAt(o)&64512)===55296)}else o=!1
 else o=!0
-if(o){if(q>r)s.a+=B.b.G(a,r,q)
+if(o){if(q>r)s.a+=B.b.H(a,r,q)
 r=q+1
 o=A.x(92)
 s.a+=o
@@ -2462,7 +2470,7 @@ o=A.x(o<10?48+o:87+o)
 s.a+=o
 o=p&15
 o=A.x(o<10?48+o:87+o)
-s.a+=o}}continue}if(p<32){if(q>r)s.a+=B.b.G(a,r,q)
+s.a+=o}}continue}if(p<32){if(q>r)s.a+=B.b.H(a,r,q)
 r=q+1
 o=A.x(92)
 s.a+=o
@@ -2491,19 +2499,19 @@ s.a+=o
 o=p&15
 o=A.x(o<10?48+o:87+o)
 s.a+=o
-break}}else if(p===34||p===92){if(q>r)s.a+=B.b.G(a,r,q)
+break}}else if(p===34||p===92){if(q>r)s.a+=B.b.H(a,r,q)
 r=q+1
 o=A.x(92)
 s.a+=o
 o=A.x(p)
 s.a+=o}}if(r===0)s.a+=a
-else if(r<m)s.a+=B.b.G(a,r,m)},
-P(a){var s,r,q,p
+else if(r<m)s.a+=B.b.H(a,r,m)},
+R(a){var s,r,q,p
 for(s=this.a,r=s.length,q=0;q<r;++q){p=s[q]
 if(a==null?p==null:a===p)throw A.d(new A.bm(a,null))}B.a.m(s,a)},
-O(a){var s,r,q,p,o=this
+P(a){var s,r,q,p,o=this
 if(o.al(a))return
-o.P(a)
+o.R(a)
 try{s=o.b.$1(a)
 if(!o.al(s)){q=A.d1(a,null,o.gab())
 throw A.d(q)}q=o.a
@@ -2521,12 +2529,12 @@ return!0}else if(typeof a=="string"){s=q.c
 s.a+='"'
 q.am(a)
 s.a+='"'
-return!0}else if(t.j.b(a)){q.P(a)
+return!0}else if(t.j.b(a)){q.R(a)
 q.b9(a)
 s=q.a
 if(0>=s.length)return A.c(s,-1)
 s.pop()
-return!0}else if(t.J.b(a)){q.P(a)
+return!0}else if(t.J.b(a)){q.R(a)
 r=q.ba(a)
 s=q.a
 if(0>=s.length)return A.c(s,-1)
@@ -2536,9 +2544,9 @@ b9(a){var s,r,q=this.c
 q.a+="["
 s=a.length
 if(s!==0){if(0>=s)return A.c(a,0)
-this.O(a[0])
+this.P(a[0])
 for(r=1;r<a.length;++r){q.a+=","
-this.O(a[r])}}q.a+="]"},
+this.P(a[r])}}q.a+="]"},
 ba(a){var s,r,q,p,o,n,m=this,l={}
 if(a.gt(a)){m.c.a+="{}"
 return!0}s=a.gj(a)*2
@@ -2554,7 +2562,7 @@ m.am(A.a7(r[q]))
 p.a+='":'
 n=q+1
 if(!(n<s))return A.c(r,n)
-m.O(r[n])}p.a+="}"
+m.P(r[n])}p.a+="}"
 return!0}}
 A.cg.prototype={
 $2(a,b){var s,r
@@ -2577,25 +2585,25 @@ if(s!=null)return"Assertion failed: "+A.bf(s)
 return"Assertion failed"}}
 A.aW.prototype={}
 A.a9.prototype={
-gS(){return"Invalid argument"+(!this.a?"(s)":"")},
-gR(){return""},
-i(a){var s=this,r=s.c,q=r==null?"":" ("+r+")",p=s.d,o=p==null?"":": "+p,n=s.gS()+q+o
+gT(){return"Invalid argument"+(!this.a?"(s)":"")},
+gS(){return""},
+i(a){var s=this,r=s.c,q=r==null?"":" ("+r+")",p=s.d,o=p==null?"":": "+p,n=s.gT()+q+o
 if(!s.a)return n
-return n+s.gR()+": "+A.bf(s.ga1())},
-ga1(){return this.b}}
+return n+s.gS()+": "+A.bf(s.ga2())},
+ga2(){return this.b}}
 A.aR.prototype={
-ga1(){return A.ck(this.b)},
-gS(){return"RangeError"},
-gR(){var s,r=this.e,q=this.f
+ga2(){return A.ck(this.b)},
+gT(){return"RangeError"},
+gS(){var s,r=this.e,q=this.f
 if(r==null)s=q!=null?": Not less than or equal to "+A.k(q):""
 else if(q==null)s=": Not greater than or equal to "+A.k(r)
 else if(q>r)s=": Not in inclusive range "+A.k(r)+".."+A.k(q)
 else s=q<r?": Valid value range is empty":": Only valid value is "+A.k(r)
 return s}}
 A.bg.prototype={
-ga1(){return A.bE(this.b)},
-gS(){return"RangeError"},
-gR(){if(A.bE(this.b)<0)return": index must not be negative"
+ga2(){return A.bE(this.b)},
+gT(){return"RangeError"},
+gS(){if(A.bE(this.b)<0)return": index must not be negative"
 var s=this.f
 if(s===0)return": no indices are valid"
 return": index should be less than "+s},
@@ -2613,10 +2621,10 @@ i(a){return"Stack Overflow"},
 $in:1}
 A.bH.prototype={
 i(a){var s=this.a,r=""!==s?"FormatException: "+s:"FormatException",q=this.b
-if(typeof q=="string"){if(q.length>78)q=B.b.G(q,0,75)+"..."
+if(typeof q=="string"){if(q.length>78)q=B.b.H(q,0,75)+"..."
 return r+"\n"+q}else return r}}
 A.e.prototype={
-D(a,b){var s,r,q=this.gp(this)
+B(a,b){var s,r,q=this.gp(this)
 if(!q.l())return""
 s=J.a8(q.gn())
 if(!q.l())return s
@@ -2638,7 +2646,7 @@ A.aN.prototype={
 gq(a){return A.l.prototype.gq.call(this,0)},
 i(a){return"null"}}
 A.l.prototype={$il:1,
-H(a,b){return this===b},
+I(a,b){return this===b},
 gq(a){return A.aQ(this)},
 i(a){return"Instance of '"+A.bo(this)+"'"},
 gF(a){return A.fh(this)},
@@ -2653,7 +2661,7 @@ $3(a,b,c){var s
 A.a7(a)
 A.a7(b)
 A.a7(c)
-s=A.ed(t.J.a(B.z.af(a,null)).X(0,t.N,t.z))
+s=A.ed(t.J.a(B.z.af(a,null)).Y(0,t.N,t.z))
 if(b.length!==0)s.ar(b,B.z.af(c,null))
 return B.z.aV(A.ec(s),null)},
 $S:6}
@@ -2666,7 +2674,7 @@ K(){return"PeAnswer."+this.b}}
 A.P.prototype={
 K(){return"PeScoreType."+this.b}}
 A.c6.prototype={
-ga3(){var s=!0
+gN(){var s=!0
 if(!this.x)if(!this.ay){s=this.cx
 if(3>=s.length)return A.c(s,3)
 s=s[3]}return s},
@@ -2736,7 +2744,7 @@ case"chronicCardiopulmonary":s=A.i(m.$0())
 n.z=s
 if(!s)n.ax=n.at=!1
 break
-case"age":if(typeof b=="number")s=B.m.N(b)
+case"age":if(typeof b=="number")s=B.m.O(b)
 else s=A.cx(A.k(b==null?"":b),null)
 n.au(s)
 break
@@ -2783,7 +2791,7 @@ case"pregnant":B.a.u(n.cx,9,A.i(m.$0()))
 break
 case"hitHistory":B.a.u(n.cx,10,A.i(m.$0()))
 break
-case"respiratory":if(typeof b=="number")n.fx=B.m.N(b)
+case"respiratory":if(typeof b=="number")n.fx=B.m.O(b)
 break
 default:p=A.cz("^hestia(\\d+)$").aY(a)
 if(p!=null){s=p.b
@@ -2837,12 +2845,12 @@ break $label0$0}if("3: Harm"===r){s="Harm"
 break $label0$0}s=r
 break $label0$0}return s}}
 A.aw.prototype={
-gaL(){return B.a.W(this.c,new A.bQ())}}
+gaL(){return B.a.X(this.c,new A.bQ())}}
 A.bQ.prototype={
-$1(a){return!B.b.I(t.n.a(a).b,"3")},
+$1(a){return!B.b.G(t.n.a(a).b,"3")},
 $S:0}
-A.A.prototype={}
 A.z.prototype={}
+A.A.prototype={}
 A.c9.prototype={}
 A.c0.prototype={
 $1(a){return t.I.a(a).a},
@@ -2874,15 +2882,15 @@ $1(a){t.n.a(a)
 return a===B.i||a===B.D||a===B.C},
 $S:0}
 A.bS.prototype={
-$1(a){return B.a.Y(B.aj,t.n.a(a))},
+$1(a){return B.a.Z(B.aj,t.n.a(a))},
 $S:0}
 A.bT.prototype={
 $1(a){t.n.a(a)
-return a.a==="Catheter-directed lysis or thrombectomy"&&!B.b.I(a.b,"3")},
+return a.a==="Catheter-directed lysis or thrombectomy"&&!B.b.G(a.b,"3")},
 $S:0}
 A.bU.prototype={
 $1(a){t.n.a(a)
-return a.a==="Systemic thrombolysis"&&!B.b.I(a.b,"3")},
+return a.a==="Systemic thrombolysis"&&!B.b.G(a.b,"3")},
 $S:0}
 A.bV.prototype={
 $1(a){return t.L.a(a).e},
@@ -2895,15 +2903,19 @@ $1(a){t.v.a(a)
 return a.a+": "+a.b},
 $S:11}
 A.bY.prototype={
-$1(a){t.n.a(a)
-return a.a.toLowerCase()+" COR "+a.b+" ("+a.c+")"},
+$1(a){var s,r,q
+t.n.a(a)
+s=a.a
+r=a.b
+q=s==="Systemic thrombolysis"&&!B.b.G(r,"3")?", if bleeding risk is acceptable":""
+return s.toLowerCase()+" COR "+r+" ("+a.c+")"+q},
 $S:12};(function aliases(){var s=J.a0.prototype
 s.aA=s.i})();(function installTearOffs(){var s=hunkHelpers._static_1
 s(A,"fa","eI",13)
 s(A,"cM","d3",14)
 s(A,"fn","d4",15)})();(function inheritance(){var s=hunkHelpers.inherit,r=hunkHelpers.inheritMany
 s(A.l,null)
-r(A.l,[A.cr,J.bh,A.aT,J.S,A.e,A.aB,A.p,A.a_,A.n,A.cb,A.aM,A.aY,A.Y,A.as,A.ai,A.ax,A.cc,A.bO,A.bM,A.aL,A.aH,A.b0,A.bv,A.br,A.bC,A.N,A.by,A.bD,A.bb,A.bd,A.cf,A.bw,A.aU,A.bH,A.aN,A.ah,A.c6,A.D,A.b,A.aw,A.A,A.z,A.c9])
+r(A.l,[A.cr,J.bh,A.aT,J.S,A.e,A.aB,A.p,A.a_,A.n,A.cb,A.aM,A.aY,A.Y,A.as,A.ai,A.ax,A.cc,A.bO,A.bM,A.aL,A.aH,A.b0,A.bv,A.br,A.bC,A.N,A.by,A.bD,A.bb,A.bd,A.cf,A.bw,A.aU,A.bH,A.aN,A.ah,A.c6,A.D,A.b,A.aw,A.z,A.A,A.c9])
 r(J.bh,[J.bj,J.aF,J.au,J.aG,J.ae])
 r(J.au,[J.a0,J.j])
 r(J.a0,[J.ca,J.a5,J.aI])
@@ -2935,12 +2947,12 @@ s(A.ce,A.cf)
 r(A.a9,[A.aR,A.bg])
 r(A.bw,[A.a3,A.J,A.U,A.P])
 s(A.c8,A.b9)})()
-var v={G:typeof self!="undefined"?self:globalThis,typeUniverse:{eC:new Map(),tR:{},eT:{},tPV:{},sEA:[]},mangledGlobalNames:{r:"int",dD:"double",Q:"num",a:"String",h:"bool",aN:"Null",O:"List",l:"Object",o:"Map",at:"JSObject"},mangledNames:{},types:["h(b)","~(l?,l?)","h(a)","h(+(h,r,a))","a(+(h,r,a))","h(D)","a(a,a,a)","h()","Q(Q,+(h,r,a))","r(r,+(h,r,a))","a(D)","a(A)","a(b)","@(@)","o<a,@>(b)","o<a,@>(D)"],arrayRti:Symbol("$ti"),rttc:{"3;":(a,b,c)=>d=>d instanceof A.v&&a.b(d.a)&&b.b(d.b)&&c.b(d.c),"3;elevated,othersElevated,ready":(a,b,c)=>d=>d instanceof A.b1&&a.b(d.a)&&b.b(d.b)&&c.b(d.c)}}
+var v={G:typeof self!="undefined"?self:globalThis,typeUniverse:{eC:new Map(),tR:{},eT:{},tPV:{},sEA:[]},mangledGlobalNames:{r:"int",dD:"double",Q:"num",a:"String",h:"bool",aN:"Null",O:"List",l:"Object",o:"Map",at:"JSObject"},mangledNames:{},types:["h(b)","~(l?,l?)","h(a)","h(+(h,r,a))","a(+(h,r,a))","h(D)","a(a,a,a)","h()","Q(Q,+(h,r,a))","r(r,+(h,r,a))","a(D)","a(z)","a(b)","@(@)","o<a,@>(b)","o<a,@>(D)"],arrayRti:Symbol("$ti"),rttc:{"3;":(a,b,c)=>d=>d instanceof A.v&&a.b(d.a)&&b.b(d.b)&&c.b(d.c),"3;elevated,othersElevated,ready":(a,b,c)=>d=>d instanceof A.b1&&a.b(d.a)&&b.b(d.b)&&c.b(d.c)}}
 A.ex(v.typeUniverse,JSON.parse('{"aI":"a0","ca":"a0","a5":"a0","bj":{"h":[],"W":[]},"aF":{"W":[]},"au":{"at":[]},"a0":{"at":[]},"j":{"O":["1"],"u":["1"],"at":[],"e":["1"]},"bi":{"aT":[]},"bI":{"j":["1"],"O":["1"],"u":["1"],"at":[],"e":["1"]},"S":{"C":["1"]},"aG":{"Q":[]},"aE":{"r":[],"Q":[],"W":[]},"bk":{"Q":[],"W":[]},"ae":{"a":[],"bP":[],"W":[]},"ay":{"e":["2"]},"aB":{"C":["2"]},"aa":{"ay":["1","2"],"e":["2"],"e.E":"2"},"aZ":{"aa":["1","2"],"ay":["1","2"],"u":["2"],"e":["2"],"e.E":"2"},"ab":{"p":["3","4"],"o":["3","4"],"p.K":"3","p.V":"4"},"bn":{"n":[]},"u":{"e":["1"]},"F":{"u":["1"],"e":["1"]},"aM":{"C":["1"]},"q":{"F":["2"],"u":["2"],"e":["2"],"F.E":"2","e.E":"2"},"K":{"e":["1"],"e.E":"1"},"aY":{"C":["1"]},"v":{"ak":[],"Y":[]},"b1":{"ak":[],"Y":[]},"as":{"o":["1","2"]},"E":{"as":["1","2"],"o":["1","2"]},"b_":{"e":["1"],"e.E":"1"},"ai":{"C":["1"]},"ad":{"as":["1","2"],"o":["1","2"]},"aC":{"ax":["1"],"u":["1"],"e":["1"]},"aD":{"aC":["1"],"ax":["1"],"u":["1"],"e":["1"]},"aO":{"n":[]},"bl":{"n":[]},"bt":{"n":[]},"a_":{"ac":[]},"b9":{"ac":[]},"ba":{"ac":[]},"bs":{"ac":[]},"bq":{"ac":[]},"ar":{"ac":[]},"bp":{"n":[]},"af":{"p":["1","2"],"ct":["1","2"],"o":["1","2"],"p.K":"1","p.V":"2"},"T":{"u":["1"],"e":["1"],"e.E":"1"},"aL":{"C":["1"]},"aJ":{"af":["1","2"],"p":["1","2"],"ct":["1","2"],"o":["1","2"],"p.K":"1","p.V":"2"},"ak":{"Y":[]},"aH":{"ee":[],"bP":[]},"b0":{"aS":[],"av":[]},"bu":{"e":["aS"],"e.E":"aS"},"bv":{"C":["aS"]},"br":{"av":[]},"bB":{"e":["av"],"e.E":"av"},"bC":{"C":["av"]},"bx":{"n":[]},"b2":{"n":[]},"p":{"o":["1","2"]},"ax":{"u":["1"],"e":["1"]},"bz":{"p":["a","@"],"o":["a","@"],"p.K":"a","p.V":"@"},"bA":{"F":["a"],"u":["a"],"e":["a"],"F.E":"a","e.E":"a"},"aK":{"n":[]},"bm":{"n":[]},"r":{"Q":[]},"O":{"u":["1"],"e":["1"]},"aS":{"av":[]},"a":{"bP":[]},"bw":{"be":[]},"b7":{"n":[]},"aW":{"n":[]},"a9":{"n":[]},"aR":{"n":[]},"bg":{"n":[]},"aX":{"n":[]},"aV":{"n":[]},"bc":{"n":[]},"aU":{"n":[]},"ah":{"eh":[]},"a3":{"be":[]},"J":{"be":[]},"U":{"be":[]},"P":{"be":[]}}'))
 A.ew(v.typeUniverse,JSON.parse('{"bb":2,"bd":2}'))
 var u={d:"Cannot anticoagulate: an IVC filter can be useful"}
 var t=(function rtii(){var s=A.B
-return{V:s("u<@>"),C:s("n"),Z:s("ac"),_:s("e<@>"),p:s("j<o<a,a>>"),G:s("j<l>"),o:s("j<z>"),Q:s("j<A>"),W:s("j<b>"),Y:s("j<D>"),a:s("j<+(h,r,a)>"),s:s("j<a>"),b:s("j<@>"),T:s("aF"),m:s("at"),g:s("aI"),j:s("O<@>"),J:s("o<@,@>"),c:s("q<A,a>"),P:s("aN"),K:s("l"),f:s("U"),v:s("A"),e:s("J"),l:s("a3"),n:s("b"),L:s("D"),X:s("P"),M:s("fy"),F:s("+()"),I:s("+(h,r,a)"),d:s("aS"),N:s("a"),h:s("a(A)"),R:s("W"),D:s("a5"),t:s("K<+(h,r,a)>"),U:s("K<a>"),y:s("h"),A:s("h(+(h,r,a))"),k:s("h(a)"),i:s("dD"),z:s("@"),S:s("r"),q:s("cY<aN>?"),E:s("at?"),r:s("O<@>?"),O:s("l?"),B:s("U?"),w:s("J?"),x:s("a3?"),aD:s("a?"),u:s("h?"),dd:s("dD?"),a3:s("r?"),ae:s("Q?"),H:s("Q"),cQ:s("~(a,@)")}})();(function constants(){var s=hunkHelpers.makeConstList
+return{V:s("u<@>"),C:s("n"),Z:s("ac"),_:s("e<@>"),p:s("j<o<a,a>>"),G:s("j<l>"),o:s("j<A>"),Q:s("j<z>"),W:s("j<b>"),Y:s("j<D>"),a:s("j<+(h,r,a)>"),s:s("j<a>"),b:s("j<@>"),T:s("aF"),m:s("at"),g:s("aI"),j:s("O<@>"),J:s("o<@,@>"),c:s("q<z,a>"),P:s("aN"),K:s("l"),f:s("U"),v:s("z"),e:s("J"),l:s("a3"),n:s("b"),L:s("D"),X:s("P"),M:s("fy"),F:s("+()"),I:s("+(h,r,a)"),d:s("aS"),N:s("a"),h:s("a(z)"),R:s("W"),D:s("a5"),t:s("K<+(h,r,a)>"),U:s("K<a>"),y:s("h"),A:s("h(+(h,r,a))"),k:s("h(a)"),i:s("dD"),z:s("@"),S:s("r"),q:s("cY<aN>?"),E:s("at?"),r:s("O<@>?"),O:s("l?"),B:s("U?"),w:s("J?"),x:s("a3?"),aD:s("a?"),u:s("h?"),dd:s("dD?"),a3:s("r?"),ae:s("Q?"),H:s("Q"),cQ:s("~(a,@)")}})();(function constants(){var s=hunkHelpers.makeConstList
 B.a5=J.bh.prototype
 B.a=J.j.prototype
 B.o=J.aE.prototype
@@ -2996,27 +3008,27 @@ B.ac=s(["Cardiopulmonary failure","Recurrent or persistent hypotension with card
 B.au=s(["Cardiopulmonary failure","Refractory cardiogenic shock or arrest without ROSC after 30 min."],t.s)
 B.aC=new A.E(B.aK,[B.ab,B.a9,B.aq,B.af,B.at,B.ay,B.aB,B.ao,B.ac,B.au],A.B("E<a,O<a>>"))
 B.aJ={A:0,B:1,C1:2,C2:3,C3:4,D1:5,D2:6,E1:7,E2:8}
-B.aR=new A.z("Symptoms present","B or higher: reclassify by severity score")
+B.aR=new A.A("Symptoms present","B or higher: reclassify by severity score")
 B.ak=s([B.aR],t.o)
-B.aU=new A.z("Elevated severity score","C: hospital care with PERT assessment")
-B.aW=new A.z("Transient hypotension or hypoperfusion","D: advanced therapy may be considered (weak)")
+B.aU=new A.A("Elevated severity score","C: hospital care with PERT assessment")
+B.aW=new A.A("Transient hypotension or hypoperfusion","D: advanced therapy may be considered (weak)")
 B.ad=s([B.aU,B.aW],t.o)
-B.aO=new A.z("Abnormal RV or biomarker","C2: catheter therapy may be considered (weak)")
-B.aQ=new A.z("Both abnormal","C3: systemic lysis or catheter therapy may be considered (weak)")
-B.aT=new A.z("Transient hypotension or hypoperfusion","D: any advanced therapy may be considered (weak)")
+B.aO=new A.A("Abnormal RV or biomarker","C2: catheter therapy may be considered (weak)")
+B.aQ=new A.A("Both abnormal","C3: systemic lysis or catheter therapy may be considered (weak)")
+B.aT=new A.A("Transient hypotension or hypoperfusion","D: any advanced therapy may be considered (weak)")
 B.ai=s([B.aO,B.aQ,B.aT],t.o)
-B.aS=new A.z("Both RV and biomarker abnormal","C3: systemic lysis may also be considered (weak)")
-B.Q=new A.z("Transient hypotension or hypoperfusion","D: surgical embolectomy may also be considered (weak)")
+B.aS=new A.A("Both RV and biomarker abnormal","C3: systemic lysis may also be considered (weak)")
+B.Q=new A.A("Transient hypotension or hypoperfusion","D: surgical embolectomy may also be considered (weak)")
 B.ar=s([B.aS,B.Q],t.o)
-B.B=new A.z("Persistent hypotension with cardiogenic shock","E1: advanced therapy is reasonable (moderate)")
+B.B=new A.A("Persistent hypotension with cardiogenic shock","E1: advanced therapy is reasonable (moderate)")
 B.ae=s([B.Q,B.B],t.o)
-B.aP=new A.z("Hypoperfusion or end-organ dysfunction","D2: vasopressors or inotropes (strong)")
+B.aP=new A.A("Hypoperfusion or end-organ dysfunction","D2: vasopressors or inotropes (strong)")
 B.ah=s([B.aP,B.B],t.o)
 B.al=s([B.B],t.o)
-B.aV=new A.z("Refractory shock or arrest without ROSC at 30 min","E2: systemic lysis or VA-ECMO is reasonable (moderate)")
+B.aV=new A.A("Refractory shock or arrest without ROSC at 30 min","E2: systemic lysis or VA-ECMO is reasonable (moderate)")
 B.av=s([B.aV],t.o)
 B.as=s([],t.o)
-B.O=new A.E(B.aJ,[B.ak,B.ad,B.ai,B.ar,B.ae,B.ah,B.al,B.av,B.as],A.B("E<a,O<z>>"))
+B.O=new A.E(B.aJ,[B.ak,B.ad,B.ai,B.ar,B.ae,B.ah,B.al,B.av,B.as],A.B("E<a,O<A>>"))
 B.aM={A:0,B:1,B1:2,C1:3,C2:4,C3:5,D1:6,D2:7,E1:8,E2:9}
 B.f=new A.b("Anticoagulate unless absolutely contraindicated","1","B-R","")
 B.W=new A.b("Use Hestia, PESI and/or sPESI to assess short-term risk","1","B-R","")
@@ -3055,9 +3067,9 @@ B.aE=new A.E(B.aL,[1,2,3],A.B("E<a,r>"))
 B.aF=new A.ad([B.u,"sPESI",B.a1,"PESI",B.a2,"Hestia",B.a3,"Bova"],A.B("ad<P,a>"))
 B.aH={sys:0,cat:1,sur:2,ecmo:3}
 B.aG=new A.E(B.aH,["Systemic thrombolysis","Catheter-directed lysis or thrombectomy","Surgical embolectomy","VA-ECMO"],A.B("E<a,a>"))
-B.aX=new A.A("Anticoagulation contraindicated","Advice on which anticoagulant to use is left out, because it applies only to patients who can take one.")
-B.aY=new A.A("Discordant findings","Low severity score, but RV dysfunction or an elevated biomarker is present. Figure 2 still places this in B; review with the PERT before outpatient care.")
-B.aZ=new A.A("Clot in transit","The guideline's recommendation for advanced therapy with clot in transit covers categories C3 to E2. In this category, review with the PERT.")
+B.aX=new A.z("Anticoagulation contraindicated","Advice on which anticoagulant to use is left out, because it applies only to patients who can take one.")
+B.aY=new A.z("Discordant findings","Low severity score, but RV dysfunction or an elevated biomarker is present. Figure 2 still places this in B; review with the PERT before outpatient care.")
+B.aZ=new A.z("Clot in transit","The guideline's recommendation for advanced therapy with clot in transit covers categories C3 to E2. In this category, review with the PERT.")
 B.b_=new A.b("Review with the PERT before outpatient care","","","")
 B.b1=new A.b("No routine IVC filter while therapeutically anticoagulated","3: Harm","A","")
 B.b2=new A.b("CDL: under 5 mg alteplase per PA is not recommended over 5 to 10 mg","3: No Benefit","B-NR","")

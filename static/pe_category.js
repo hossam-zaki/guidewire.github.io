@@ -206,8 +206,8 @@
         '<div class="pe-ladder">' + ladder + '</div><div class="pe-scale"><span>Lower risk</span><span>Higher risk</span></div>' +
       "</div>" + notes +
       '<div class="pe-card"><h3>Advanced therapy</h3>' +
-        '<div class="pe-verdict"><b>' + esc(a.verdict) + '</b><span class="pe-meter" style="--sev:' + color + '">' + meter + "<small>" +
-          (a.level ? ["Weak", "Moderate", "Strong"][a.level - 1] : "Not recommended") + "</small></span></div>" +
+        '<div class="pe-verdict"><b>' + esc(a.verdict) + '</b>' + (a.level ? '<span class="pe-meter" style="--sev:' + color + '">' + meter + "<small>" +
+          ["Weak", "Moderate", "Strong"][a.level - 1] + "</small></span>" : "") + "</div>" +
         '<ul class="pe-recs">' + a.rows.map(function (x) {
           return rec(x, x.text === "Systemic thrombolysis" && !x.against ? "If bleeding risk is acceptable" : "");
         }).join("") + "</ul>" +

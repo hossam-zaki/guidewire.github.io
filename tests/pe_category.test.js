@@ -93,5 +93,11 @@ const c1 = [...elev, ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]];
 eq("contraindicated: not anticoagulation alone", run([...c1, ["anticoagContraindicated", true]]).result.advanced.verdict, "Cannot anticoagulate: an IVC filter can be useful");
 eq("Hestia instability is flagged", run([...c1, ["hestia0", true]]).result.flags.map((f) => f.title), ["Recheck the hemodynamics"]);
 
+const setting = (steps) => run(steps).result.setting.text;
+const pert = "Review with the PERT before outpatient care";
+eq("B with RR 30 or more is flagged", [setting([["age", 40], ...b2]), setting([["age", 40], ["rr30", true], ...b2]), run([["age", 40], ["rr30", true], ...b2]).result.flags.map((f) => f.title)], ["Outpatient treatment for selected patients", pert, ["Respiratory findings"]]);
+eq("no outpatient care when anticoagulation is contraindicated", setting([...b2, ["anticoagContraindicated", true]]), pert);
+eq("note keeps the bleeding condition", [run(e2), run(c1)].map((s) => s.result.summary.includes("if bleeding risk is acceptable")), [true, false]);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);
