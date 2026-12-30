@@ -894,6 +894,24 @@ def peri_callout(name: str) -> str:
     </aside>"""
 
 
+def rehearse_bar(slug: str) -> str:
+    """'Rehearse the steps' above a guide's Technique steps (static/rehearse.js): cover the steps,
+    recall each one, reveal it and mark whether you had it. Hidden until the script runs, and
+    for a reading level with fewer than two steps."""
+    return f"""<div class="rehearse" data-rehearse data-guide="{e(slug)}" hidden>
+      <p class="rh-status muted" data-rh-status role="status" aria-live="polite" tabindex="-1"></p>
+      <p class="rh-say" data-rh-say aria-live="polite"></p>
+      <div class="rh-actions" data-rh-idle>
+        <button type="button" class="chip rh-primary" data-rh-start>Rehearse the steps</button>
+        <button type="button" class="chip" data-rh-missed hidden>Practice the missed steps</button>
+      </div>
+      <div class="rh-actions" data-rh-live hidden>
+        <button type="button" class="chip rh-primary" data-rh-next>Show next step</button>
+        <button type="button" class="chip" data-rh-stop>Stop and show all</button>
+      </div>
+    </div>"""
+
+
 FIG_MENTION = re.compile(r"\((?:[Ss]ee )?[Ff]ig(?:ure)?s?\.?\s*(\d+(?:\s*(?:,|&|and)\s*\d+)*)\)")
 
 
@@ -994,7 +1012,7 @@ def build_article(a: dict, figure_files: dict) -> str:
 <section id="overview"><h2>Overview</h2>{overviews}{overview}</section>
 <section id="workup"><h2>Pre-procedural workup</h2>{workup}</section>
 <section id="equipment"><h2>Equipment</h2>{equipment}</section>
-<section id="technique"><h2>Technique</h2>{technique}</section>
+<section id="technique"><h2>Technique</h2>{rehearse_bar(a["slug"])}{technique}</section>
 <section id="post"><h2>Post-procedural care</h2>{post}</section>
 {f'<section id="figures"><h2>Figures</h2><div class="figure-grid">{figures}</div></section>' if figures else ''}
 {f'<section id="videos"><h2>Videos</h2><div class="video-grid">{videos}</div></section>' if videos else ''}
@@ -1054,6 +1072,7 @@ def build_article(a: dict, figure_files: dict) -> str:
   <article class="prose">{sections}</article>
 </div>
 </div>
+<script src="{asset('rehearse.js')}" defer></script>
 """
         + FOOT
     )
