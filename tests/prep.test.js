@@ -219,6 +219,9 @@ eq("today() pads month and day", P.today(new Date(2027, 0, 5)), "2027-01-05");
   b.fire("storage", { key: "gw-prep:uae" });
   s.setItem = set;
   eq("showing another tab's ticks writes nothing back", writes, 0);
+  s.setItem("gw-prep:uae", JSON.stringify({ d: "2026-12-26", c: ["workup-hy-1", "equipment-1", "workup-hy-2"] }));  // not announced yet
+  b.pg.box("student").click();
+  eq("ticking keeps a tick another tab has just stored", saved(s).c, ["workup-hy-1", "workup-hy-2", "equipment-1", "workup-student-1"]);
   b.fire("storage", { key: "gw-level" });
   eq("other keys are ignored", b.pg.box("sheath").checked, true);
   a.wait();
@@ -229,6 +232,32 @@ eq("today() pads month and day", P.today(new Date(2027, 0, 5)), "2027-01-05");
   b.at(DAY2);
   b.fire("beforeprint");
   eq("printing after midnight prints a clean sheet", b.pg.root.querySelectorAll(".pc-box").some((x) => x.checked), false);
+}
+
+// ---------- old ticks, and a browser that can't store them ----------
+{
+  const s = storage();
+  Object.defineProperty(s, "length", { get: () => s.m.size });
+  s.key = (i) => [...s.m.keys()][i];
+  s.setItem("gw-prep:dvt", JSON.stringify({ d: "2026-12-20", c: ["equipment-1"] }));
+  s.setItem("gw-prep:gae", JSON.stringify({ d: "2026-12-26", c: ["equipment-1"] }));
+  P.init(page().root, s, () => DAY1);
+  eq("other guides' old ticks are deleted, today's stay", [...s.m.keys()], ["gw-prep:gae"]);
+}
+{
+  const s = storage();
+  const pg = page();
+  const note = h("p", { "data-pc-keep": "" });
+  note.textContent = "Ticks stay on this device until the end of the day.";
+  pg.root.append(note);
+  P.init(pg.root, s, () => DAY1);
+  pg.box("labs").click();
+  eq("the note stands while ticks are stored", note.textContent.startsWith("Ticks stay"), true);
+  s.setItem = () => { throw new Error("full"); };
+  pg.box("sheath").click();
+  eq("a tick that can't be stored says so", note.textContent.startsWith("This browser isn't storing ticks"), true);
+  pg.box("imaging").click();
+  eq("...and ticks still work on the page", ["labs", "sheath", "imaging"].map((k) => pg.box(k).checked), [true, true, true]);
 }
 
 // ---------- level and print ----------

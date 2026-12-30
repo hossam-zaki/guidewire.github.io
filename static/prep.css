@@ -21,6 +21,7 @@ body:has(.pc-bar)::before {
 .pc-head h1 { font-size: clamp(30px, 4.2vw, 44px); }
 .pc-head .muted { margin: 10px 0 0; font-size: 14px; }
 .pc-head .pc-keep { font-size: 13px; margin-top: 4px; }
+.pc-level { display: none; }  /* print only: the level buttons don't print */
 
 /* Short lists pair up side by side; everything else runs full width. Flex here and floats in print
    (below), not grid, so a long section can break across printed pages in every browser. */
@@ -73,6 +74,7 @@ body:has(.pc-bar)::before {
 @media print {
   @page { margin: 12mm 12mm; }
   body { font-size: 9.5pt; line-height: 1.35; }
+  .pc-level { display: block; }
   .pc-bar, .pc-keep, .pc-notes::after { display: none !important; }
   body:has(.pc-bar)::before { content: none; }
   .pc-head { padding: 0 0 4px; }

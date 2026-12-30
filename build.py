@@ -270,28 +270,28 @@ def render_item(text: str) -> str:
 
 def render_list(items: list, cls: str = "", ordered: bool = False, check: str = "") -> str:
     """A guide's list. With check (the case prep sheet), each item but a label or callout gets a tick box
-    whose data-check is check plus a hash of the item's text, for static/prep.js: if the guide is edited
+    whose data-check is check plus a hash of the item's heading and text, for static/prep.js: if the guide is edited
     during the day, a saved tick can't move to a different item."""
     if not items:
         return '<p class="muted">Not specified.</p>'
     tag = "ol" if ordered else "ul"
     c = f' class="{cls}"' if cls else ""
-    out, grouped, ids = [], False, []
+    out, grouped, ids, heading = [], False, [], ""
     for i in items:
         t = str(i).strip()
         if "\n" not in t and t.endswith(":"):
             # e.g. 'Delayed complications:' or 'Location-specific considerations:': a label, not a step,
             # with the items after it indented beneath it
             out.append(f'<li class="list-label">{inline(t)}</li>')
-            grouped = True
+            grouped, heading = True, t
         else:
             li = render_item(t)
             if check and t and not callout_attr(t.splitlines()[0]):  # a Pearl: or Warning: is advice, not a to-do
-                key = hashlib.sha1(t.encode("utf-8")).hexdigest()[:8]
+                key = hashlib.sha1(f"{heading}\n{t}".encode("utf-8")).hexdigest()[:8]
                 ids.append(key)
                 key += f"-{ids.count(key)}" if ids.count(key) > 1 else ""  # the same line twice in one list
                 box = (f'<input type="checkbox" class="pc-box" data-check="{e(check)}-{key}" '
-                       f'aria-label="{e(plain(t.splitlines()[0], 90))}">')
+                       f'aria-label="{e(plain(t, 400))}">')
                 li = re.sub(r"^<li([^>]*)>", lambda m: f"<li{m.group(1)}>{box}", li, count=1)
             out.append(li.replace("<li", '<li data-grouped', 1) if grouped else li)
     return f"<{tag}{c}>" + "".join(out) + f"</{tag}>"
@@ -1435,6 +1435,12 @@ def peri_summary(name: str) -> str:
         # The thresholds carry their own flag. "Not named" has no numbers and says to use one of the others.
         if r.get("verified") or not (r.get("inr") or r.get("platelets")):
             rows += [("Labs", r.get("screening", "")), ("INR", r.get("inr", "")), ("Platelets", r.get("platelets", ""))]
+        if b["risk"] not in ("low", "high"):  # SIR doesn't name it: both sets, as on the Guidelines page
+            for k in ("low", "high"):
+                t = PERI["risk"][k]
+                if t.get("verified"):
+                    rows.append((f"If {k} risk", f"INR: {t['inr'][0].lower() + t['inr'][1:]} "
+                                                 f"Platelets: {t['platelets'][0].lower() + t['platelets'][1:]}"))
         rows += liver_rows(b["risk"])
         if b.get("note"):
             rows.append(("Note", b["note"]))
@@ -1482,6 +1488,7 @@ def build_prep(a: dict) -> str:
         for k, label, _ in LEVELS)
     equipment = (link_devices(render_list([str(x) for x in a["equipment"]], "pc-check pc-equip", check="equipment"))
                  if a.get("equipment") else '<p class="muted">Not specified.</p>')
+    level_names = "".join(f'<span data-level="{k}"{"" if k == "hy" else " hidden"}>{label}</span>' for k, label, _ in LEVELS)
     who = ", ".join(authors_of(a["author"]))
     page = head(f"Case prep: {a['name']} · {SITE_NAME}",
                 f"A case prep checklist for {a['name']}: workup, labs, antibiotics, equipment and steps.",
@@ -1517,6 +1524,7 @@ def build_prep(a: dict) -> str:
     <p class="eyebrow">Case prep sheet</p>
     <h1>{e(a['name'])}</h1>
     <p class="muted">{e(a['category'])}{(" · From the guidewIRe guide by " + e(who)) if who else ""}</p>
+    <p class="muted pc-level">Reading level: {level_names}</p>
     <p class="muted pc-keep" data-pc-keep>Ticks stay on this device until the end of the day.</p>
   </header>
   <div class="pc-grid prose">{grid}    <section class="pc-notes"><h2>Notes</h2><div class="pc-lines" aria-hidden="true"></div></section>

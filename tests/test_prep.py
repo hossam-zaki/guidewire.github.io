@@ -47,11 +47,12 @@ class RenderList(unittest.TestCase):
         before, after = ids(["Sheath", "Snare"]), ids(["Microwire", "Sheath", "Snare (15 mm)"])
         self.assertEqual(after[1], before[0])      # moved, same item: its tick stays with it
         self.assertNotIn(before[1], after)         # edited: its tick is dropped
+        self.assertNotEqual(ids(["Access:", "Sheath"]), ids(["Closure:", "Sheath"]))  # same words, other heading
         self.assertEqual(len(set(ids(["Gauze", "Gauze"]))), 2)  # the same line twice still gets two ids
 
-    def test_label_is_escaped_first_line(self):
+    def test_label_is_escaped_and_whole(self):
         html = build.render_list(['Check "INR" < 1.5\n- repeat if on warfarin'], check="x")
-        self.assertIn('aria-label="Check &quot;INR&quot; &lt; 1.5"', html)
+        self.assertIn('aria-label="Check &quot;INR&quot; &lt; 1.5 - repeat if on warfarin"', html)
 
 
 class PeriSummary(unittest.TestCase):
@@ -87,6 +88,13 @@ class PeriSummary(unittest.TestCase):
         html = build.peri_summary("Acute Deep Venous Thrombosis")
         self.assertIn("No routine prophylaxis. Vancomycin if penicillin-allergic. "
                       "Cefazolin 1-2 g IV can be given to high-risk patients.", html)
+
+    def test_both_threshold_sets_when_sir_does_not_name_the_procedure(self):
+        name = next(n for n, ids in build.PERI["guides"].items() for p in build.PERI["procedures"]
+                    if p["id"] in ids and p["bleeding"]["risk"] == "unclassified")
+        html = build.peri_summary(name)
+        self.assertIn("<dt>If low risk</dt><dd>INR: correct to within 2.0-3.0. Platelets: transfuse if under 20 x10^9/L.</dd>", html)
+        self.assertIn("<dt>If high risk</dt><dd>INR: correct to within 1.5-1.8. Platelets: transfuse if under 50 x10^9/L.</dd>", html)
 
     def test_chronic_liver_disease_thresholds(self):
         html = build.peri_summary("Liver Ablation")

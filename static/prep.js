@@ -37,7 +37,26 @@
     try {
       if (ids.length) storage.setItem("gw-prep:" + slug, JSON.stringify({ d: day, c: ids }));
       else storage.removeItem("gw-prep:" + slug);
-    } catch (err) { /* private mode or full storage: ticks just aren't kept */ }
+      return true;
+    } catch (err) { return false; }  // private mode or full storage: ticks just aren't kept
+  }
+
+  // Other guides' ticks from earlier days go too, not only when their sheet is next opened.
+  function sweep(storage, day) {
+    try {
+      var keys = [];
+      for (var i = 0; i < storage.length; i++) keys.push(storage.key(i));
+      keys.forEach(function (k) { if (k && k.indexOf("gw-prep:") === 0) readTicks(storage, k.slice(8), day); });
+    } catch (err) { /* storage blocked */ }
+  }
+
+  function canStore(storage) {
+    try {
+      storage.setItem("gw-prep-test", "1");
+      var ok = storage.getItem("gw-prep-test") === "1";
+      storage.removeItem("gw-prep-test");
+      return ok;
+    } catch (err) { return false; }
   }
 
   // The list item that owns a tick box: the nearest <li> whose own first child is the box.
@@ -54,7 +73,12 @@
     var slug = root.getAttribute("data-prep");
     var day = today(clock());
     var boxes = Array.prototype.slice.call(root.querySelectorAll(".pc-box"));
+    var mine = boxes.map(function (b) { return b.getAttribute("data-check"); });
     var clear = root.querySelector("[data-pc-clear]");
+    var note = root.querySelector("[data-pc-keep]");
+    var kept = note ? note.textContent : "";
+    var keeps = canStore(storage);
+    sweep(storage, day);
 
     // Ticks stored by another tab that has a newer or older version of this sheet: kept, not shown.
     var others = [];
@@ -71,7 +95,20 @@
       return ids;
     }
 
-    function sync() { writeTicks(storage, slug, day, show().concat(others)); }
+    function sync() {
+      keeps = writeTicks(storage, slug, day, show().concat(others)) && canStore(storage);
+      tell();
+    }
+
+    function tell() {
+      if (note) note.textContent = keeps ? kept : "This browser isn't storing ticks, so they go when you leave or reload this page.";
+    }
+
+    // Takes what other tabs have stored since, except for the box just changed here, then saves.
+    function changed(box) {
+      if (keeps) restore(box);
+      sync();
+    }
 
     // A sheet left open past midnight starts clean too, keeping only the box just ticked (if any).
     function newDay(keep) {
@@ -84,19 +121,19 @@
     }
 
     // Shows what is stored. Never writes: two tabs answering each other's writes could go on forever.
-    function restore() {
+    function restore(except) {
       var saved = readTicks(storage, slug, day);
-      var mine = boxes.map(function (b) { return b.getAttribute("data-check"); });
       others = saved.filter(function (id) { return mine.indexOf(id) === -1; });
-      boxes.forEach(function (b, i) { b.checked = saved.indexOf(mine[i]) !== -1; });
+      boxes.forEach(function (b, i) { if (b !== except) b.checked = saved.indexOf(mine[i]) !== -1; });
       show();
     }
     restore();
+    tell();
 
     root.addEventListener("change", function (ev) {
       if (ev.target && ev.target.classList && ev.target.classList.contains("pc-box")) {
         if (newDay(ev.target)) ev.target.checked = true;  // yesterday's tick tapped today: ticked for today
-        sync();
+        changed(ev.target);
       }
     });
     // Tapping an item's text ticks it too, except on a link (a Supply Room device) or the box itself.
@@ -107,7 +144,7 @@
       if (!li) return;
       var box = li.firstElementChild;
       box.checked = newDay(null) || !box.checked;
-      sync();
+      changed(box);
     });
     if (clear) {
       clear.addEventListener("click", function () {
