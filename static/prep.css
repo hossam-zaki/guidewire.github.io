@@ -104,7 +104,7 @@ body:has(.pc-bar)::before {
   .pc-box { appearance: none; -webkit-appearance: none; box-sizing: border-box; width: 11px; height: 11px; top: 2px; left: 0;
     border: 1px solid #000; border-radius: 2px; background: #fff; }
   .pc-box:checked::before { content: "\2713"; display: block; font: bold 10px/9px sans-serif; text-align: center; color: #000; }
-  .prose ul.pc-check > li.pc-done { color: #000; }
+  .prose ul.pc-check > li.pc-done, .prose ul.pc-check > li.pc-done > strong:first-of-type { color: #000; }
   .pc-equip { columns: 2; column-gap: 8mm; }
   .pc-dl { grid-template-columns: 28mm minmax(0, 1fr); gap: 1px 4mm; font-size: 9pt; }
   .pc-dl dt { color: #444; }

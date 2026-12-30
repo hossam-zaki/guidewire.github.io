@@ -161,6 +161,8 @@
         newDay(null);
         restore();
       });
+      // Back to a sheet the browser had kept in memory.
+      window.addEventListener("pageshow", function (ev) { if (ev.persisted) { newDay(null); restore(); } });
       window.addEventListener("beforeprint", function () { if (newDay(null)) restore(); });
       // Left on screen past midnight: clear yesterday's ticks without waiting for a tap.
       if (window.setInterval) window.setInterval(function () { if (newDay(null)) restore(); }, 30000);
