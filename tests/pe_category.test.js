@@ -67,5 +67,16 @@ const noAc = run([["presentation", "symptomatic"], ["hemo", "d1"], ["respiratory
 eq("cannot anticoagulate adds filter guidance", noAc.filter((t) => /filter/i.test(t)).length, 3);
 eq("B1 gets the duplex line", run([...sym, ["scoreConfirmed", true], ["subsegmental", true]]).result.baseline.some((r) => r.text.startsWith("Leg duplex")), true);
 
+// Hestia items that affect other steps (guideline Table 6, Figure 2)
+const b2 = [...sym, ["scoreConfirmed", true], ["subsegmental", false]];
+const rec = [...b2, ["recurrentOnAnticoag", true]];
+eq("recurrent PE on anticoagulation is a Hestia item", [run(rec).peOnAnticoag, run(rec).othersElevated.map((s) => s.name)], [true, ["Hestia"]]);
+eq("so a B2 becomes C1", label([...rec, ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]]), "C1");
+eq("and turning it off goes back to B2", label([...rec, ["recurrentOnAnticoag", false]]), "B2");
+eq("oxygen for over 24 h meets R", label([...sym, ["hestia3", true], ["scoreConfirmed", true], ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]]), "C1R");
+const hit = run([...sym, ["hestia10", true], ["scoreConfirmed", true], ["rv", "yes"], ["biomarker", "yes"], ["respiratory", 0]]).result;
+eq("history of HIT leaves out heparin", [...hit.baseline, ...hit.lab].map((r) => r.text).filter((t) => /LMWH|UFH/.test(t)).length, 1);
+eq("history of HIT is flagged", hit.flags.map((f) => f.title), ["History of HIT"]);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);

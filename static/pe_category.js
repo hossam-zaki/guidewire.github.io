@@ -65,7 +65,7 @@
   }
 
   function hestia(n, title) {
-    var id = "pe-hestia" + n, on = (inputs.hestia || [])[n];
+    var id = "pe-hestia" + n, on = n === 4 ? st.peOnAnticoag : (inputs.hestia || [])[n];
     return '<label class="pe-row" for="' + id + '"><span>' + esc(title) + "</span>" +
       '<input class="pe-sw" type="checkbox" id="' + id + '" data-f="hestia' + n + '"' + (on ? " checked" : "") + "></label>";
   }
@@ -149,7 +149,7 @@
       var imp = st.respiratoryImplied, r = inputs.respiratory;
       html += section("Respiratory",
         '<div class="pe-choices">' +
-        choice("respiratory", 0, r, "No compromise", { disabled: imp, detail: imp ? "Not available: SpO₂ <90% or RR ≥30 was entered" : "" }) +
+        choice("respiratory", 0, r, "No compromise", { disabled: imp, detail: imp ? "Not available: SpO₂ <90%, RR ≥30 or an oxygen need was entered" : "" }) +
         choice("respiratory", 1, r, "Hypoxemia, tachypnea or oxygen need", { tags: ["SpO₂ <90%", "RR ≥30", "Any supplemental O₂"] }) +
         choice("respiratory", 2, r, "High oxygen need", { tags: [">6 L/min nasal cannula", "Nonrebreather"] }) +
         choice("respiratory", 3, r, "Respiratory failure", { tags: ["Hypoxemic or ventilatory", "Needs NIV or invasive ventilation"] }) +
@@ -166,7 +166,7 @@
         toggle("anticoagContraindicated", "Anticoagulation contraindicated") +
         toggle("recurrentOnAnticoag", "Recurrent PE despite therapeutic anticoagulation") +
         "</div>",
-        "Optional. Each adds or swaps recommendations: clot in transit (C3–E2), IVC filters, and anticoagulant choice in pregnancy. Pregnancy counts as a positive Hestia item, so it can move a B to C.");
+        "Optional. Each adds or swaps recommendations: clot in transit (C3–E2), IVC filters, and anticoagulant choice in pregnancy. Pregnancy and recurrent PE each count as a positive Hestia item, so they can move a B to C.");
     }
 
     form.innerHTML = html;
