@@ -1316,7 +1316,8 @@ QUIZ_SAME_USE = [
     {"balloon_expandable", "bare_metal_stent", "self_expanding_peripheral", "tips_stent"},
     {"covered_stent", "rosch_uchida", "tips_stent", "viabahn"},
     {"dcb", "self_expanding_peripheral", "balloon_expandable"},  # the pictured self-expanding stent, Zilver PTX, is drug-coated; some balloon-expandable ones are too
-    {"bmw", "runthrough", "bentson", "rosen"},  # all described as workhorse wires
+    {"bmw", "runthrough", "bentson", "rosen", "magic_torque"},  # all described as workhorse wires
+    {"glidewire", "magic_torque"},  # Magic Torque has a hydrophilic coating too
     {"fogarty", "snare"},
     {"flow_stasis", "perclose"},
 ]
@@ -1329,6 +1330,7 @@ QUIZ_SAME_NAME = [
     {"large_bore", "long_sheath", "standard_sheath", "valve_controlled"},
     {"long_sheath", "steerable_sheath"},
     {"large_bore", "peel_away"},
+    {"peel_away", "standard_sheath"},  # a peel-away is an introducer sheath too
     {"abscess_drain", "biliary_drain", "nephrostomy", "pigtail_drain"},
     {"detachable_coils", "pushable_coils"},
     {"simmons_1", "simmons_2", "simmons_3", "sos", "sos_omni"},
