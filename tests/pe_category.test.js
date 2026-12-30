@@ -82,5 +82,12 @@ const hit = run([...sym, ["hestia10", true], ["scoreConfirmed", true], ["rv", "y
 eq("history of HIT leaves out heparin", [...hit.baseline, ...hit.lab].map((r) => r.text).filter((t) => /LMWH|UFH/.test(t)).length, 1);
 eq("history of HIT is flagged", hit.flags.map((f) => f.title), ["History of HIT"]);
 
+const e2 = [["presentation", "symptomatic"], ["hemo", "e2"], ["respiratory", 0]];
+const drugs = (steps) => { const r = run(steps).result; return [...r.baseline, ...r.lab].map((x) => x.text).filter((x) => /LMWH|UFH|DOAC over/.test(x)).length; };
+eq("no drug advice when anticoagulation is contraindicated", [drugs(e2) > 0, drugs([...e2, ["anticoagContraindicated", true]])], [true, 0]);
+eq("HIT can be entered in E2", drugs([...e2, ["hitHistory", true]]), 1);
+const moved = run([...b2, ["hitHistory", true]]);
+eq("other findings stay when one hides the result", [moved.result, moved.otherShown], [null, true]);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);

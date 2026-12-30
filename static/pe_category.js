@@ -157,16 +157,18 @@
         "Each level is the “R” threshold for C, D and E, in that order.");
     }
 
-    if (st.result) {
+    if (st.otherShown) {
       html += section("Other findings",
         '<div class="pe-rows">' +
         toggle("clotInTransit", "Clot in transit", "Free-floating clot in the right atrium or ventricle") +
         '<label class="pe-row" for="pe-pregnant"><span>Pregnant<small>Also a Hestia item</small></span>' +
         '<input class="pe-sw" type="checkbox" id="pe-pregnant" data-f="pregnant"' + ((inputs.hestia || [])[9] ? " checked" : "") + "></label>" +
+        '<label class="pe-row" for="pe-hitHistory"><span>History of heparin-induced thrombocytopenia<small>Also a Hestia item</small></span>' +
+        '<input class="pe-sw" type="checkbox" id="pe-hitHistory" data-f="hitHistory"' + ((inputs.hestia || [])[10] ? " checked" : "") + "></label>" +
         toggle("anticoagContraindicated", "Anticoagulation contraindicated") +
         toggle("recurrentOnAnticoag", "Recurrent PE despite therapeutic anticoagulation") +
         "</div>",
-        "Optional. Each adds or swaps recommendations: clot in transit (C3–E2), IVC filters, and anticoagulant choice in pregnancy. Pregnancy and recurrent PE each count as a positive Hestia item, so they can move a B to C.");
+        "Optional. Each adds or swaps recommendations: clot in transit (C3–E2), IVC filters, and anticoagulant choice in pregnancy or after HIT. Pregnancy, recurrent PE and a history of HIT each count as a positive Hestia item, so they can move a B to C.");
     }
 
     form.innerHTML = html;
