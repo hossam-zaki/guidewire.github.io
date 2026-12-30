@@ -17,6 +17,7 @@
   var inputs = {};
   var st = null;
   var hadResult = false;
+  var badAge = null; // age box text that isn't a whole number, kept as typed
 
   var SEV = { A: "#8c8a85", B: "#8c8a85", C: "#7fafcb", D: "#be9a5e", E: "#a75d55" };
   var KEYS = ["A", "B1", "B2", "C1", "C2", "C3", "D1", "D2", "E1", "E2"];
@@ -25,6 +26,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function apply(field, value) {
+    if (!field || field === "ageOver80") badAge = null;
     st = JSON.parse(window.GWPeCategory(JSON.stringify(inputs), field || "", JSON.stringify(value === undefined ? null : value)));
     inputs = st.inputs;
     render();
@@ -33,7 +35,7 @@
   // ---------- form ----------
 
   function section(title, body, foot) {
-    return '<fieldset class="pe-sec"><legend>' + esc(title) + "</legend>" + body +
+    return '<fieldset class="pe-sec" tabindex="-1"><legend>' + esc(title) + "</legend>" + body +
       (foot ? '<p class="pe-foot">' + foot + "</p>" : "") + "</fieldset>";
   }
 
@@ -78,7 +80,7 @@
       case "pesi":
         return '<label class="pe-row" for="pe-age"><span>Age<small>Years; adds 1 point per year</small></span>' +
           '<input class="calc-input pe-age" id="pe-age" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="—" data-f="age" value="' +
-          (inputs.age == null ? "" : inputs.age) + '"></label>' +
+          esc(badAge != null ? badAge : inputs.age) + '"' + (badAge != null ? ' aria-invalid="true"' : "") + '></label>' +
           toggle("male", "Male", "+10") + toggle("cancer", "Cancer", "+30") + toggle("heartFailure", "Heart failure", "+10") +
           toggle("chronicLung", "Chronic lung disease", "+10") + toggle("hr110", "Heart rate ≥110", "+20") +
           toggle("sbp100", "Systolic BP <100", "+30") + toggle("rr30", "Respiratory rate ≥30", "+20") +
@@ -243,11 +245,16 @@
   }
 
   // Keyboard focus goes back to the button that was pressed. Continue is gone
-  // by then, so focus moves on to the first answer of the next step.
+  // by then, so focus moves to the next step as a whole. Moving it to an answer
+  // would let a held Enter key choose that answer.
   function focusButton(field, value) {
-    var all = [].slice.call(form.querySelectorAll("button[data-f]"));
-    var el = all.filter(function (b) { return b.dataset.f === field && b.dataset.v === value; })[0];
-    if (!el && field === "scoreConfirmed") el = all.filter(function (b) { return b.dataset.f === "rv" || b.dataset.f === "subsegmental"; })[0];
+    var el = [].slice.call(form.querySelectorAll("button[data-f]")).filter(function (b) {
+      return b.dataset.f === field && b.dataset.v === value;
+    })[0];
+    if (!el && field === "scoreConfirmed") {
+      var next = form.querySelector('[data-f="rv"], [data-f="subsegmental"]');
+      el = next && next.closest("fieldset");
+    }
     if (el) el.focus({ preventScroll: true });
   }
 
@@ -272,16 +279,11 @@
   root.addEventListener("input", function (e) {
     var t = e.target;
     if (t.dataset.f !== "age") return;
-    var typed = t.value, digits = typed.trim();
-    if (!/^\d{0,9}$/.test(digits)) {
-      // Letters, "8.5" or "-85": keep what was there rather than guess. No
-      // maxlength on the box, which would cut a pasted "100.5" to 100.
-      digits = inputs.age == null ? "" : String(inputs.age);
-      var at = Math.max(0, t.selectionStart - Math.max(0, typed.length - digits.length));
-      t.value = digits;
-      t.setSelectionRange(at, at);
-    }
-    apply("age", digits === "" ? null : parseInt(digits, 10));
+    // Text like "8.5" or "-85" stays in the box and asks for an age. Dropping
+    // the other characters, or cutting it short, would score a different age.
+    var typed = t.value, whole = /^\s*\d{0,9}\s*$/.test(typed), digits = typed.trim();
+    badAge = whole ? null : typed;
+    apply("age", whole && digits !== "" ? parseInt(digits, 10) : null);
   });
 
   apply("");
