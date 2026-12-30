@@ -1324,9 +1324,9 @@ B.a.m(b,q)
 B.a.m(b,r)},
 d2(a,b,c,d,e){return new A.ab(a,b.h("@<0>").v(c).v(d).v(e).h("ab<1,2,3,4>"))},
 e8(a,b,c,d){var s
-if(B.I===c){s=B.o.gq(a)
+if(B.J===c){s=B.o.gq(a)
 b=J.Z(b)
-return A.cB(A.a4(A.a4($.co(),s),b))}if(B.I===d){s=B.o.gq(a)
+return A.cB(A.a4(A.a4($.co(),s),b))}if(B.J===d){s=B.o.gq(a)
 b=J.Z(b)
 c=J.Z(c)
 return A.cB(A.a4(A.a4(A.a4($.co(),s),b),c))}s=B.o.gq(a)
@@ -1380,7 +1380,7 @@ if(q.b===b)return q}return null},
 ed(a){var s,r,q,p=new A.c7(a),o=A.cu(11,!1,!1,t.y),n=new A.c6(B.u,o),m=a.a,l=a.$ti.h("4?")
 n.sb3(A.V(B.M,l.a(m.k(0,"presentation")),t.l))
 n.sb_(A.V(B.L,l.a(m.k(0,"hemo")),t.e))
-s=A.V(B.A,l.a(m.k(0,"scoreType")),t.X)
+s=A.V(B.B,l.a(m.k(0,"scoreType")),t.X)
 n.saq(s==null?B.u:s)
 n.sap(p.$1("scoreConfirmed"))
 n.saP(p.$1("cancer"))
@@ -1438,8 +1438,8 @@ return new A.D(b,q,s,m,q?"PESI "+A.k(p)+", class "+o+n:"")
 case 2:s=A.f([],t.s)
 for(m=a.cx,l=m.length,k=0;k<l;++k){if(k===4){if(4>=l)return A.c(m,4)
 j=m[4]||a.id}else j=m[k]
-if(j){if(!(k<11))return A.c(B.J,k)
-s.push(B.J[k])}}m=s.length
+if(j){if(!(k<11))return A.c(B.K,k)
+s.push(B.K[k])}}m=s.length
 l=m===0
 m=l?"negative":"positive \xb7 "+m
 s=l?"Hestia negative":"Hestia positive ("+B.a.B(s,e)+")"
@@ -1467,7 +1467,7 @@ m=""+m
 s=l?"":" ("+B.a.B(s,e)+")"
 return new A.D(b,!0,!l,m,"sPESI "+m+s)}},
 eb(a){var s,r,q=A.f([A.cw(a,a.c)],t.Y)
-for(s=0;s<4;++s){r=B.A[s]
+for(s=0;s<4;++s){r=B.B[s]
 if(r!==a.c)q.push(A.cw(a,r))}return q},
 d5(a){var s,r,q=A.eb(a),p=A.m(q),o=p.h("K<1>"),n=A.a2(new A.K(q,p.h("h(1)").a(new A.bZ()),o),o.h("e.E"))
 p=B.a.gaX(q).b||n.length!==0
@@ -1492,88 +1492,92 @@ s=a.a
 r=B.aF.k(0,s)
 r.toString
 return A.a1(["type",s.b,"name",r,"ready",a.b,"elevated",a.c,"text",a.d],t.N,t.z)},
-ec(c5){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2,b3,b4,b5=null,b6=A.cw(c5,c5.c),b7=A.d5(c5),b8=c5.a,b9=b8===B.w&&c5.b===B.h,c0=b9&&c5.d&&b7.c,c1=c0&&b7.a,c2=c0&&!b7.a,c3=c5.b,c4=c3!=null
-if(c4)if(c3===B.h){s=c1&&c5.dx!=null&&c5.dy!=null
+ec(c6){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2,b3,b4,b5,b6=null,b7=A.cw(c6,c6.c),b8=A.d5(c6),b9=c6.a,c0=b9===B.x&&c6.b===B.h,c1=c0&&c6.d&&b8.c,c2=c1&&b8.a,c3=c1&&!b8.a,c4=c6.b,c5=c4!=null
+if(c5)if(c4===B.h){s=c2&&c6.dx!=null&&c6.dy!=null
 r=s}else r=!0
 else r=!1
-q=c5.fx
-p=b5
+q=c6.fx
+p=b6
 o=0
-if(b8!=null&&c4)if(c3!==B.h)p=q!=null?c3.b.toUpperCase():b5
-else if(b8===B.x)p="A"
-else if(c5.d&&b7.c)if(!b7.a){b8=c5.fr
-if(b8!=null)p=b8?"B1":"B2"}else{b8=c5.dx
-if(b8!=null&&c5.dy!=null&&q!=null){c3=c5.dy
-n=b8===B.p
-m=c3===B.p
-b8=b8===B.c?1:0
-c3=c3===B.c?1:0
-l=1+b8+c3
+if(b9!=null&&c5)if(c4!==B.h)p=q!=null?c4.b.toUpperCase():b6
+else if(b9===B.y)p="A"
+else if(c6.d&&b8.c)if(!b8.a){b9=c6.fr
+if(b9!=null)p=b9?"B1":"B2"}else{b9=c6.dx
+if(b9!=null&&c6.dy!=null&&q!=null){c4=c6.dy
+n=b9===B.p
+m=c4===B.p
+b9=b9===B.c?1:0
+c4=c4===B.c?1:0
+l=1+b9+c4
 p="C"+l
-if(n||m){b8=n?1:0
-c3=m?1:0
-o=l+b8+c3}}}b8=p==null
-c3=!0
-if(b8)if(c0){if(!c5.fy){c4=c5.cx
-s=c4.length
-if(9>=s)return A.c(c4,9)
-if(!c4[9])if(!c5.go)if(!c5.id){if(10>=s)return A.c(c4,10)
-c3=c4[10]}}}else c3=!1
-q=b8?b5:A.ea(c5,p,o,b7,b6)
-k=A.d5(c5)
-b8=c5.ak()
-c4=c5.gN()
-s=c5.fx===0&&c5.gN()?1:c5.fx
-j=c5.cx
-if(4>=j.length)return A.c(j,4)
-j=j[4]||c5.id
-i=A.d4(b6)
-h=k.b
-g=A.m(h)
-f=g.h("q<1,o<a,@>>")
-h=A.a2(new A.q(h,g.h("o<a,@>(1)").a(A.fn()),f),f.h("F.E"))
-if(q==null)g=b5
-else{g=q.a
-if(0>=g.length)return A.c(g,0)
-f=g[0]
-e=q.b
-d=q.c
-c=q.d
-b=q.e
-a=q.f
-a0=q.r
-a1=a0.c
-a2=A.m(a1)
-a3=a2.h("q<1,o<a,@>>")
-a1=A.a2(new A.q(a1,a2.h("o<a,@>(1)").a(A.cM()),a3),a3.h("F.E"))
-a2=t.N
-a3=t.K
-a0=A.a1(["verdict",a0.a,"level",a0.b,"rows",a1,"detail",a0.d],a2,a3)
-a1=A.d3(q.w)
-a4=q.x
-a5=A.m(a4)
-a6=a5.h("q<1,o<a,@>>")
-a4=A.a2(new A.q(a4,a5.h("o<a,@>(1)").a(A.cM()),a6),a6.h("F.E"))
-a5=t.p
-a6=A.f([],a5)
-for(a7=q.y,a8=a7.length,a9=0;a9<a7.length;a7.length===a8||(0,A.cO)(a7),++a9){b0=a7[a9]
-a6.push(A.a1(["title",b0.a,"body",b0.b],a2,a2))}a7=q.z
-a5=A.f([],a5)
-for(a8=q.Q,b1=a8.length,a9=0;a9<b1;++a9){b2=a8[a9]
-a5.push(A.a1(["finding",b2.a,"effect",b2.b],a2,a2))}a8=q.as
-b1=q.at
-b3=A.m(b1)
-b4=b3.h("q<1,o<a,@>>")
-b1=A.a2(new A.q(b1,b3.h("o<a,@>(1)").a(A.cM()),b4),b4.h("F.E"))
-g=A.a1(["key",g,"group",f,"pendingHigh",e,"label",d,"respiratoryModifier",c,"name",b,"definition",a,"advanced",a0,"setting",a1,"lab",a4,"flags",a6,"notes",a7,"changes",a5,"baselineTitle",a8,"baseline",b1,"summary",q.ax],a2,a3)}return A.a1(["inputs",b8,"respiratoryImplied",c4,"respiratoryLevel",s,"peOnAnticoag",j,"score",i,"scoreReady",k.c,"othersElevated",h,"scoreShown",b9,"rvShown",c1,"clotShown",c2,"respShown",r,"otherShown",c3,"result",g],t.N,t.z)},
+if(n||m){b9=n?1:0
+c4=m?1:0
+o=l+b9+c4}}}if(!r){b9=!1
+if(p!=null){if(0>=p.length)return A.c(p,0)
+c4=p[0]
+if(c4==="A"||c4==="B")b9=(q==null?0:q)>0}}else b9=!0
+c4=p==null
+c5=!0
+if(c4)if(c1){if(!c6.fy){s=c6.cx
+k=s.length
+if(9>=k)return A.c(s,9)
+if(!s[9])if(!c6.go)if(!c6.id){if(10>=k)return A.c(s,10)
+c5=s[10]}}}else c5=!1
+q=c4?b6:A.ea(c6,p,o,b8,b7)
+j=A.d5(c6)
+c4=c6.ak()
+s=c6.gN()
+k=c6.fx===0&&c6.gN()?1:c6.fx
+i=c6.cx
+if(4>=i.length)return A.c(i,4)
+i=i[4]||c6.id
+h=A.d4(b7)
+g=j.b
+f=A.m(g)
+e=f.h("q<1,o<a,@>>")
+g=A.a2(new A.q(g,f.h("o<a,@>(1)").a(A.fn()),e),e.h("F.E"))
+if(q==null)f=b6
+else{f=q.a
+if(0>=f.length)return A.c(f,0)
+e=f[0]
+d=q.b
+c=q.c
+b=q.d
+a=q.e
+a0=q.f
+a1=q.r
+a2=a1.c
+a3=A.m(a2)
+a4=a3.h("q<1,o<a,@>>")
+a2=A.a2(new A.q(a2,a3.h("o<a,@>(1)").a(A.cM()),a4),a4.h("F.E"))
+a3=t.N
+a4=t.K
+a1=A.a1(["verdict",a1.a,"level",a1.b,"rows",a2,"detail",a1.d],a3,a4)
+a2=A.d3(q.w)
+a5=q.x
+a6=A.m(a5)
+a7=a6.h("q<1,o<a,@>>")
+a5=A.a2(new A.q(a5,a6.h("o<a,@>(1)").a(A.cM()),a7),a7.h("F.E"))
+a6=t.p
+a7=A.f([],a6)
+for(a8=q.y,a9=a8.length,b0=0;b0<a8.length;a8.length===a9||(0,A.cO)(a8),++b0){b1=a8[b0]
+a7.push(A.a1(["title",b1.a,"body",b1.b],a3,a3))}a8=q.z
+a6=A.f([],a6)
+for(a9=q.Q,b2=a9.length,b0=0;b0<b2;++b0){b3=a9[b0]
+a6.push(A.a1(["finding",b3.a,"effect",b3.b],a3,a3))}a9=q.as
+b2=q.at
+b4=A.m(b2)
+b5=b4.h("q<1,o<a,@>>")
+b2=A.a2(new A.q(b2,b4.h("o<a,@>(1)").a(A.cM()),b5),b5.h("F.E"))
+f=A.a1(["key",f,"group",e,"pendingHigh",d,"label",c,"respiratoryModifier",b,"name",a,"definition",a0,"advanced",a1,"setting",a2,"lab",a5,"flags",a7,"notes",a8,"changes",a6,"baselineTitle",a9,"baseline",b2,"summary",q.ax],a3,a4)}return A.a1(["inputs",c4,"respiratoryImplied",s,"respiratoryLevel",k,"peOnAnticoag",i,"score",h,"scoreReady",j.c,"othersElevated",g,"scoreShown",c0,"rvShown",c2,"clotShown",c3,"respShown",b9,"otherShown",c5,"result",f],t.N,t.z)},
 e9(a,b,c){var s,r,q,p=B.P.k(0,b)
 if(p==null){p=B.P.k(0,c)
 p.toString}s=A.a2(p,t.n)
 p=a.cx
 r=p.length
 if(9>=r)return A.c(p,9)
-if(p[9]){q=B.a.ah(s,B.y)
-if(q>=0){B.a.u(s,q,B.C)
+if(p[9]){q=B.a.ah(s,B.z)
+if(q>=0){B.a.u(s,q,B.D)
 B.a.a_(s,q+1,B.Y)}else B.a.a_(s,2,B.Y)}if(10>=r)return A.c(p,10)
 if(p[10]){B.a.aj(s,new A.bR())
 B.a.a_(s,1,B.a_)}if(a.go){B.a.aj(s,new A.bS())
@@ -1582,135 +1586,139 @@ p=A.f([B.bi],t.W)
 if(!a.go)p.push(B.be)
 if(c!=="A")p.push(B.b9)
 B.a.ai(s,q,p)}return s},
-ea(c2,c3,c4,c5,c6){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2,b3,b4,b5,b6,b7,b8,b9,c0,c1
-if(0>=c3.length)return A.c(c3,0)
-s=c3[0]
+ea(c3,c4,c5,c6,c7){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2,b3,b4,b5,b6,b7,b8,b9,c0,c1,c2
+if(0>=c4.length)return A.c(c4,0)
+s=c4[0]
 r=B.aE.k(0,s)
 if(r==null)r=0
-q=c2.fx===0&&c2.gN()?1:c2.fx
+q=c3.fx===0&&c3.gN()?1:c3.fx
 if(q==null)q=0
 p=r>0
 o=p&&q>=r
-n=c2.dx===B.p
-m=c2.dy===B.p
-l=A.cx(B.b.a6(c3,1),null)
+n=c3.dx===B.p
+m=c3.dy===B.p
+l=A.cx(B.b.a6(c4,1),null)
 if(l==null)l=0
-k=c4===0
+k=c5===0
 if(k)j=""
 else if(n&&m)j="RV and biomarker pending"
 else{i=n?"RV assessment pending":"biomarker pending"
-j=i}if(k)h=c3
-else h=c4-l===2?"C":c3+"\u2013C"+c4
+j=i}if(k)h=c4
+else h=c5-l===2?"C":c4+"\u2013C"+c5
 g=h+(o?"R":"")
-i=B.aC.k(0,c3)
+i=B.aC.k(0,c4)
 i.toString
 k=!k
 if(k){if(0>=j.length)return A.c(j,0)
-f=j[0].toUpperCase()+B.b.a6(j,1)+"; subcategory "+c3+" to C"+c4}else f=B.b.a3(i[1],A.cz("\\.$"),"")
+f=j[0].toUpperCase()+B.b.a6(j,1)+"; subcategory "+c4+" to C"+c5}else f=B.b.a3(i[1],A.cz("\\.$"),"")
 e=f+(o?", with respiratory modifier.":".")
-d=c2.a===B.w&&c2.b===B.h
+d=c3.a===B.x&&c3.b===B.h
 c=A.f([],t.Q)
 b=t.s
 a=A.f([],b)
 a0=s==="B"
-if(a0)a1=c2.db||c2.cy||c2.dx===B.c||c2.dy===B.c
+if(a0)a1=c3.db||c3.cy||c3.dx===B.c||c3.dy===B.c
 else a1=!1
-if(k)B.a.m(c,new A.z("Results pending","The category could be "+c3+" to C"+c4+" once results return. The advanced therapy below reflects "+c3+"; recheck when results are in."))
+if(k)B.a.m(c,new A.z("Results pending","The category could be "+c4+" to C"+c5+" once results return. The advanced therapy below reflects "+c4+"; recheck when results are in."))
 if(a1)B.a.m(c,B.aY)
-a2=a0&&c2.gN()
-if(a2){k=A.f([],b)
-if(c2.ay)k.push("a respiratory rate of 30 or more")
-if(c2.x)k.push("SpO\u2082 below 90%")
-a3=c2.cx
-if(3>=a3.length)return A.c(a3,3)
-if(a3[3])k.push("a need for oxygen")
-B.a.m(c,new A.z("Respiratory findings","The severity score is low, but the entries include "+B.a.B(k," and ")+'. The "R" modifier applies only to categories C to E, so the category stays B; review with the PERT before outpatient care.'))}if(d){k=c2.cx
-a3=k.length
-if(0>=a3)return A.c(k,0)
-if(!k[0]){if(1>=a3)return A.c(k,1)
+a2=c3.fx
+if(a2==null)a2=0
+if(r===0)a3=c3.gN()||a2>0
+else a3=!1
+if(a3){k=A.f([],b)
+if(a2>0){if(!(a2<4))return A.c(B.w,a2)
+k.push('the respiratory answer "'+B.w[a2]+'"')}if(c3.ay)k.push("a respiratory rate of 30 or more")
+if(c3.x)k.push("SpO\u2082 below 90%")
+a4=c3.cx
+if(3>=a4.length)return A.c(a4,3)
+if(a4[3])k.push("a need for oxygen")
+B.a.m(c,new A.z("Respiratory findings","The entries include "+B.a.B(k," and ")+'. The "R" modifier applies only to categories C to E, so the category stays '+s+"; review with the PERT before outpatient care."))}if(d){k=c3.cx
+a4=k.length
+if(0>=a4)return A.c(k,0)
+if(!k[0]){if(1>=a4)return A.c(k,1)
 k=k[1]}else k=!0}else k=!1
-if(k){k=c2.cx
+if(k){k=c3.cx
 if(0>=k.length)return A.c(k,0)
-B.a.m(c,new A.z("Recheck the hemodynamics",'Hestia says "'+B.ax[k[0]?0:1]+'", but the hemodynamics step says normotensive and well perfused. Transient hypotension, hypoperfusion or shock would be category D or E.'))}if(c2.a===B.x&&c2.b!==B.h)B.a.m(a,'Hemodynamic compromise overrides "incidental".')
+B.a.m(c,new A.z("Recheck the hemodynamics",'Hestia says "'+B.ax[k[0]?0:1]+'", but the hemodynamics step says normotensive and well perfused. Transient hypotension, hypoperfusion or shock would be category D or E.'))}if(c3.a===B.y&&c3.b!==B.h)B.a.m(a,'Hemodynamic compromise overrides "incidental".')
 if(p&&q>r)B.a.m(c,new A.z("Reassess the category","Respiratory support meets the "+(q===3?"E":"D")+'-level "R" threshold, above this category\'s. The guideline lets prominent respiratory compromise define its own subcategory; reassess with the PERT.'))
-if(c2.go)B.a.m(c,B.aX)
-k=c2.cx
+if(c3.go)B.a.m(c,B.aX)
+k=c3.cx
 if(10>=k.length)return A.c(k,10)
 if(k[10])B.a.m(c,new A.z("History of HIT","Heparin recommendations are left out. The PE guideline gives no anticoagulant advice for a history of HIT; for remote HIT, ASH 2018 recommends a non-heparin anticoagulant rather than UFH or LMWH."+(k[9]?" Its options include DOACs and warfarin, which the PE guideline says to avoid in pregnancy.":"")))
 if(o)B.a.m(a,"Respiratory modifier: for moderate to severe hypoxia, heated high-flow nasal cannula may be beneficial over standard nasal cannula (2a).")
-a4=c2.fy&&B.bl.Z(0,c3)
-if(c2.fy&&!a4)B.a.m(c,B.aZ)
-a3=$.dH()
-a5=a3.k(0,c3)
-if(a5==null){a3=a3.k(0,s)
-a3.toString
-a5=a3}if(c2.go&&a5===$.cn())a5=new A.aw(u.d,0,$.cn().c,"The recommendations against advanced therapy compare it with anticoagulation, which this patient cannot have. Review with the PERT.")
-if(a4){a3=a5.b
-a6=a3>=2
-a7=a6?a5.a:"Reasonable (clot in transit)"
-a3=a6?a3:2
-a6=A.f([B.bk],t.W)
-B.a.W(a6,a5.c)
-a8=new A.aw(a7,a3,a6,"Free-floating right heart clot in transit: advanced therapy over anticoagulation alone is reasonable (2a). "+B.b.a3(a5.d," With free-floating right heart clot in transit, advanced therapy over anticoagulation alone is reasonable (2a).",""))}else a8=a5
-a3=s!=="A"
-if(a3&&!a0)a9=B.b6
-else a9=a1||a2||c2.go?B.b_:B.bc
-a6=a8.c
-b0=B.a.X(a6,new A.bT())
-b1=B.a.X(a6,new A.bU())
-b2=!k[10]&&!c2.go
-a7=t.W
-if(a8.gaL()){b3=A.f([],a7)
-if(b1||b0)b3.push(B.b3)
-if(b1)b3.push(B.bh)
-if(b0){a7=A.f([],a7)
-if(b2)a7.push(B.bd)
-a7.push(B.b2)
-a7.push(B.bb)
-B.a.W(b3,a7)}if(b2)b3.push(B.bg)
-if(s==="D"||s==="E")b3.push(B.b8)
-b3.push(B.b1)
-b4=b3}else b4=A.f([],a7)
-b5=c5.b
-b=A.f([c6.e],b)
-a7=A.m(b5)
-B.a.W(b,new A.q(b5,a7.h("a(1)").a(new A.bV()),a7.h("q<1,a>")))
-b6=new A.K(b,t.k.a(new A.bW()),t.U).B(0,"; ")
-b=c2.a
-b7=b===B.w&&c2.b===B.h
-b8=b7&&c5.a
-b9=b7&&!c5.a
-b=b===B.x?"incidental/asymptomatic":"symptomatic"
-b=b+"; hemodynamics "+A.k(B.aD.k(0,c2.b))
-c0=new A.ah(b)
-if(b7){b+="; "+b6
-c0.a=b}if(b8){if(n)a7="pending"
-else a7=c2.dx===B.c?"yes":"no"
-if(m)b3="pending"
-else b3=c2.dy===B.c?"yes":"no"
-b3=b+("; RV dysfunction "+a7+"; biomarker elevated "+b3)
-c0.a=b3
-b=b3}if(b9){b+="; "+(c2.fr===!0?"subsegmental":"non-subsegmental")
-c0.a=b}if(p){if(!(q>=0&&q<4))return A.c(B.K,q)
-p=b+("; respiratory "+B.K[q])
-c0.a=p}else p=b
-if(c2.fy){p+="; clot in transit"
-c0.a=p}if(k[9]){p+="; pregnant"
-c0.a=p}if(k[10]){p+="; history of HIT"
-c0.a=p}if(c2.go)p=c0.a=p+"; anticoagulation contraindicated"
-if(c2.id)c0.a=p+"; recurrent PE on anticoagulation"
-c1=new A.q(c,t.h.a(new A.bX()),t.c).B(0," ")
+a5=c3.fy&&B.bl.Z(0,c4)
+if(c3.fy&&!a5)B.a.m(c,B.aZ)
+a4=$.dH()
+a6=a4.k(0,c4)
+if(a6==null){a4=a4.k(0,s)
+a4.toString
+a6=a4}if(c3.go&&a6===$.cn())a6=new A.aw(u.d,0,$.cn().c,"The recommendations against advanced therapy compare it with anticoagulation, which this patient cannot have. Review with the PERT.")
+if(a5){a4=a6.b
+a7=a4>=2
+a8=a7?a6.a:"Reasonable (clot in transit)"
+a4=a7?a4:2
+a7=A.f([B.bk],t.W)
+B.a.W(a7,a6.c)
+a9=new A.aw(a8,a4,a7,"Free-floating right heart clot in transit: advanced therapy over anticoagulation alone is reasonable (2a). "+B.b.a3(a6.d," With free-floating right heart clot in transit, advanced therapy over anticoagulation alone is reasonable (2a).",""))}else a9=a6
+a4=s!=="A"
+if(a4&&!a0)b0=B.b6
+else b0=a1||a3||c3.fy||c3.go?B.b_:B.bc
+a7=a9.c
+b1=B.a.X(a7,new A.bT())
+b2=B.a.X(a7,new A.bU())
+b3=!k[10]&&!c3.go
+a8=t.W
+if(a9.gaL()){b4=A.f([],a8)
+if(b2||b1)b4.push(B.b3)
+if(b2)b4.push(B.bh)
+if(b1){a8=A.f([],a8)
+if(b3)a8.push(B.bd)
+a8.push(B.b2)
+a8.push(B.bb)
+B.a.W(b4,a8)}if(b3)b4.push(B.bg)
+if(s==="D"||s==="E")b4.push(B.b8)
+b4.push(B.b1)
+b5=b4}else b5=A.f([],a8)
+b6=c6.b
+b=A.f([c7.e],b)
+a8=A.m(b6)
+B.a.W(b,new A.q(b6,a8.h("a(1)").a(new A.bV()),a8.h("q<1,a>")))
+b7=new A.K(b,t.k.a(new A.bW()),t.U).B(0,"; ")
+b=c3.a
+b8=b===B.x&&c3.b===B.h
+b9=b8&&c6.a
+c0=b8&&!c6.a
+b=b===B.y?"incidental/asymptomatic":"symptomatic"
+b=b+"; hemodynamics "+A.k(B.aD.k(0,c3.b))
+c1=new A.ah(b)
+if(b8){b+="; "+b7
+c1.a=b}if(b9){if(n)a8="pending"
+else a8=c3.dx===B.c?"yes":"no"
+if(m)b4="pending"
+else b4=c3.dy===B.c?"yes":"no"
+b4=b+("; RV dysfunction "+a8+"; biomarker elevated "+b4)
+c1.a=b4
+b=b4}if(c0){b+="; "+(c3.fr===!0?"subsegmental":"non-subsegmental")
+c1.a=b}if(p){if(!(q>=0&&q<4))return A.c(B.w,q)
+p=b+("; respiratory "+B.w[q])
+c1.a=p}else p=b
+if(c3.fy){p+="; clot in transit"
+c1.a=p}if(k[9]){p+="; pregnant"
+c1.a=p}if(k[10]){p+="; history of HIT"
+c1.a=p}if(c3.go)p=c1.a=p+"; anticoagulation contraindicated"
+if(c3.id)c1.a=p+"; recurrent PE on anticoagulation"
+c2=new A.q(c,t.h.a(new A.bX()),t.c).B(0," ")
 p=i[0]
 k=B.b.a3(e,A.cz("\\.$"),"")
-b=A.m(a6)
-b=new A.q(a6,b.h("a(1)").a(new A.bY()),b.h("q<1,a>")).B(0,"; ")
-a6=c0.i(0)
-a7=c1.length===0?"":" Flags: "+c1
+b=A.m(a7)
+b=new A.q(a7,b.h("a(1)").a(new A.bY()),b.h("q<1,a>")).B(0,"; ")
+a7=c1.i(0)
+a8=c2.length===0?"":" Flags: "+c2
 i=i[0]
-b3=B.O.k(0,c3)
-if(b3==null){b3=B.O.k(0,s)
-b3.toString}a0=!a3||a0?"Anticoagulation, risk check and follow-up":"Standard hospital care"
-return new A.c9(c3,c4,g,o,i,e,a8,a9,b4,c,a,b3,a0,A.e9(c2,c3,s),"AHA/ACC acute PE clinical category: "+g+" ("+p+"; "+k+"). Advanced therapy: "+b+". Inputs: "+a6+". Per 2026 AHA/ACC acute PE guideline (Circulation 2026;153:e977-e1051)."+a7)},
+b4=B.O.k(0,c4)
+if(b4==null){b4=B.O.k(0,s)
+b4.toString}a0=!a4||a0?"Anticoagulation, risk check and follow-up":"Standard hospital care"
+return new A.c9(c4,c5,g,o,i,e,a9,b0,b5,c,a,b4,a0,A.e9(c3,c4,s),"AHA/ACC acute PE clinical category: "+g+" ("+p+"; "+k+"). Advanced therapy: "+b+". Inputs: "+a7+". Per 2026 AHA/ACC acute PE guideline (Circulation 2026;153:e977-e1051)."+a8)},
 a3:function a3(a,b){this.a=a
 this.b=b},
 J:function J(a,b){this.a=a
@@ -2661,9 +2669,9 @@ $3(a,b,c){var s
 A.a7(a)
 A.a7(b)
 A.a7(c)
-s=A.ed(t.J.a(B.z.af(a,null)).Y(0,t.N,t.z))
-if(b.length!==0)s.ar(b,B.z.af(c,null))
-return B.z.aV(A.ec(s),null)},
+s=A.ed(t.J.a(B.A.af(a,null)).Y(0,t.N,t.z))
+if(b.length!==0)s.ar(b,B.A.af(c,null))
+return B.A.aV(A.ec(s),null)},
 $S:6}
 A.a3.prototype={
 K(){return"PePresentation."+this.b}}
@@ -2716,7 +2724,7 @@ switch(a){case"presentation":n.a=A.V(B.M,b,t.l)
 break
 case"hemo":n.b=A.V(B.L,b,t.e)
 break
-case"scoreType":s=A.V(B.A,b,t.X)
+case"scoreType":s=A.V(B.B,b,t.X)
 n.c=s==null?B.u:s
 break
 case"scoreConfirmed":n.d=m.$0()
@@ -2879,7 +2887,7 @@ $1(a){return t.L.a(a).a!==this.a.c},
 $S:5}
 A.bR.prototype={
 $1(a){t.n.a(a)
-return a===B.i||a===B.D||a===B.C},
+return a===B.i||a===B.E||a===B.D},
 $S:0}
 A.bS.prototype={
 $1(a){return B.a.Z(B.aj,t.n.a(a))},
@@ -2963,37 +2971,37 @@ B.a4=function getTagFallback(o) {
   var s = Object.prototype.toString.call(o);
   return s.substring(8, s.length - 1);
 }
-B.z=new A.bJ()
-B.I=new A.cb()
+B.A=new A.bJ()
+B.J=new A.cb()
 B.a7=new A.bK(null)
 B.a8=new A.bL(null)
-B.J=s(["unstable","lysis/embolectomy needed","bleeding risk","O2 >24 h","PE on anticoagulation","IV analgesia >24 h","medical/social reason","CrCl <30","severe liver impairment","pregnant","HIT history"],t.s)
+B.K=s(["unstable","lysis/embolectomy needed","bleeding risk","O2 >24 h","PE on anticoagulation","IV analgesia >24 h","medical/social reason","CrCl <30","severe liver impairment","pregnant","HIT history"],t.s)
 B.c=new A.U(0,"yes")
 B.aN=new A.U(1,"no")
 B.p=new A.U(2,"pending")
 B.v=s([B.c,B.aN,B.p],A.B("j<U>"))
-B.K=s(["none","SpO2 <90%, RR >=30 or supplemental O2",">6 L/min nasal cannula or nonrebreather","respiratory failure needing NIV or invasive ventilation"],t.s)
-B.y=new A.b("Oral: DOAC over VKA","1","B-R","")
+B.w=s(["none","SpO2 <90%, RR >=30 or supplemental O2",">6 L/min nasal cannula or nonrebreather","respiratory failure needing NIV or invasive ventilation"],t.s)
+B.z=new A.b("Oral: DOAC over VKA","1","B-R","")
 B.i=new A.b("Parenteral: LMWH over UFH","1","B-R","")
-B.D=new A.b("Parenteral: LMWH or UFH","1","Fig 3","")
-B.C=new A.b("Pregnancy: LMWH or UFH to prevent recurrence","1","C-LD","")
+B.E=new A.b("Parenteral: LMWH or UFH","1","Fig 3","")
+B.D=new A.b("Pregnancy: LMWH or UFH to prevent recurrence","1","C-LD","")
 B.a_=new A.b("History of HIT: a non-heparin anticoagulant rather than UFH or LMWH (ASH 2018, recommendation 7.1)","","","")
 B.Z=new A.b("On VA-ECMO, continue parenteral anticoagulation unless bleeding","1","B-NR","")
-B.aj=s([B.y,B.i,B.D,B.C,B.a_,B.Z],t.W)
+B.aj=s([B.z,B.i,B.E,B.D,B.a_,B.Z],t.W)
 B.h=new A.J(0,"normal")
 B.R=new A.J(1,"d1")
 B.S=new A.J(2,"d2")
 B.T=new A.J(3,"e1")
 B.U=new A.J(4,"e2")
 B.L=s([B.h,B.R,B.S,B.T,B.U],A.B("j<J>"))
-B.w=new A.a3(0,"symptomatic")
-B.x=new A.a3(1,"incidental")
-B.M=s([B.w,B.x],A.B("j<a3>"))
+B.x=new A.a3(0,"symptomatic")
+B.y=new A.a3(1,"incidental")
+B.M=s([B.x,B.y],A.B("j<a3>"))
 B.u=new A.P(0,"spesi")
 B.a1=new A.P(1,"pesi")
 B.a2=new A.P(2,"hestia")
 B.a3=new A.P(3,"bova")
-B.A=s([B.u,B.a1,B.a2,B.a3],A.B("j<P>"))
+B.B=s([B.u,B.a1,B.a2,B.a3],A.B("j<P>"))
 B.ax=s(["Hemodynamically unstable","Thrombolysis or embolectomy necessary","Active bleeding or high bleeding risk","Needs O\u2082 >24 h to keep SpO\u2082 >90%","PE diagnosed during anticoagulation","Severe pain needing IV analgesia >24 h","Medical or social reason for admission >24 h","Creatinine clearance <30 mL/min","Severe liver impairment","Pregnant","History of heparin-induced thrombocytopenia"],t.s)
 B.aK={A:0,B1:1,B2:2,C1:3,C2:4,C3:5,D1:6,D2:7,E1:8,E2:9}
 B.ab=s(["Subclinical","Incidental and asymptomatic."],t.s)
@@ -3020,11 +3028,11 @@ B.ai=s([B.aO,B.aQ,B.aT],t.o)
 B.aS=new A.A("Both RV and biomarker abnormal","C3: systemic lysis may also be considered (weak)")
 B.Q=new A.A("Transient hypotension or hypoperfusion","D: surgical embolectomy may also be considered (weak)")
 B.ar=s([B.aS,B.Q],t.o)
-B.B=new A.A("Persistent hypotension with cardiogenic shock","E1: advanced therapy is reasonable (moderate)")
-B.ae=s([B.Q,B.B],t.o)
+B.C=new A.A("Persistent hypotension with cardiogenic shock","E1: advanced therapy is reasonable (moderate)")
+B.ae=s([B.Q,B.C],t.o)
 B.aP=new A.A("Hypoperfusion or end-organ dysfunction","D2: vasopressors or inotropes (strong)")
-B.ah=s([B.aP,B.B],t.o)
-B.al=s([B.B],t.o)
+B.ah=s([B.aP,B.C],t.o)
+B.al=s([B.C],t.o)
 B.aV=new A.A("Refractory shock or arrest without ROSC at 30 min","E2: systemic lysis or VA-ECMO is reasonable (moderate)")
 B.av=s([B.aV],t.o)
 B.as=s([],t.o)
@@ -3036,30 +3044,30 @@ B.a0=new A.b("Decision tool to judge suitability for outpatient care","2a","B-R"
 B.t=new A.b("Do not quantify CT clot burden to stratify short-term risk","3: No Benefit","B-NR","")
 B.d=new A.b("Follow-up within 1 week of discharge","1","C-LD","")
 B.e=new A.b("Clinic visit within 3 months","1","C-EO","")
-B.N=s([B.f,B.y,B.W,B.a0,B.t,B.d,B.e],t.W)
+B.N=s([B.f,B.z,B.W,B.a0,B.t,B.d,B.e],t.W)
 B.ba=new A.b("Leg duplex if finding a DVT would change management","2b","B-NR","")
-B.az=s([B.f,B.y,B.W,B.a0,B.ba,B.t,B.d,B.e],t.W)
-B.G=new A.b("At least one cardiac biomarker","1","B-NR","")
+B.az=s([B.f,B.z,B.W,B.a0,B.ba,B.t,B.d,B.e],t.W)
+B.H=new A.b("At least one cardiac biomarker","1","B-NR","")
 B.k=new A.b("Lactate","1","B-NR","")
 B.q=new A.b("RV imaging for risk stratification","1","A","")
 B.r=new A.b("Echocardiography over CT for RV assessment","2a","B-NR","")
-B.E=new A.b("Validated PE risk score to flag higher risk","2a","B-NR","")
+B.F=new A.b("Validated PE risk score to flag higher risk","2a","B-NR","")
 B.j=new A.b("Avoid deep sedation and ventilation unless indicated","3: Harm","C-LD","")
 B.l=new A.b("If intubating, have pressors, inotropes or VA-ECMO ready","1","C-LD","")
-B.aa=s([B.f,B.i,B.G,B.k,B.q,B.r,B.E,B.t,B.j,B.l,B.d,B.e],t.W)
+B.aa=s([B.f,B.i,B.H,B.k,B.q,B.r,B.F,B.t,B.j,B.l,B.d,B.e],t.W)
 B.n=new A.b("Inhaled pulmonary vasodilators may be considered","2b","B-R","")
-B.an=s([B.f,B.i,B.G,B.k,B.q,B.r,B.E,B.t,B.j,B.l,B.n,B.d,B.e],t.W)
-B.F=new A.b("Transfer to a center offering advanced therapy may be considered","2b","C-LD","")
-B.aA=s([B.f,B.i,B.G,B.k,B.q,B.r,B.E,B.t,B.j,B.l,B.n,B.F,B.d,B.e],t.W)
+B.an=s([B.f,B.i,B.H,B.k,B.q,B.r,B.F,B.t,B.j,B.l,B.n,B.d,B.e],t.W)
+B.G=new A.b("Transfer to a center offering advanced therapy may be considered","2b","C-LD","")
+B.aA=s([B.f,B.i,B.H,B.k,B.q,B.r,B.F,B.t,B.j,B.l,B.n,B.G,B.d,B.e],t.W)
 B.V=new A.b("If preload seems low, volume expansion may be considered","2b","C-LD","")
-B.am=s([B.f,B.i,B.k,B.q,B.r,B.j,B.l,B.V,B.n,B.F,B.d,B.e],t.W)
+B.am=s([B.f,B.i,B.k,B.q,B.r,B.j,B.l,B.V,B.n,B.G,B.d,B.e],t.W)
 B.b0=new A.b("Evaluate for normotensive shock","2a","B-NR","")
-B.H=new A.b("Vasopressors and/or inotropes for cardiogenic shock","1","C-LD","")
-B.ag=s([B.f,B.i,B.k,B.q,B.r,B.b0,B.j,B.l,B.H,B.V,B.n,B.F,B.d,B.e],t.W)
+B.I=new A.b("Vasopressors and/or inotropes for cardiogenic shock","1","C-LD","")
+B.ag=s([B.f,B.i,B.k,B.q,B.r,B.b0,B.j,B.l,B.I,B.V,B.n,B.G,B.d,B.e],t.W)
 B.b7=new A.b("Evaluate RV size and function (CT or echo)","1","Fig 3","")
 B.X=new A.b("Do not transfer to another center before stabilizing","3: Harm","C-EO","")
-B.aw=s([B.f,B.i,B.k,B.b7,B.j,B.l,B.H,B.n,B.X,B.d,B.e],t.W)
-B.ap=s([B.f,B.D,B.k,B.j,B.l,B.H,B.Z,B.n,B.X,B.d,B.e],t.W)
+B.aw=s([B.f,B.i,B.k,B.b7,B.j,B.l,B.I,B.n,B.X,B.d,B.e],t.W)
+B.ap=s([B.f,B.E,B.k,B.j,B.l,B.I,B.Z,B.n,B.X,B.d,B.e],t.W)
 B.P=new A.E(B.aM,[B.N,B.N,B.az,B.aa,B.an,B.aA,B.am,B.ag,B.aw,B.ap],A.B("E<a,O<b>>"))
 B.aD=new A.ad([B.h,"normotensive, perfused",B.R,"transient hypotension without hypoperfusion",B.S,"hypoperfusion or end-organ dysfunction",B.T,"recurrent or persistent hypotension with cardiogenic shock",B.U,"refractory cardiogenic shock or prolonged arrest"],A.B("ad<J,a>"))
 B.aL={C:0,D:1,E:2}

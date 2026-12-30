@@ -99,5 +99,9 @@ eq("B with RR 30 or more is flagged", [setting([["age", 40], ...b2]), setting([[
 eq("no outpatient care when anticoagulation is contraindicated", setting([...b2, ["anticoagContraindicated", true]]), pert);
 eq("note keeps the bleeding condition", [run(e2), run(c1)].map((s) => s.result.summary.includes("if bleeding risk is acceptable")), [true, false]);
 
+const toB2 = run([...sym, ["cancer", true], ["scoreConfirmed", true], ["rv", "no"], ["biomarker", "no"], ["respiratory", 3], ["cancer", false], ["scoreConfirmed", true], ["subsegmental", false]]);
+eq("respiratory failure still counts when a C becomes a B", [toB2.result.label, toB2.result.setting.text, toB2.result.flags.map((f) => f.title), toB2.respShown], ["B2", pert, ["Respiratory findings"], true]);
+eq("no outpatient care with clot in transit", setting([...b2, ["clotInTransit", true]]), pert);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);
