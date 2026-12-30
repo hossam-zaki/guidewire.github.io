@@ -261,9 +261,11 @@
   root.addEventListener("input", function (e) {
     var t = e.target;
     if (t.dataset.f !== "age") return;
-    var typed = t.value, digits = typed.replace(/\D/g, "");
-    if (digits !== typed) {
-      var at = typed.slice(0, t.selectionStart).replace(/\D/g, "").length;
+    var typed = t.value, digits = typed.trim();
+    if (/\D/.test(digits)) {
+      // Letters, "8.5" or "-85": keep what was there rather than guess.
+      digits = inputs.age == null ? "" : String(inputs.age);
+      var at = Math.max(0, t.selectionStart - Math.max(0, typed.length - digits.length));
       t.value = digits;
       t.setSelectionRange(at, at);
     }
