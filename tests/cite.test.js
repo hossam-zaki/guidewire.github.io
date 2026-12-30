@@ -23,6 +23,9 @@ eq("accents kept", C.amaName("José Núñez-Test"), "Núñez-Test J");
 eq("extra spaces and stray comma", C.amaName("  Alex   Trainee, "), "Trainee A");
 eq("lower-case given name", C.amaName("alex trainee"), "trainee A");
 eq("empty", C.amaName(""), "");
+eq("curly-quoted nickname left out", C.amaName("Alex “Sam” Faculty"), "Faculty A");
+eq("straight-quoted nickname left out", C.amaName('Alex "Sam" Faculty'), "Faculty A");
+eq("apostrophe in a surname kept", C.amaName("Alex O’Placeholder"), "O’Placeholder A");
 
 // Author lists
 eq("up to six listed", C.amaAuthors(["A One", "B Two", "C Three", "D Four", "E Five", "F Six"]),

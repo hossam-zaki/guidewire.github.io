@@ -948,7 +948,7 @@ def build_contributor(p: dict) -> str:
     guides_word = "guide" if n == 1 else "guides"
     return (
         head(f"{p['name']} · Contributors · {SITE_NAME}",
-             f"guidewIRe procedure {guides_word} by {p['name']}: {', '.join(a['name'] for a in p['guides'])}."[:300],
+             f"guidewIRe procedure {guides_word} with {p['name']} in the byline: {', '.join(a['name'] for a in p['guides'])}."[:300],
              f"/contributors/{p['slug']}/",
              {"@type": "ProfilePage", "url": f"{SITE_URL}{BASE}/contributors/{p['slug']}/",
               "mainEntity": {"@type": "Person", "name": p["name"]}})
@@ -958,7 +958,7 @@ def build_contributor(p: dict) -> str:
     <p class="eyebrow"><a href="/contributors/">Contributors</a></p>
     <h1>{person_name(p)}</h1>
     {board}
-    <p class="lede">Author of {n} guidewIRe procedure {guides_word}.</p>
+    <p class="lede">Contributor to {n} guidewIRe procedure {guides_word}.</p>
   </div>
   <div class="cards">{cards}</div>
   <section class="cite-all" data-cite-all="{e(cite_data(p['guides']))}" aria-labelledby="cite-all-title" hidden>
@@ -971,7 +971,7 @@ def build_contributor(p: dict) -> str:
     <p class="cite-status" role="status" aria-live="polite" data-cite-status></p>
   </section>
   <script src="{asset('cite.js')}" defer></script>
-  <p class="muted contrib-note">This page lists the guides that name {e(p['name'])} as an author. Something wrong? Email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+  <p class="muted contrib-note">This page lists the guides with {e(p['name'])} in the byline. Something wrong? Email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
 </div>
 """
         + FOOT
@@ -986,12 +986,12 @@ def build_contributors(people: list[dict]) -> str:
         f'<span>{len(p["guides"])} {"guide" if len(p["guides"]) == 1 else "guides"}</span></li>' for p in people)
     return (
         head(f"Contributors · {SITE_NAME}",
-             "The trainees and IR faculty who wrote guidewIRe's procedure guides.", "/contributors/")
+             "The trainees and IR faculty behind guidewIRe's procedure guides.", "/contributors/")
         + f"""
 <div class="wrap">
   <div class="page-head">
     <p class="eyebrow">Contributors</p>
-    <h1>Who wrote the guides</h1>
+    <h1>The people behind the guides</h1>
     <p class="lede">Every guide is written by trainees and reviewed by IR faculty. Pick a name to see their guides and copy citations for them.</p>
   </div>
   <ul class="contrib-index">{rows}</ul>

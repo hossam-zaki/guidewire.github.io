@@ -141,7 +141,7 @@ class BuiltSite(unittest.TestCase):
         self.assertIn("Placeholder Drainage Guide", page)
         self.assertIn("Placeholder Guide With Eight Authors", page)
         self.assertNotIn("Placeholder Biopsy Guide", page)
-        self.assertIn("Author of 2 guidewIRe procedure guides.", page)
+        self.assertIn("Contributor to 2 guidewIRe procedure guides.", page)
         data = json.loads(html.unescape(re.search(r'data-cite-all="([^"]*)"', page).group(1)))
         self.assertEqual([g["t"] for g in data], ["Placeholder Drainage Guide", "Placeholder Guide With Eight Authors"])
         self.assertEqual(data[0]["u"], "https://guidewireapp.com/articles/test-drainage/")
@@ -149,7 +149,7 @@ class BuiltSite(unittest.TestCase):
 
     def test_one_guide_wording(self):
         page = self.read("contributors/casey-one/index.html")
-        self.assertIn("Author of 1 guidewIRe procedure guide.", page)
+        self.assertIn("Contributor to 1 guidewIRe procedure guide.", page)
         self.assertIn("Copy citation<", page)
 
     def test_no_claims_beyond_the_guides(self):

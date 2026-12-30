@@ -18,7 +18,8 @@
   // The last word is taken as the surname, so a two-word surname written with a space ("Maria Garcia
   // Reyes") comes out as "Reyes MG". The panel shows the text so it can be checked before use.
   function amaName(name) {
-    var words = String(name || "").replace(/,/g, " ").trim().split(/\s+/).filter(Boolean);
+    // A quoted nickname isn't part of the citation: John “Fritz” Angle -> "Angle J".
+    var words = String(name || "").replace(/["“”][^"“”]*["“”]/g, " ").replace(/,/g, " ").trim().split(/\s+/).filter(Boolean);
     if (!words.length) return "";
     var suffix = "";
     if (words.length > 2 && SUFFIX.test(words[words.length - 1])) suffix = " " + words.pop().replace(/\.$/, "");
