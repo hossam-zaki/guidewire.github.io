@@ -64,7 +64,7 @@
   if (typeof document === "undefined") return;
 
   // Copy text; on a page where the clipboard is blocked, select the text so the reader can copy it.
-  function copy(text, status, selectEl) {
+  function copy(text, status, selectEl, done) {
     function fallback() {
       if (selectEl && G.getSelection) {
         var r = document.createRange();
@@ -73,10 +73,10 @@
         sel.removeAllRanges();
         sel.addRange(r);
       }
-      status.textContent = "Copying is blocked here. The citation is selected: press Ctrl+C or ⌘C to copy it.";
+      status.textContent = "Copying is blocked here. The text is selected: press Ctrl+C or ⌘C to copy it.";
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { status.textContent = "Copied. Paste it into your CV or reference list."; }, fallback);
+      navigator.clipboard.writeText(text).then(function () { status.textContent = done || "Copied. Paste it into your CV or reference list."; }, fallback);
     } else {
       fallback();
     }
@@ -137,7 +137,8 @@
     });
     box.hidden = false;
     box.querySelector("[data-cite-copy-all]").addEventListener("click", function () {
-      copy(lines.join("\n"), status, list);
+      copy(lines.join("\n"), status, list, lines.length === 1 ? null
+        : "Copied all " + lines.length + " citations, one per line.");
     });
   });
 })();

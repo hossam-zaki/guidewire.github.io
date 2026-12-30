@@ -104,6 +104,7 @@ const today = (() => {
   eq("first citation", items[0], want);
   d.querySelector("[data-cite-copy-all]").click(); await tick();
   eq("copy all: one per line", w.copied, [items.join("\n")]);
+  eq("copy all: says how many", d.querySelector(".cite-all .cite-status").textContent, "Copied all 3 citations, one per line.");
   eq("guide cards listed", [...d.querySelectorAll(".cards .card h3")].map((h) => h.textContent),
      ["Placeholder Drainage Guide", "Placeholder Embolization Guide", "Placeholder Guide With Eight Authors"]);
 
