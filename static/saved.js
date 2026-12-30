@@ -218,6 +218,7 @@
     var last = "";  // the section seen at the last scroll
     // Saved or removed in another tab, or back from the back-forward cache: show what's stored now.
     var refresh = function () {
+      clearTimeout(settle);  // a place about to be recorded must not undo a Clear
       paint();
       if (hint && !isSaved(load(), guide.s)) hint.hidden = true;
       last = "";  // the lists may have changed: look at the section again on the next scroll
@@ -276,7 +277,7 @@
         last = id;
         // The page may glide past other sections on its way there: they don't count.
         clearTimeout(jumping);
-        jumping = setTimeout(function () { jumping = 0; }, 1200);
+        jumping = setTimeout(function () { jumping = 0; measure(); }, 1200);  // then see where they are
       }
     });
   }

@@ -128,7 +128,15 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   eq("guide: section link from the contents counts", data(g).recent[0].sec, "post");
   scrollTo(g, "references"); await flush(g);
   eq("guide: sections passed on the way there don't", data(g).recent[0].sec, "post");
+  scrollTo(g, "equipment"); await flush(g); await pause(); await pause();
+  eq("guide: going elsewhere right after a link counts once settled", data(g).recent[0].sec, "equipment");
+  scrollTo(g, "workup"); await flush(g);
+  const kept = data(g).recent;
+  g.localStorage.setItem("gw-guides", JSON.stringify({ saved: data(g).saved, recent: [] }));
+  g.dispatchEvent(new g.StorageEvent("storage", { key: "gw-guides" }));
   await pause();
+  eq("guide: Clear in another tab stays cleared without scrolling", data(g).recent, []);
+  g.localStorage.setItem("gw-guides", JSON.stringify({ saved: data(g).saved, recent: kept }));
   // a phone on its side: a section link stops its heading 160px down, below a third of the screen
   const tall = g.innerHeight;
   g.innerHeight = 390;
