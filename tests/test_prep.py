@@ -40,7 +40,7 @@ class RenderList(unittest.TestCase):
         self.assertIn('<li class="list-label">Medications:</li>', html)
         self.assertIn('<li data-grouped class="callout callout-pearl"><strong>Pearl:</strong>', html)
         # the box is the item's first child, so prep.js can find the item it belongs to
-        self.assertIn('<li data-grouped><input type="checkbox" class="pc-box" data-check="' + ids[1] + '"', html)
+        self.assertIn('<li data-grouped><input type="checkbox" class="pc-box" autocomplete="off" data-check="' + ids[1] + '"', html)
 
     def test_ids_follow_the_text_not_the_position(self):
         ids = lambda items: re.findall(r'data-check="([^"]+)"', build.render_list(items, check="equipment"))
@@ -178,7 +178,7 @@ class BuiltSite(unittest.TestCase):
         self.assertTrue((build.OUT / "assets" / "prep.css").exists())
 
     def test_tick_box_ids(self):
-        ids = re.findall(r'class="pc-box" data-check="([^"]+)"', self.html("articles/uae/prep"))
+        ids = re.findall(r'class="pc-box" autocomplete="off" data-check="([^"]+)"', self.html("articles/uae/prep"))
         self.assertEqual(len(ids), len(set(ids)), "tick box ids must be unique on the page")
         # 3 workup to-dos per level (a label and a Pearl get none) and 3 equipment items (one label)
         for prefix in ("workup-hy-", "workup-student-", "workup-clinician-", "equipment-"):

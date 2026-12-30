@@ -290,7 +290,7 @@ def render_list(items: list, cls: str = "", ordered: bool = False, check: str = 
                 key = hashlib.sha1(f"{heading}\n{t}".encode("utf-8")).hexdigest()[:8]
                 ids.append(key)
                 key += f"-{ids.count(key)}" if ids.count(key) > 1 else ""  # the same line twice in one list
-                box = (f'<input type="checkbox" class="pc-box" data-check="{e(check)}-{key}" '
+                box = (f'<input type="checkbox" class="pc-box" autocomplete="off" data-check="{e(check)}-{key}" '
                        f'aria-label="{e(plain(t, 2000))}">')
                 li = re.sub(r"^<li([^>]*)>", lambda m: f"<li{m.group(1)}>{box}", li, count=1)
             out.append(li.replace("<li", '<li data-grouped', 1) if grouped else li)

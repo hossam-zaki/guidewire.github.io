@@ -161,8 +161,9 @@
         newDay(null);
         restore();
       });
-      // Back to a sheet the browser had kept in memory.
-      window.addEventListener("pageshow", function (ev) { if (ev.persisted) { newDay(null); restore(); } });
+      // Coming back with Back: the page may have been kept in memory, or reloaded with the browser's
+      // own remembered ticks put back after this script ran. What's stored wins either way.
+      window.addEventListener("pageshow", function () { newDay(null); if (keeps) restore(); });
       window.addEventListener("beforeprint", function () { if (newDay(null)) restore(); });
       // Left on screen past midnight: clear yesterday's ticks without waiting for a tap.
       if (window.setInterval) window.setInterval(function () { if (newDay(null)) restore(); }, 30000);

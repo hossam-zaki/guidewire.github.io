@@ -222,6 +222,10 @@ eq("today() pads month and day", P.today(new Date(2027, 0, 5)), "2027-01-05");
   s.setItem("gw-prep:uae", JSON.stringify({ d: "2026-12-26", c: ["workup-hy-1", "equipment-1", "workup-hy-2"] }));  // not announced yet
   b.pg.box("student").click();
   eq("ticking keeps a tick another tab has just stored", saved(s).c, ["workup-hy-1", "workup-hy-2", "equipment-1", "workup-student-1"]);
+  b.pg.box("imaging").checked = true;
+  s.setItem("gw-prep:uae", JSON.stringify({ d: "2026-12-26", c: ["workup-hy-1", "equipment-1"] }));
+  b.fire("pageshow", { persisted: false });
+  eq("ticks the browser put back on its own give way to what's stored", ["labs", "imaging", "sheath"].map((k) => b.pg.box(k).checked), [true, false, true]);
   b.fire("storage", { key: "gw-level" });
   eq("other keys are ignored", b.pg.box("sheath").checked, true);
   a.wait();
