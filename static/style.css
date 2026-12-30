@@ -937,6 +937,7 @@ main:focus { outline: none; }
 
 @media print {
   @page { margin: 16mm 14mm; }
+  :root { color-scheme: light; }  /* or the page margins print black when backgrounds are on */
   html, body { background: #fff !important; color: #000 !important; }
   body { font-size: 11pt; line-height: 1.45; }
   .rise { animation: none !important; opacity: 1 !important; transform: none !important; }
