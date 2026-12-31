@@ -24,6 +24,11 @@ eq("CIRSE: TIPS apixaban restart", P.guidance(DATA, "tips", "apixaban", "cirse")
 eq("CIRSE: no antiplatelet guidance", P.guidance(DATA, "tips", "clopidogrel", "cirse"), null);
 eq("CIRSE: unclassified gives both", P.guidance(DATA, "cdt", "warfarin", "cirse").length, 2);
 eq("unknown ids give null", P.guidance(DATA, "nope", "apixaban"), null);
+eq("every threshold on one line is named, units kept",
+  P.labLine([["INR", DATA.risk.low.inr], ["Platelets", DATA.risk.low.platelets]]),
+  "INR: correct to within 2.0-3.0. Platelets: transfuse if under 20 x10^9/L.");
+eq("CIRSE line keeps g/L", P.labLine([["INR", DATA.cirse.risk.low.inr], ["Hb", DATA.cirse.risk.low.hb]]),
+  "INR: under 2.0 if on a vitamin K antagonist. Hb: over 70 g/L if asymptomatic.");
 
 // Unverified values must never be returned.
 const copy = JSON.parse(JSON.stringify(DATA));

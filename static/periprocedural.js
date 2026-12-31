@@ -61,7 +61,13 @@
     });
   }
 
-  G.GWPeri = { norm: norm, search: search, byId: byId, guidance: guidance, part: part };
+  /* Several lab thresholds on one line, each named. Only the first letter is
+     lowered, so units such as x10^9/L keep their capitals. */
+  function labLine(pairs) {
+    return pairs.map(function (p) { return p[0] + ": " + p[1].charAt(0).toLowerCase() + p[1].slice(1); }).join(" ");
+  }
+
+  G.GWPeri = { norm: norm, search: search, byId: byId, guidance: guidance, part: part, labLine: labLine };
 
   if (!root) return;
 
@@ -98,7 +104,7 @@
     var c = p.cirse, C = DATA.cirse;
     if (!shown(c) || !shown(C)) return "";
     var r = C.risk[c.risk] || C.risk.unclassified;
-    var lv = function (k) { var x = C.risk[k]; return "INR " + x.inr.charAt(0).toLowerCase() + x.inr.slice(1) + " Platelets: " + x.platelets.toLowerCase() + " Hb: " + x.hb.toLowerCase(); };
+    var lv = function (k) { var x = C.risk[k]; return labLine([["INR", x.inr], ["Platelets", x.platelets], ["Hb", x.hb]]); };
     var body = c.risk === "unclassified" ?
       row("If low risk", lv("low")) + row("If moderate or high", lv("high")) :
       row("INR", r.inr) + row("Platelets", r.platelets) + row("Hb", r.hb);
@@ -113,8 +119,8 @@
     var body = '<dl class="peri-dl">' + row("Labs", r.screening) + row("INR", r.inr) + row("Platelets", r.platelets) + "</dl>";
     if (b.risk === "unclassified") {
       body = '<dl class="peri-dl">' +
-        row("If low risk", DATA.risk.low.inr + " Platelets: " + DATA.risk.low.platelets.toLowerCase()) +
-        row("If high risk", DATA.risk.high.inr + " Platelets: " + DATA.risk.high.platelets.toLowerCase()) + "</dl>";
+        row("If low risk", labLine([["INR", DATA.risk.low.inr], ["Platelets", DATA.risk.low.platelets]])) +
+        row("If high risk", labLine([["INR", DATA.risk.high.inr], ["Platelets", DATA.risk.high.platelets]])) + "</dl>";
     }
     var lv = DATA.liver;
     var liver = shown(lv) ? '<details class="peri-more"><summary>Chronic liver disease thresholds</summary><dl class="peri-dl">' +
