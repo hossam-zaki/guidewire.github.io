@@ -88,14 +88,17 @@ eq("mailto body", q.get("body").split("\n"), [
   "Mention the 6 Fr sheath & dilator."]);
 const long = E.mailto("a@b.co", { guideTitle: "T", section: "other", suggestion: "y".repeat(5000) });
 const longBody = new URLSearchParams(long.split("?")[1]).get("body");
-eq("long mail shortened", longBody.length < 1900, true);
+eq("long mail link fits", long.length <= 1900, true);
+const symbols = E.mailto("a@b.co", { guideTitle: "T", section: "other", suggestion: "\u2265 5 mm, \u03b2 40\u00b0. ".repeat(100) });
+eq("symbols count at their size in the link", [symbols.length <= 1900, symbols.length > 1800], [true, true]);
+eq("a short one isn't cut", E.mailto("a@b.co", { guideTitle: "T", section: "other", suggestion: "Short one." }).includes("Cut%20short"), false);
 eq("long mail says it was cut", longBody.endsWith("[Cut short here. Please paste the full text from the form.]"), true);
 const longDraft = { guideTitle: "T", section: "other", suggestion: "y".repeat(3000), source: "PMID 123" };
-eq("full text keeps everything", [E.mailTooLong(longDraft), E.mailText(longDraft).includes("y".repeat(3000)), E.mailText(longDraft).includes("PMID 123")], [true, true, true]);
+eq("full text keeps everything", [E.mailText(longDraft).includes("y".repeat(3000)), E.mailText(longDraft).includes("PMID 123")], [true, true]);
 
 // An emoji sitting right on the cut is dropped whole: half of one makes encodeURIComponent throw.
 let cutMail = "";
-for (let i = 1690; i < 1810; i++) {
+for (let i = 1300; i < 1900; i++) {
   try { cutMail = E.mailto("a@b.co", { guideTitle: "T", section: "other", suggestion: "y".repeat(i) + "\u{1F600}".repeat(60) }); }
   catch (err) { cutMail = "threw at " + i; break; }
 }

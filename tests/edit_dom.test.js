@@ -155,13 +155,17 @@ const isOpen = (dlg) => dlg.open || dlg.hasAttribute("open");
   eq("email goes to the contact address", mail && mail.href.split("?")[0], "mailto:team@guidewireapp.com");
   eq("nothing remembered on failure", w.localStorage.getItem("gw-edit-sent"), null);
 
-  // a long one: the email is cut, so the full text can be copied
+  // edited after it failed: the email and the copied text are the new version, in full when copied
   let copied = "";
   Object.defineProperty(w.navigator, "clipboard", { value: { writeText: (t) => { copied = t; return Promise.resolve(); } } });
-  eq("short one has nothing to copy", S.querySelector(".edit-copy"), null);
   F.elements.suggestion.value = "z".repeat(3000);
   F.elements.source.value = "PMID 456";
-  F.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick(); await tick();
+  F.elements.section.value = "technique";
+  const link = S.querySelector("a");
+  link.addEventListener("click", (ev) => ev.preventDefault());
+  link.click();
+  eq("email carries changes made since it failed", [link.href.includes("zzz"), link.href.includes("PMID%20456"), link.href.includes("Technique")],
+    [true, true, true]);
   S.querySelector(".edit-copy").click(); await tick();
   eq("full text copied", [copied.includes("z".repeat(3000)), copied.includes("Source: PMID 456")], [true, true]);
 

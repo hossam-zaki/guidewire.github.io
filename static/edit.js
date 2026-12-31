@@ -20,7 +20,7 @@
 
   var LIMITS = {
     suggestionMin: 10, suggestion: 3000, source: 500, quote: 500, email: 253,
-    links: 3, gapMs: 30 * 1000, perHour: 5, minOpenMs: 3000, mail: 1800, sendMs: 20 * 1000,
+    links: 3, gapMs: 30 * 1000, perHour: 5, minOpenMs: 3000, mail: 1900, sendMs: 20 * 1000,
   };
   var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   var STORE = "gw-edit-sent";
@@ -110,18 +110,23 @@
     return lines.join("\n");
   }
 
-  // Mail apps limit how long a link can be, so a long suggestion is cut and says so in the email. The
-  // form then also offers the full text to copy.
-  function mailTooLong(d) { return mailText(d).length > LIMITS.mail; }
+  // Mail apps limit how long a link can be, and a symbol such as ≥ takes nine characters in one. So the
+  // finished link is what's measured, and an email that had to be cut says so.
   function mailto(contact, d) {
-    var body = mailText(d);
-    if (body.length > LIMITS.mail) body = cut(body, LIMITS.mail) + "\u2026\n\n[Cut short here. Please paste the full text from the form.]";
-    return "mailto:" + contact + "?subject=" + encodeURIComponent("Suggested edit: " + d.guideTitle)
-      + "&body=" + encodeURIComponent(body);
+    var start = "mailto:" + contact + "?subject=" + encodeURIComponent("Suggested edit: " + d.guideTitle) + "&body=";
+    var text = mailText(d), link = start + encodeURIComponent(text);
+    if (link.length <= LIMITS.mail) return link;
+    var end = encodeURIComponent("\u2026\n\n[Cut short here. Please paste the full text from the form.]");
+    var lo = 0, hi = text.length; // the longest start of the text that still fits
+    while (lo < hi) {
+      var mid = Math.ceil((lo + hi) / 2);
+      if ((start + encodeURIComponent(cut(text, mid)) + end).length <= LIMITS.mail) lo = mid; else hi = mid - 1;
+    }
+    return start + encodeURIComponent(cut(text, lo)) + end;
   }
 
   G.GWEdit = { LIMITS: LIMITS, validate: validate, rateCheck: rateCheck, payload: payload, mailto: mailto,
-               mailText: mailText, mailTooLong: mailTooLong, countLinks: countLinks };
+               mailText: mailText, countLinks: countLinks };
 
   if (typeof document === "undefined") return;
 
@@ -311,45 +316,52 @@
     if (dialog.open || dialog.hasAttribute("open")) dialog.querySelector("[data-edit-done-title]").focus();
   }
 
-  // Saving failed: say so, and offer the same text as an email. The form keeps what the reader wrote.
-  function offerEmail(data) {
+  function formData() {
+    return {
+      guide: guide, guideTitle: title, section: select.value, level: currentLevel().id, quote: quote,
+      suggestion: f.suggestion.value, source: f.source.value, email: f.email.value.trim(), from: from,
+    };
+  }
+
+  // Saving failed: say so, and offer the same text as an email or to copy. The form keeps what the reader
+  // wrote, and both are made again when used, so they carry any changes since.
+  function offerEmail() {
     setStatus("", "error");
     var say = function (text) { status.appendChild(document.createTextNode(text)); };
     say("We couldn\u2019t send it just now. ");
     if (!contact) { say("Please try again in a moment."); return; }
-    var lvl = currentLevel(), mail = {
-      guideTitle: title, url: canon.href, section: data.section, sectionLabel: labels[data.section],
-      level: data.level, levelLabel: lvl.label, quote: data.quote, suggestion: data.suggestion, source: data.source,
+    var mail = function () {
+      var d = formData();
+      d.url = canon.href;
+      d.sectionLabel = labels[d.section];
+      d.levelLabel = currentLevel().label;
+      return d;
     };
     var a = document.createElement("a");
-    a.href = mailto(contact, mail);
+    a.href = mailto(contact, mail());
     a.textContent = "Email it to us instead";
+    a.addEventListener("click", function () { a.href = mailto(contact, mail()); });
     status.appendChild(a);
-    say(", or try again in a moment.");
-    if (!mailTooLong(mail)) return;
-    say(" It\u2019s too long to fit in the email link, so ");
-    var b = document.createElement("button"), text = mailText(mail);
+    say(", ");
+    var b = document.createElement("button");
     b.type = "button";
     b.className = "edit-copy";
     b.textContent = "copy the full text";
     status.appendChild(b);
-    say(" and paste it into the email.");
+    say(", or try again in a moment.");
     var note = document.createElement("span");
     status.appendChild(note);
     var failed = function () { note.textContent = " Copying is blocked here, so please copy it from the box above."; };
     b.addEventListener("click", function () {
       if (!navigator.clipboard || !navigator.clipboard.writeText) { failed(); return; }
-      navigator.clipboard.writeText(text).then(function () { note.textContent = " Copied."; }, failed);
+      navigator.clipboard.writeText(mailText(mail())).then(function () { note.textContent = " Copied."; }, failed);
     });
   }
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (sending) return;
-    var data = {
-      guide: guide, guideTitle: title, section: select.value, level: currentLevel().id, quote: quote,
-      suggestion: f.suggestion.value, source: f.source.value, email: f.email.value.trim(), from: from,
-    };
+    var data = formData();
     var check = validate(data);
     if (!check.ok) { setStatus(check.message, "error"); f[check.field].focus(); return; }
     if (Date.now() - openedAt < LIMITS.minOpenMs) {
@@ -357,7 +369,7 @@
       return;
     }
     // Bot trap: save nothing. Autofill could fill it for a real reader, so they get the email offer, not a thank-you.
-    if (String(f.website.value || "").trim()) { offerEmail(data); return; }
+    if (String(f.website.value || "").trim()) { offerEmail(); return; }
     var rate = rateCheck(readTimes(), Date.now());
     if (!rate.ok) { setStatus(rate.message, "error"); return; }
     setSending(true);
@@ -370,7 +382,7 @@
       track("edit_suggestion", { section: data.section, level: data.level });
     } catch (err) {
       setSending(false);
-      offerEmail(data);
+      offerEmail();
     }
   });
 })();
