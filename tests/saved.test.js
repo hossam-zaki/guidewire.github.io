@@ -18,6 +18,8 @@ const slugs = (arr) => arr.map((x) => x.s);
 // Stored data is whatever the browser has: never trust its shape.
 eq("nothing stored", G.normalize(null), { saved: [], recent: [] });
 eq("junk stored", G.normalize({ saved: "x", recent: [1, null, {}] }), { saved: [], recent: [] });
+eq("one odd entry doesn't take the good ones with it",
+  slugs(G.normalize({ saved: [{ s: "bad", n: { toString: null } }, { s: "b2", n: "B", t: { valueOf: null } }, { s: "uae", n: "U" }] }).saved), ["b2", "uae"]);
 eq("bad slug dropped", G.normalize({ saved: [{ s: "../x", n: "X" }, { s: "<b>", n: "Y" }] }).saved, []);
 eq("unnamed entry dropped", G.normalize({ saved: [{ s: "uae" }] }).saved, []);
 eq("bad color dropped", G.normalize({ saved: [{ s: "uae", n: "U", k: "red;background:url(x)" }] }).saved[0].k, undefined);

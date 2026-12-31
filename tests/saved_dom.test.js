@@ -137,6 +137,13 @@ const NOW = new Date(2026, 11, 27, 21, 0).getTime();
   await pause();
   eq("guide: Clear in another tab stays cleared without scrolling", data(g).recent, []);
   g.localStorage.setItem("gw-guides", JSON.stringify({ saved: data(g).saved, recent: kept }));
+  scrollTo(g, "technique");
+  g.dispatchEvent(new g.HashChangeEvent("hashchange"));
+  g.localStorage.setItem("gw-guides", JSON.stringify({ saved: data(g).saved, recent: [] }));
+  g.dispatchEvent(new g.StorageEvent("storage", { key: "gw-guides" }));
+  await pause(); await pause();
+  eq("guide: Clear just after a section link stays cleared", data(g).recent, []);
+  g.localStorage.setItem("gw-guides", JSON.stringify({ saved: data(g).saved, recent: kept }));
   // a phone on its side: a section link stops its heading 160px down, below a third of the screen
   const tall = g.innerHeight;
   g.innerHeight = 390;

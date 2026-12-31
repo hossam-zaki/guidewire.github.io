@@ -19,13 +19,18 @@
   var SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/;
   var COLOR = /^#[0-9a-fA-F]{3,8}$/;
   var DAY = 86400000;
+  var JUMP = 1200;  // ms a section link may take to glide there
   var BACK_PAUSE = 1500;  // ms at an earlier section before it becomes the reader's place
 
+  // Text or a number as text, anything else as "": converting an odd object can throw, and one bad
+  // entry must not take the good ones with it.
+  function text(v) { return typeof v === "string" || typeof v === "number" ? String(v) : ""; }
+
   function clean(x) {
-    if (!x || typeof x !== "object" || !SLUG.test(String(x.s || ""))) return null;
-    var out = { s: String(x.s), n: String(x.n || "").slice(0, 200), c: String(x.c || "").slice(0, 60), t: Number(x.t) || 0 };
-    if (COLOR.test(String(x.k || ""))) out.k = String(x.k);
-    if (Object.prototype.hasOwnProperty.call(SECTIONS, x.sec)) out.sec = x.sec;
+    if (!x || typeof x !== "object" || !SLUG.test(text(x.s))) return null;
+    var out = { s: text(x.s), n: text(x.n).slice(0, 200), c: text(x.c).slice(0, 60), t: Number(text(x.t)) || 0 };
+    if (COLOR.test(text(x.k))) out.k = text(x.k);
+    if (typeof x.sec === "string" && Object.prototype.hasOwnProperty.call(SECTIONS, x.sec)) out.sec = x.sec;
     return out.n ? out : null;
   }
 
@@ -219,6 +224,10 @@
     // Saved or removed in another tab, or back from the back-forward cache: show what's stored now.
     var refresh = function () {
       clearTimeout(settle);  // a place about to be recorded must not undo a Clear
+      if (jumping) {  // nor the end of a section link's glide: let it finish without recording
+        clearTimeout(jumping);
+        jumping = setTimeout(function () { jumping = 0; }, JUMP);
+      }
       paint();
       if (hint && !isSaved(load(), guide.s)) hint.hidden = true;
       last = "";  // the lists may have changed: look at the section again on the next scroll
@@ -277,7 +286,7 @@
         last = id;
         // The page may glide past other sections on its way there: they don't count.
         clearTimeout(jumping);
-        jumping = setTimeout(function () { jumping = 0; measure(); }, 1200);  // then see where they are
+        jumping = setTimeout(function () { jumping = 0; measure(); }, JUMP);  // then see where they are
       }
     });
   }

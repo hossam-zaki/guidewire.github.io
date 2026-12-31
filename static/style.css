@@ -997,6 +997,8 @@ main:focus { outline: none; }
   .site-header, .skip-link, .level-bar, .toc, .toc-menu, .article-cta, .article-cta + p, .signup, .site-footer, .search-btn,
   .gw-search, .lightbox, #videos, .overview-video, .crumbs, .stepwise-cta, .peri-cta, .figure-media::after { display: none !important; }
   .rehearse, .rh-cover, .rh-grade { display: none !important; }
+  .your-guides-root, .guide-save, .guide-save-hint { display: none !important; }
+  body:has(.level-bar)::before { display: none !important; }  /* the strip above the sticky bar would cover the title */
   .prose ol.steps > li.rh-covered > .rh-body { display: contents !important; }
   .wrap, .article-grid { display: block !important; max-width: none !important; padding: 0 !important; }
   .prose { max-width: none; }
