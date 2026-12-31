@@ -88,5 +88,15 @@ eq("mailto body", q.get("body").split("\n"), [
 const long = E.mailto("a@b.co", { guideTitle: "T", section: "other", suggestion: "y".repeat(5000) });
 eq("long mail shortened", new URLSearchParams(long.split("?")[1]).get("body").length <= 1801, true);
 
+// An emoji sitting right on the cut is dropped whole: half of one makes encodeURIComponent throw.
+let cutMail = "";
+for (let i = 1690; i < 1810; i++) {
+  try { cutMail = E.mailto("a@b.co", { guideTitle: "T", section: "other", suggestion: "y".repeat(i) + "\u{1F600}".repeat(60) }); }
+  catch (err) { cutMail = "threw at " + i; break; }
+}
+eq("emoji on the mail cut", cutMail.startsWith("mailto:a@b.co?"), true);
+const cutDoc = E.payload({ guide: "g", quote: "y".repeat(499) + "\u{1F600}" }, new Date(0)).fields.quote.stringValue;
+eq("emoji on the quote cut", cutDoc, "y".repeat(499));
+
 if (fails) { console.log(fails + " failed"); process.exit(1); }
 console.log("all passed");

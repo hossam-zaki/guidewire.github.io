@@ -176,6 +176,18 @@ The IR reading list (43 seminal papers, plus new JVIR and CVIR papers) and a wee
 both, sent by `.github/workflows/newsletter.yml`. Code, data and the launch checklist are in
 [`reading/README.md`](reading/README.md). Check it with `python3 tests/test_reading.py`.
 
+## Your guides (saved and recently read)
+
+Every guide has a Save button (in the sticky reading-level bar, and under the
+title on phones). The home and Articles pages show a "Your guides" panel with the
+saved guides and the last six read, each linking back to the section the reader
+reached ("Continue at Technique"). It all lives in `static/saved.js` and the
+browser's localStorage (`gw-guides`); nothing is sent anywhere, and the privacy
+page says so. With storage blocked, neither the button nor the panel appears.
+Check it with `python3 -m unittest tests.test_saved`, `node tests/saved.test.js`
+and, with jsdom installed (`npm install --no-save jsdom`),
+`node tests/saved_dom.test.js`.
+
 ## Email sign-ups
 
 The forms write to the Firestore collection `waitlist` in `guidewire-d3be6`,

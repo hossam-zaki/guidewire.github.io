@@ -61,7 +61,18 @@
     });
   }
 
-  G.GWPeri = { norm: norm, search: search, byId: byId, guidance: guidance, part: part };
+  /* Several lab thresholds on one line, each named. Only the first letter is
+     lowered, so units such as x10^9/L keep their capitals. */
+  function labLine(pairs) {
+    return pairs.map(function (p) { return p[0] + ": " + p[1].charAt(0).toLowerCase() + p[1].slice(1); }).join(" ");
+  }
+
+  /* A range such as 2.0-3.0 must not wrap at its hyphen: half a range misreads. Takes escaped text. */
+  function keepRanges(html) {
+    return html.replace(/\d+(?:\.\d+)?-\d+(?:\.\d+)?/g, '<span class="nb">$&</span>');
+  }
+
+  G.GWPeri = { norm: norm, search: search, byId: byId, guidance: guidance, part: part, labLine: labLine, keepRanges: keepRanges };
 
   if (!root) return;
 
@@ -83,8 +94,10 @@
       esc(s.short) + "</a>, " + esc(src.loc) + ". " + esc(s.cite) + ".</p>";
   }
 
+  function txt(s) { return keepRanges(esc(s)); }
+
   function row(label, text) {
-    return text ? '<div class="peri-row"><dt>' + esc(label) + "</dt><dd>" + esc(text) + "</dd></div>" : "";
+    return text ? '<div class="peri-row"><dt>' + esc(label) + "</dt><dd>" + txt(text) + "</dd></div>" : "";
   }
 
   var ROUTINE = {
@@ -98,14 +111,14 @@
     var c = p.cirse, C = DATA.cirse;
     if (!shown(c) || !shown(C)) return "";
     var r = C.risk[c.risk] || C.risk.unclassified;
-    var lv = function (k) { var x = C.risk[k]; return "INR " + x.inr.charAt(0).toLowerCase() + x.inr.slice(1) + " Platelets: " + x.platelets.toLowerCase() + " Hb: " + x.hb.toLowerCase(); };
+    var lv = function (k) { var x = C.risk[k]; return labLine([["INR", x.inr], ["Platelets", x.platelets], ["Hb", x.hb]]); };
     var body = c.risk === "unclassified" ?
       row("If low risk", lv("low")) + row("If moderate or high", lv("high")) :
       row("INR", r.inr) + row("Platelets", r.platelets) + row("Hb", r.hb);
     return '<div class="peri-col">' + soc("CIRSE 2021") +
       '<p><span class="peri-badge" data-risk="' + esc(c.risk) + '">' + esc(r.label) + "</span></p>" +
       '<dl class="peri-dl">' + row("Labs", C.screening) + body + "</dl>" +
-      (c.note ? '<p class="peri-note">' + esc(c.note) + "</p>" : "") + source(c.src) + source(C.screeningSrc) + "</div>";
+      (c.note ? '<p class="peri-note">' + txt(c.note) + "</p>" : "") + source(c.src) + source(C.screeningSrc) + "</div>";
   }
 
   function bleedingCard(p) {
@@ -113,17 +126,17 @@
     var body = '<dl class="peri-dl">' + row("Labs", r.screening) + row("INR", r.inr) + row("Platelets", r.platelets) + "</dl>";
     if (b.risk === "unclassified") {
       body = '<dl class="peri-dl">' +
-        row("If low risk", DATA.risk.low.inr + " Platelets: " + DATA.risk.low.platelets.toLowerCase()) +
-        row("If high risk", DATA.risk.high.inr + " Platelets: " + DATA.risk.high.platelets.toLowerCase()) + "</dl>";
+        row("If low risk", labLine([["INR", DATA.risk.low.inr], ["Platelets", DATA.risk.low.platelets]])) +
+        row("If high risk", labLine([["INR", DATA.risk.high.inr], ["Platelets", DATA.risk.high.platelets]])) + "</dl>";
     }
     var lv = DATA.liver;
     var liver = shown(lv) ? '<details class="peri-more"><summary>Chronic liver disease thresholds</summary><dl class="peri-dl">' +
       row("Low risk", "INR: " + lv.low.inr + " Platelets: " + lv.low.platelets + " Fibrinogen: " + lv.low.fibrinogen) +
       row("High risk", "INR: " + lv.high.inr + " Platelets: " + lv.high.platelets + " Fibrinogen: " + lv.high.fibrinogen) +
-      "</dl><p class=\"muted peri-note\">" + esc(lv.note) + "</p>" + source(lv.src) + "</details>" : "";
+      "</dl><p class=\"muted peri-note\">" + txt(lv.note) + "</p>" + source(lv.src) + "</details>" : "";
     return '<section class="peri-card"><h3>Bleeding risk</h3><div class="peri-two">' +
       '<div class="peri-col">' + soc("SIR 2019") + '<p><span class="peri-badge" data-risk="' + esc(b.risk) + '">' + esc(r.label) + "</span></p>" +
-      body + (b.note ? '<p class="peri-note">' + esc(b.note) + "</p>" : "") + liver + source(b.src) + "</div>" +
+      body + (b.note ? '<p class="peri-note">' + txt(b.note) + "</p>" : "") + liver + source(b.src) + "</div>" +
       cirseBleeding(p) + "</div></section>";
   }
 
@@ -155,13 +168,13 @@
     var g = guidance(DATA, p.id, state.drug), d = byId(DATA.drugs, state.drug);
     if (!g) return "";
     var sir = '<div class="peri-col">' + soc("SIR 2019") + holds(g) +
-      (d.reversal ? '<p class="peri-note">Reversal: ' + esc(d.reversal) + "</p>" : "") +
-      (d.note ? '<p class="peri-note">' + esc(d.note) + "</p>" : "") + source(d.src) + "</div>";
+      (d.reversal ? '<p class="peri-note">Reversal: ' + txt(d.reversal) + "</p>" : "") +
+      (d.note ? '<p class="peri-note">' + txt(d.note) + "</p>" : "") + source(d.src) + "</div>";
     var cg = guidance(DATA, p.id, state.drug, "cirse"), c = d.cirse;
     var cirse = '<div class="peri-col">' + soc("CIRSE 2021") + (cg ? holds(cg) +
-      (c.reversal ? '<p class="peri-note">Reversal: ' + esc(c.reversal) + "</p>" : "") +
-      (c.note ? '<p class="peri-note">' + esc(c.note) + "</p>" : "") + source(c.src) + source(c.reversalSrc) :
-      '<p class="peri-note">' + esc(DATA.cirse.noDrug) + "</p>") + "</div>";
+      (c.reversal ? '<p class="peri-note">Reversal: ' + txt(c.reversal) + "</p>" : "") +
+      (c.note ? '<p class="peri-note">' + txt(c.note) + "</p>" : "") + source(c.src) + source(c.reversalSrc) :
+      '<p class="peri-note">' + txt(DATA.cirse.noDrug) + "</p>") + "</div>";
     return '<div class="peri-two">' + sir + cirse + "</div>";
   }
 
@@ -176,13 +189,13 @@
     var a = p.antibiotics;
     if (!shown(a)) return "";
     var r = ROUTINE[a.routine] || ["", "neutral"];
-    var list = a.other && a.other.length ? '<ul class="peri-list">' + a.other.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + "</ul>" : "";
+    var list = a.other && a.other.length ? '<ul class="peri-list">' + a.other.map(function (o) { return "<li>" + txt(o) + "</li>"; }).join("") + "</ul>" : "";
     return '<section class="peri-card"><h3>Antibiotic prophylaxis <span class="peri-badge" data-tone="' + r[1] + '">' + esc(r[0]) + "</span></h3>" +
-      '<p class="peri-lead">' + esc(a.summary) + "</p>" +
+      '<p class="peri-lead">' + txt(a.summary) + "</p>" +
       (a.first ? '<dl class="peri-dl">' + row("First choice", a.first) + "</dl>" : "") +
       (list ? '<p class="peri-label">' + (a.first ? "Other options" : "Options") + "</p>" + list : "") +
-      (a.allergy ? '<p class="peri-note">' + esc(a.allergy) + "</p>" : "") +
-      (a.note ? '<p class="peri-note">' + esc(a.note) + "</p>" : "") + source(a.src) + "</section>";
+      (a.allergy ? '<p class="peri-note">' + txt(a.allergy) + "</p>" : "") +
+      (a.note ? '<p class="peri-note">' + txt(a.note) + "</p>" : "") + source(a.src) + "</section>";
   }
 
   function procDetail(p) {
@@ -196,13 +209,13 @@
     };
     var c = d.cirse;
     var sir = '<section class="peri-card"><h3>SIR 2019</h3><div class="peri-two">' + col(d, DATA.risk, "low") + col(d, DATA.risk, "high") + "</div>" +
-      (d.reversal ? '<p class="peri-note">Reversal: ' + esc(d.reversal) + "</p>" : "") +
-      (d.note ? '<p class="peri-note">' + esc(d.note) + "</p>" : "") + source(d.src) + "</section>";
+      (d.reversal ? '<p class="peri-note">Reversal: ' + txt(d.reversal) + "</p>" : "") +
+      (d.note ? '<p class="peri-note">' + txt(d.note) + "</p>" : "") + source(d.src) + "</section>";
     var cirse = '<section class="peri-card"><h3>CIRSE 2021</h3>' + (shown(c) ?
       '<div class="peri-two">' + col(c, DATA.cirse.risk, "low") + col(c, DATA.cirse.risk, "high") + "</div>" +
-      (c.reversal ? '<p class="peri-note">Reversal: ' + esc(c.reversal) + "</p>" : "") +
-      (c.note ? '<p class="peri-note">' + esc(c.note) + "</p>" : "") + source(c.src) + source(c.reversalSrc) :
-      '<p class="peri-note">' + esc(DATA.cirse.noDrug) + "</p>") + "</section>";
+      (c.reversal ? '<p class="peri-note">Reversal: ' + txt(c.reversal) + "</p>" : "") +
+      (c.note ? '<p class="peri-note">' + txt(c.note) + "</p>" : "") + source(c.src) + source(c.reversalSrc) :
+      '<p class="peri-note">' + txt(DATA.cirse.noDrug) + "</p>") + "</section>";
     return '<h2 class="peri-title">' + esc(d.name) + '</h2><p class="muted">' + esc(d["class"]) +
       (d.terms.length ? " · " + esc(d.terms.join(", ")) : "") + "</p>" + sir + cirse +
       '<p class="peri-note">Pick a procedure to see its bleeding risk category.</p>';

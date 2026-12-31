@@ -27,6 +27,12 @@
 
   function clean(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
 
+  // The first max characters, without cutting an emoji in half (half of one can't be sent or put in a link).
+  function cut(s, max) {
+    s = String(s == null ? "" : s);
+    return s.slice(0, max).replace(/[\ud800-\udbff]$/, "");
+  }
+
   function countLinks(text) {
     var m = String(text || "").match(/(https?:\/\/|www\.)\S+/gi);
     return m ? m.length : 0;
@@ -74,7 +80,7 @@
   // d: {guide, guideTitle, section, level, quote, suggestion, source, email, from}; at: Date.
   // The document the Firestore REST API expects. Field names match the rule in config.js.
   function payload(d, at) {
-    var str = function (v, max) { return { stringValue: String(v == null ? "" : v).trim().slice(0, max) }; };
+    var str = function (v, max) { return { stringValue: cut(String(v == null ? "" : v).trim(), max) }; };
     return {
       fields: {
         guide: str(d.guide, 120),
@@ -100,7 +106,7 @@
     lines.push("", String(d.suggestion || "").trim());
     if (String(d.source || "").trim()) lines.push("", "Source: " + String(d.source).trim());
     var body = lines.join("\n");
-    if (body.length > 1800) body = body.slice(0, 1800) + "\u2026";
+    if (body.length > 1800) body = cut(body, 1800) + "\u2026";
     return "mailto:" + contact + "?subject=" + encodeURIComponent("Suggested edit: " + d.guideTitle)
       + "&body=" + encodeURIComponent(body);
   }
@@ -140,7 +146,8 @@
     + '<div class="edit-head"><h2 id="edit-title">Suggest an edit</h2>'
     + '<button type="button" class="edit-close" data-edit-close aria-label="Close">\u00d7</button></div>'
     + '<p class="muted edit-intro"><span data-edit-guide></span>, <span data-edit-level></span> version. '
-    + "The guidewIRe editors review every suggestion. Nothing on the page changes until they do.</p>"
+    + "The guidewIRe editors review every suggestion. Nothing on the page changes until they do. "
+    + "Please don\u2019t include patient details.</p>"
     + '<label>Section<select class="calc-input" name="section" required>'
     + '<option value="" disabled selected>Choose a section</option></select></label>'
     + '<div class="edit-quote" data-edit-quote hidden><div class="edit-quote-head"><span>About this text</span>'
@@ -197,7 +204,7 @@
     if (dialog.contains(sel.anchorNode)) return;
     var text = clean(sel.toString());
     var section = sectionOf(sel.anchorNode);
-    if (text && section) picked = { text: text.slice(0, LIMITS.quote), section: section, at: Date.now() };
+    if (text && section) picked = { text: cut(text, LIMITS.quote), section: section, at: Date.now() };
   });
 
   function setStatus(text, kind) { status.textContent = text; status.dataset.kind = kind || ""; }
