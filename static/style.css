@@ -619,7 +619,7 @@ a.cite:hover { text-decoration: underline; }
 .peri-badge[data-risk="high"] { background: color-mix(in srgb, var(--error) 25%, transparent); color: #e0a69f; }
 .peri-badge[data-risk="unclassified"], .peri-badge[data-tone="warn"] { background: color-mix(in srgb, var(--warning) 22%, transparent); color: #e2c48f; }
 .peri-dl { margin: 0; display: grid; gap: 8px; }
-.peri-dl .nb, .pc-dl .nb { white-space: nowrap; }
+.peri-card .nb, .pc-dl .nb { white-space: nowrap; }
 .peri-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
 @media (max-width: 480px) { .peri-row { grid-template-columns: 1fr; gap: 2px; } }
 .peri-row dt { color: var(--text-2); font-size: 14px; }

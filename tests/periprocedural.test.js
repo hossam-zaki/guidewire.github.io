@@ -29,8 +29,8 @@ eq("every threshold on one line is named, units kept",
   "INR: correct to within 2.0-3.0. Platelets: transfuse if under 20 x10^9/L.");
 eq("CIRSE line keeps g/L", P.labLine([["INR", DATA.cirse.risk.low.inr], ["Hb", DATA.cirse.risk.low.hb]]),
   "INR: under 2.0 if on a vitamin K antagonist. Hb: over 70 g/L if asymptomatic.");
-eq("ranges stay on one line", P.keepRanges("within 2.0-3.0. Stop 4-6 h, 24-48 h"),
-  'within <span class="nb">2.0-3.0</span>. Stop <span class="nb">4-6</span> h, <span class="nb">24-48</span> h');
+eq("ranges stay on one line", P.keepRanges("within 2.0-3.0. Stop 4-6 h, 24-48 h, 1.5-3 g"),
+  'within <span class="nb">2.0-3.0</span>. Stop <span class="nb">4-6</span> h, <span class="nb">24-48</span> h, <span class="nb">1.5-3</span> g');
 
 // Unverified values must never be returned.
 const copy = JSON.parse(JSON.stringify(DATA));

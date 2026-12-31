@@ -1640,7 +1640,7 @@ def liver_rows(risk: str) -> list[tuple[str, str]]:
 
 def keep_ranges(html: str) -> str:
     """Stops a range such as 2.0-3.0 wrapping at its hyphen, as static/periprocedural.js does. Takes escaped text."""
-    return re.sub(r"\d[\d.]*-\d[\d.]*\d|\d-\d", r'<span class="nb">\g<0></span>', html)
+    return re.sub(r"\d+(?:\.\d+)?-\d+(?:\.\d+)?", r'<span class="nb">\g<0></span>', html)
 
 
 def peri_summary(name: str) -> str:
