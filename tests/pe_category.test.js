@@ -103,5 +103,13 @@ const toB2 = run([...sym, ["cancer", true], ["scoreConfirmed", true], ["rv", "no
 eq("respiratory failure still counts when a C becomes a B", [toB2.result.label, toB2.result.setting.text, toB2.result.flags.map((f) => f.title), toB2.respShown], ["B2", pert, ["Respiratory findings"], true]);
 eq("no outpatient care with clot in transit", setting([...b2, ["clotInTransit", true]]), pert);
 
+const ams = run([["age", 20], ["alteredMental", true], ...b2]).result;
+eq("altered mental status in B is flagged", [ams.label, ams.setting.text, ams.flags.map((f) => f.title)], ["B2", pert, ["Recheck the hemodynamics"]]);
+
+const inc = [["cancer", true], ["presentation", "incidental"]];
+const aFlag = run([...sym, ...inc]).result;
+eq("a score answered before switching to incidental is flagged", [aFlag.label, aFlag.setting.text, aFlag.flags.map((f) => f.title)], ["A", pert, ["Check before outpatient care"]]);
+eq("the note says anticoagulation isn't possible", run([...b2, ["anticoagContraindicated", true]]).result.summary.includes("Cannot anticoagulate"), true);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);

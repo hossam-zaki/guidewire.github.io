@@ -257,6 +257,11 @@
       var next = form.querySelector('[data-f="rv"], [data-f="subsegmental"]');
       el = next && next.closest("fieldset");
     }
+    // In A and B the respiratory step goes away once it says "No compromise".
+    if (!el && field === "respiratory") {
+      var other = document.getElementById("pe-clotInTransit");
+      el = other && other.closest("fieldset");
+    }
     if (el) el.focus({ preventScroll: true });
   }
 
