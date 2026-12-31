@@ -55,12 +55,22 @@ class RenderList(unittest.TestCase):
         self.assertIn('aria-label="Check &quot;INR&quot; &lt; 1.5 - repeat if on warfarin"', html)
 
 
+def peri_words(name):
+    """The summary without the spans that keep a range on one line, so wording can be compared."""
+    return re.sub(r'<span class="nb">(.*?)</span>', r"\1", build.peri_summary(name))
+
+
 class PeriSummary(unittest.TestCase):
+    def test_ranges_stay_on_one_line(self):
+        html = build.peri_summary("Adrenal Vein Sampling")
+        for r in ("2.0-3.0", "1.5-1.8"):
+            self.assertIn(f'<span class="nb">{r}</span>', html)
+
     def test_every_linked_guide_shows_verified_sir_values(self):
         procs = {p["id"]: p for p in PERI["procedures"]}
         for guide, ids in PERI["guides"].items():
             with self.subTest(guide=guide):
-                html = build.peri_summary(guide)
+                html = peri_words(guide)
                 self.assertEqual(html.count('class="pc-peri-proc"'), len(ids))
                 for i in ids:
                     p = procs[i]
@@ -72,7 +82,7 @@ class PeriSummary(unittest.TestCase):
                         self.assertIn(build.e(p["antibiotics"]["first"]), html)
 
     def test_uae_values(self):
-        html = build.peri_summary("Uterine Artery Embolization")
+        html = peri_words("Uterine Artery Embolization")
         self.assertIn("Low bleeding risk", html)
         self.assertIn("Transfuse if under 20 x10^9/L.", html)
         self.assertIn("<dt>Antibiotics</dt><dd>Recommended. First choice: Cefazolin 1-2 g IV.", html)
@@ -81,26 +91,26 @@ class PeriSummary(unittest.TestCase):
         # Regimens, allergy line and note, word for word: an allergy drug alone would read as the whole plan.
         procs = {p["id"]: p for p in PERI["procedures"]}
         for name, ids in PERI["guides"].items():
-            html = build.peri_summary(name)
+            html = peri_words(name)
             for a in (procs[i]["antibiotics"] for i in ids):
                 for text in [*a.get("other", []), a.get("allergy", ""), a.get("note", "")]:
                     self.assertIn(build.e(text), html, name)
-        html = build.peri_summary("Acute Deep Venous Thrombosis")
+        html = peri_words("Acute Deep Venous Thrombosis")
         self.assertIn("No routine prophylaxis. Vancomycin if penicillin-allergic. "
                       "Cefazolin 1-2 g IV can be given to high-risk patients.", html)
 
     def test_both_threshold_sets_when_sir_does_not_name_the_procedure(self):
         name = next(n for n, ids in build.PERI["guides"].items() for p in build.PERI["procedures"]
                     if p["id"] in ids and p["bleeding"]["risk"] == "unclassified")
-        html = build.peri_summary(name)
+        html = peri_words(name)
         self.assertIn("<dt>If low risk</dt><dd>INR: correct to within 2.0-3.0. Platelets: transfuse if under 20 x10^9/L.</dd>", html)
         self.assertIn("<dt>If high risk</dt><dd>INR: correct to within 1.5-1.8. Platelets: transfuse if under 50 x10^9/L.</dd>", html)
 
     def test_chronic_liver_disease_thresholds(self):
-        html = build.peri_summary("Liver Ablation")
+        html = peri_words("Liver Ablation")
         self.assertIn("<dt>Chronic liver disease</dt><dd>INR: Under 2.5. Platelets: Over 30 x10^9/L. "
                       "Fibrinogen: Over 100 mg/dL. Thresholds are expert opinion. (SIR 2019 Table 4)</dd>", html)
-        low = build.peri_summary("Uterine Artery Embolization")
+        low = peri_words("Uterine Artery Embolization")
         self.assertIn("INR: Not applicable. Platelets: Over 20 x10^9/L.", low)
         self.assertNotIn("Under 2.5", low)
 
@@ -108,7 +118,7 @@ class PeriSummary(unittest.TestCase):
         peri = json.loads(json.dumps(build.PERI))
         peri["risk"]["low"]["verified"] = False
         with mock.patch.object(build, "PERI", peri):
-            html = build.peri_summary("Uterine Artery Embolization")
+            html = peri_words("Uterine Artery Embolization")
         self.assertIn("Low bleeding risk", html)
         self.assertNotIn("<dt>INR</dt>", html)
         self.assertNotIn("<dt>Platelets</dt>", html)
@@ -122,16 +132,16 @@ class PeriSummary(unittest.TestCase):
         try:
             p = next(x for x in build.PERI["procedures"] if x["id"] == "uae")
             p["antibiotics"]["verified"] = False
-            html = build.peri_summary("Uterine Artery Embolization")
+            html = peri_words("Uterine Artery Embolization")
             self.assertNotIn("Antibiotics", html)
             p["bleeding"]["verified"] = False
-            self.assertIn("isn't matched", build.peri_summary("Uterine Artery Embolization"))
+            self.assertIn("isn't matched", peri_words("Uterine Artery Embolization"))
         finally:
             build.PERI.clear()
             build.PERI.update(saved)
 
     def test_unlinked_guide_points_to_guidelines_page(self):
-        html = build.peri_summary("No Such Guide")
+        html = peri_words("No Such Guide")
         self.assertIn('href="/guidelines/"', html)
         self.assertNotIn("pc-peri-proc", html)
 

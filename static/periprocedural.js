@@ -67,7 +67,12 @@
     return pairs.map(function (p) { return p[0] + ": " + p[1].charAt(0).toLowerCase() + p[1].slice(1); }).join(" ");
   }
 
-  G.GWPeri = { norm: norm, search: search, byId: byId, guidance: guidance, part: part, labLine: labLine };
+  /* A range such as 2.0-3.0 must not wrap at its hyphen: half a range misreads. Takes escaped text. */
+  function keepRanges(html) {
+    return html.replace(/\d[\d.]*-\d[\d.]*\d|\d-\d/g, '<span class="nb">$&</span>');
+  }
+
+  G.GWPeri = { norm: norm, search: search, byId: byId, guidance: guidance, part: part, labLine: labLine, keepRanges: keepRanges };
 
   if (!root) return;
 
@@ -90,7 +95,7 @@
   }
 
   function row(label, text) {
-    return text ? '<div class="peri-row"><dt>' + esc(label) + "</dt><dd>" + esc(text) + "</dd></div>" : "";
+    return text ? '<div class="peri-row"><dt>' + esc(label) + "</dt><dd>" + keepRanges(esc(text)) + "</dd></div>" : "";
   }
 
   var ROUTINE = {

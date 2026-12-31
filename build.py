@@ -1638,6 +1638,11 @@ def liver_rows(risk: str) -> list[tuple[str, str]]:
     return [(lv["label"], f"{out} {lv['note']} ({PERI['sources'][lv['src']['doc']]['short']} {lv['src']['loc']})")]
 
 
+def keep_ranges(html: str) -> str:
+    """Stops a range such as 2.0-3.0 wrapping at its hyphen, as static/periprocedural.js does. Takes escaped text."""
+    return re.sub(r"\d[\d.]*-\d[\d.]*\d|\d-\d", r'<span class="nb">\g<0></span>', html)
+
+
 def peri_summary(name: str) -> str:
     """Bleeding risk, lab thresholds and antibiotic prophylaxis (SIR) for the procedures a guide links to.
     Only values marked verified are shown; blood thinner holds and CIRSE stay on the Guidelines page."""
@@ -1680,7 +1685,7 @@ def peri_summary(name: str) -> str:
             else:
                 rows.append(("Antibiotics", f"{text} {after}".strip()))
             cites.append(f'{src[a["src"]["doc"]]["short"]} {a["src"]["loc"]}')
-        dl = "".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in rows if v)
+        dl = "".join(f"<dt>{e(k)}</dt><dd>{keep_ranges(e(v))}</dd>" for k, v in rows if v)
         blocks.append(f"""<div class="pc-peri-proc">
         <p class="pc-peri-name">{e(p["name"])}</p>
         <dl class="pc-dl">{dl}</dl>
