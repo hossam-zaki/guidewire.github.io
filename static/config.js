@@ -81,7 +81,7 @@
 //                    && request.resource.data.section in ['overview', 'workup', 'equipment', 'technique', 'post', 'figures', 'videos', 'references', 'other']
 //                    && request.resource.data.level in ['hy', 'student', 'clinician', '']
 //                    && request.resource.data.quote is string && request.resource.data.quote.size() <= 500
-//                    && request.resource.data.suggestion is string && request.resource.data.suggestion.size() >= 10 && request.resource.data.suggestion.size() <= 3000
+//                    && request.resource.data.suggestion is string && request.resource.data.suggestion.trim().size() >= 10 && request.resource.data.suggestion.size() <= 3000
 //                    && request.resource.data.source is string && request.resource.data.source.size() <= 500
 //                    && request.resource.data.email is string && request.resource.data.email.size() < 254
 //                    && (request.resource.data.email == '' || request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'))

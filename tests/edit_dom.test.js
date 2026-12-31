@@ -88,10 +88,12 @@ const isOpen = (dlg) => dlg.open || dlg.hasAttribute("open");
   f.email.value = "Reader@Example.org";
   f.source.value = "PMID 123";
 
-  // honeypot: looks sent, saves nothing
+  // honeypot: saves nothing, but keeps the text and offers the email in case autofill filled it
   f.website.value = "spam";
   form.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
-  eq("bot trap saves nothing", [w.sent.length, dlg.querySelector("[data-edit-done]").hidden], [0, false]);
+  eq("bot trap saves nothing", [w.sent.length, dlg.querySelector("[data-edit-done]").hidden], [0, true]);
+  eq("bot trap keeps the text and offers the email", [f.suggestion.value, status.querySelector("a").textContent],
+    ["Step two should say which sheath size to use.", "Email it to us instead"]);
 
   // a real send
   w = page("articles/test-drainage/index.html", 200); d = w.document;
@@ -102,6 +104,9 @@ const isOpen = (dlg) => dlg.open || dlg.hasAttribute("open");
   F.elements.source.value = "PMID 123";
   F.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
   eq("too quick after opening", [S.textContent, w.sent.length], ["That was quick! Check your suggestion, then send it again.", 0]);
+  F.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
+  eq("still too quick straight after", w.sent.length, 0);
+  w.clock += 3000;
   F.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick(); await tick();
   eq("one document sent", w.sent.length, 1);
   eq("to edit_suggestions", /\/documents\/edit_suggestions\?key=/.test(w.sent[0].url), true);
@@ -149,6 +154,35 @@ const isOpen = (dlg) => dlg.open || dlg.hasAttribute("open");
   eq("failure offers email", mail && mail.textContent, "Email it to us instead");
   eq("email goes to the contact address", mail && mail.href.split("?")[0], "mailto:team@guidewireapp.com");
   eq("nothing remembered on failure", w.localStorage.getItem("gw-edit-sent"), null);
+
+  // a long one: the email is cut, so the full text can be copied
+  let copied = "";
+  Object.defineProperty(w.navigator, "clipboard", { value: { writeText: (t) => { copied = t; return Promise.resolve(); } } });
+  eq("short one has nothing to copy", S.querySelector(".edit-copy"), null);
+  F.elements.suggestion.value = "z".repeat(3000);
+  F.elements.source.value = "PMID 456";
+  F.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick(); await tick();
+  S.querySelector(".edit-copy").click(); await tick();
+  eq("full text copied", [copied.includes("z".repeat(3000)), copied.includes("Source: PMID 456")], [true, true]);
+
+  // closed and reopened while the first is still sending: nothing newer can be typed, so nothing is lost
+  w = page("articles/test-drainage/index.html", 200); d = w.document;
+  D = d.querySelector(".edit-dialog"); F = D.querySelector("form"); S = D.querySelector("[data-edit-status]");
+  let answer; w.fetch = (url, opts) => { w.sent.push(opts); return new Promise((r) => { answer = r; }); };
+  d.querySelector(".edit-btn").click();
+  w.clock += 10000;
+  F.elements.section.value = "equipment";
+  F.elements.suggestion.value = "Add the 0.035 wire to the list.";
+  F.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
+  D.querySelector("[data-edit-close]").click();
+  d.querySelector(".edit-btn").click();
+  eq("locked while sending", [F.elements.suggestion.disabled, F.elements.suggestion.value, S.textContent],
+    [true, "Add the 0.035 wire to the list.", "Sending\u2026"]);
+  F.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
+  eq("not sent twice", w.sent.length, 1);
+  answer({ ok: true, status: 200 }); await tick(); await tick();
+  eq("then thanks, and the form is ready again", [D.querySelector("[data-edit-done]").hidden, F.elements.suggestion.disabled, F.elements.suggestion.value],
+    [false, false, ""]);
 
   // no script: the end link is a plain link to the contribute page, and the byline button stays hidden
   const raw = fs.readFileSync(path.join(OUT, "articles/test-drainage/index.html"), "utf8");

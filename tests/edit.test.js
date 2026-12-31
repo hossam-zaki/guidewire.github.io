@@ -28,6 +28,7 @@ eq("caps the length", field({ suggestion: "x".repeat(3001) }), "suggestion");
 eq("3000 characters is allowed", field({ suggestion: "x".repeat(3000) }), "ok");
 eq("three links are fine", field({ suggestion: "see https://a.org https://b.org www.c.org please" }), "ok");
 eq("four links look like spam", field({ suggestion: "https://a.org https://b.org https://c.org http://d.org" }), "suggestion");
+eq("links in the source count too", field({ source: "https://a.org https://b.org https://c.org https://d.org" }), "source");
 eq("source can be long-ish", field({ source: "x".repeat(500) }), "ok");
 eq("source is capped", field({ source: "x".repeat(501) }), "source");
 eq("email is optional", field({ email: "   " }), "ok");
@@ -69,7 +70,7 @@ const sections = JSON.parse(rule.match(/section in (\[[^\]]*\])/)[1].replace(/'/
 eq("rule sections", sections, ["overview", "workup", "equipment", "technique", "post", "figures", "videos", "references", "other"]);
 const froms = JSON.parse(rule.match(/from in (\[[^\]]*\])/)[1].replace(/'/g, '"'));
 eq("rule entry points", froms, ["byline", "end", ""]);
-eq("rule limits match the form", [/quote\.size\(\) <= (\d+)/, /suggestion\.size\(\) >= (\d+)/, /suggestion\.size\(\) <= (\d+)/, /source\.size\(\) <= (\d+)/]
+eq("rule limits match the form", [/quote\.size\(\) <= (\d+)/, /suggestion\.trim\(\)\.size\(\) >= (\d+)/, /suggestion\.size\(\) <= (\d+)/, /source\.size\(\) <= (\d+)/]
   .map((re) => Number(rule.match(re)[1])), [E.LIMITS.quote, E.LIMITS.suggestionMin, E.LIMITS.suggestion, E.LIMITS.source]);
 
 // ---- mailto fallback
@@ -83,10 +84,14 @@ const q = new URLSearchParams(m.split("?")[1]);
 eq("mailto subject", q.get("subject"), "Suggested edit: Placeholder Drainage Guide");
 eq("mailto body", q.get("body").split("\n"), [
   "Suggested edit for Placeholder Drainage Guide (https://guidewireapp.com/articles/test-drainage/)",
-  "Section: Technique", "Reading level: Student", "About this text: \u201cinsert the sheath\u201d", "",
-  "Mention the 6 Fr sheath & dilator.", "", "Source: PMID 123"]);
+  "Section: Technique", "Reading level: Student", "About this text: \u201cinsert the sheath\u201d", "Source: PMID 123", "",
+  "Mention the 6 Fr sheath & dilator."]);
 const long = E.mailto("a@b.co", { guideTitle: "T", section: "other", suggestion: "y".repeat(5000) });
-eq("long mail shortened", new URLSearchParams(long.split("?")[1]).get("body").length <= 1801, true);
+const longBody = new URLSearchParams(long.split("?")[1]).get("body");
+eq("long mail shortened", longBody.length < 1900, true);
+eq("long mail says it was cut", longBody.endsWith("[Cut short here. Please paste the full text from the form.]"), true);
+const longDraft = { guideTitle: "T", section: "other", suggestion: "y".repeat(3000), source: "PMID 123" };
+eq("full text keeps everything", [E.mailTooLong(longDraft), E.mailText(longDraft).includes("y".repeat(3000)), E.mailText(longDraft).includes("PMID 123")], [true, true, true]);
 
 // An emoji sitting right on the cut is dropped whole: half of one makes encodeURIComponent throw.
 let cutMail = "";

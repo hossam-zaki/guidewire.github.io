@@ -75,7 +75,7 @@ section) and also needs "Anyone with the link".
   email for a reply; text they selected in the guide just before is quoted and picks the
   section. Each suggestion is saved to the Firestore collection `edit_suggestions`, which
   is create-only for the public (rule in `static/config.js`), so read them in the Firebase
-  console; nothing on the page changes. Spam guards: a hidden honeypot field, at least 3
+  console; nothing on the page changes. Spam guards: a hidden honeypot field (nothing is saved, and the form offers the email instead), at least 3
   seconds between opening and sending, at most 3 links, and one send per 30 seconds and five
   an hour per browser (`gw-edit-sent` in localStorage). If saving fails (including before
   the rule is published) the form offers the same text as an email to `CONTACT_EMAIL`.

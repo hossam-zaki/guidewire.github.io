@@ -8,7 +8,7 @@
 // "Suggest an edit" link at the end of the guide (a plain link to /contribute/ without the script).
 // If the reader has just selected some text in the guide, the form quotes it and picks its section.
 //
-// Spam: a hidden honeypot field, a minimum time between opening the form and sending, a cap on links,
+// Spam: a hidden honeypot field (saves nothing), a minimum time between opening the form and sending, a cap on links,
 // and at most one suggestion every 30 seconds and five an hour from the same browser. These stop
 // form-filling bots, not someone writing to Firestore directly; the Firestore rule caps the size of
 // every field, and Firebase App Check would be the next step if spam ever gets through.
@@ -20,7 +20,7 @@
 
   var LIMITS = {
     suggestionMin: 10, suggestion: 3000, source: 500, quote: 500, email: 253,
-    links: 3, gapMs: 30 * 1000, perHour: 5, minOpenMs: 3000,
+    links: 3, gapMs: 30 * 1000, perHour: 5, minOpenMs: 3000, mail: 1800, sendMs: 20 * 1000,
   };
   var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   var STORE = "gw-edit-sent";
@@ -53,6 +53,9 @@
     }
     if (String(f.source || "").trim().length > LIMITS.source) {
       return { ok: false, field: "source", message: "Please keep the source under " + LIMITS.source + " characters." };
+    }
+    if (countLinks(s) + countLinks(f.source) > LIMITS.links) {
+      return { ok: false, field: "source", message: "Please include no more than " + LIMITS.links + " links in total." };
     }
     var email = String(f.email || "").trim();
     if (email && (email.length > LIMITS.email || !EMAIL_RE.test(email))) {
@@ -97,22 +100,28 @@
     };
   }
 
-  // The same suggestion as an email, for when saving fails. Long text is shortened so the link
-  // stays within what mail apps accept.
-  function mailto(contact, d) {
+  // The same suggestion as plain text, for the email offered when saving fails.
+  function mailText(d) {
     var lines = ["Suggested edit for " + d.guideTitle + (d.url ? " (" + d.url + ")" : ""),
       "Section: " + (d.sectionLabel || d.section), "Reading level: " + (d.levelLabel || d.level)];
     if (d.quote) lines.push("About this text: \u201c" + clean(d.quote) + "\u201d");
+    if (String(d.source || "").trim()) lines.push("Source: " + String(d.source).trim());
     lines.push("", String(d.suggestion || "").trim());
-    if (String(d.source || "").trim()) lines.push("", "Source: " + String(d.source).trim());
-    var body = lines.join("\n");
-    if (body.length > 1800) body = cut(body, 1800) + "\u2026";
+    return lines.join("\n");
+  }
+
+  // Mail apps limit how long a link can be, so a long suggestion is cut and says so in the email. The
+  // form then also offers the full text to copy.
+  function mailTooLong(d) { return mailText(d).length > LIMITS.mail; }
+  function mailto(contact, d) {
+    var body = mailText(d);
+    if (body.length > LIMITS.mail) body = cut(body, LIMITS.mail) + "\u2026\n\n[Cut short here. Please paste the full text from the form.]";
     return "mailto:" + contact + "?subject=" + encodeURIComponent("Suggested edit: " + d.guideTitle)
       + "&body=" + encodeURIComponent(body);
   }
 
   G.GWEdit = { LIMITS: LIMITS, validate: validate, rateCheck: rateCheck, payload: payload, mailto: mailto,
-               countLinks: countLinks };
+               mailText: mailText, mailTooLong: mailTooLong, countLinks: countLinks };
 
   if (typeof document === "undefined") return;
 
@@ -172,7 +181,7 @@
   var form = dialog.querySelector("[data-edit-form]"), f = form.elements;
   var select = f.section, status = dialog.querySelector("[data-edit-status]");
   var quoteBox = dialog.querySelector("[data-edit-quote]"), quoteText = dialog.querySelector("[data-edit-quote-text]");
-  var done = dialog.querySelector("[data-edit-done]"), sendBtn = form.querySelector("button[type=submit]");
+  var done = dialog.querySelector("[data-edit-done]");
   dialog.querySelector("[data-edit-guide]").textContent = title;
 
   var labels = {};
@@ -218,7 +227,13 @@
     return b ? { id: b.getAttribute("data-level-btn"), label: clean(b.textContent) } : { id: "", label: "" };
   }
 
-  var opener = null, openedAt = 0, from = "";
+  var opener = null, openedAt = 0, from = "", sending = false;
+  // While a suggestion is on its way the form can't be changed, so a reply never clears newer text.
+  function setSending(on) {
+    sending = on;
+    Array.prototype.forEach.call(form.querySelectorAll("select, textarea, input, button[type=submit], [data-edit-quote-remove]"),
+      function (el) { el.disabled = on; });
+  }
   function open(ev) {
     if (ev) ev.preventDefault();
     opener = ev && ev.currentTarget;
@@ -227,8 +242,10 @@
     dialog.querySelector("[data-edit-level]").textContent = lvl.label || "this";
     form.hidden = false;
     done.hidden = true;
-    setStatus("");
-    if (picked && Date.now() - picked.at < 2 * 60 * 1000) {
+    if (!sending && !status.querySelector("a")) setStatus(""); // keep a "couldn’t send" note the reader may have missed
+    if (sending) {
+      // Still sending the last one: show it as it is.
+    } else if (picked && Date.now() - picked.at < 2 * 60 * 1000) {
       showQuote(picked.text);
       select.value = picked.section;
       picked = null;
@@ -239,7 +256,7 @@
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
     document.documentElement.classList.add("edit-open");
-    (select.value ? f.suggestion : select).focus();
+    (sending ? dialog.querySelector("[data-edit-close]") : select.value ? f.suggestion : select).focus();
     track("edit_suggestion_open", { from: from });
   }
   function close() {
@@ -269,24 +286,66 @@
     var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId)
       + "/databases/(default)/documents/" + encodeURIComponent(cfg.editSuggestions || "edit_suggestions")
       + "?key=" + encodeURIComponent(cfg.apiKey);
-    var res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(doc) });
+    // Give up after a while, so a stalled connection ends in the email offer rather than "Sending" forever.
+    var stop = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = stop && setTimeout(function () { stop.abort(); }, LIMITS.sendMs);
+    var res;
+    try {
+      res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(doc),
+                               signal: stop ? stop.signal : undefined });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     if (!res.ok) throw new Error("http-" + res.status);
   }
 
   function finish(withEmail) {
     form.reset();
     showQuote("");
+    setStatus("");
     form.hidden = true;
     done.hidden = false;
     dialog.querySelector("[data-edit-done-text]").textContent = withEmail
       ? "We\u2019ll write back if we have a question or when the guide is updated."
       : "If it checks out, it goes into the next update of the guide.";
-    dialog.querySelector("[data-edit-done-title]").focus();
+    if (dialog.open || dialog.hasAttribute("open")) dialog.querySelector("[data-edit-done-title]").focus();
+  }
+
+  // Saving failed: say so, and offer the same text as an email. The form keeps what the reader wrote.
+  function offerEmail(data) {
+    setStatus("", "error");
+    var say = function (text) { status.appendChild(document.createTextNode(text)); };
+    say("We couldn\u2019t send it just now. ");
+    if (!contact) { say("Please try again in a moment."); return; }
+    var lvl = currentLevel(), mail = {
+      guideTitle: title, url: canon.href, section: data.section, sectionLabel: labels[data.section],
+      level: data.level, levelLabel: lvl.label, quote: data.quote, suggestion: data.suggestion, source: data.source,
+    };
+    var a = document.createElement("a");
+    a.href = mailto(contact, mail);
+    a.textContent = "Email it to us instead";
+    status.appendChild(a);
+    say(", or try again in a moment.");
+    if (!mailTooLong(mail)) return;
+    say(" It\u2019s too long to fit in the email link, so ");
+    var b = document.createElement("button"), text = mailText(mail);
+    b.type = "button";
+    b.className = "edit-copy";
+    b.textContent = "copy the full text";
+    status.appendChild(b);
+    say(" and paste it into the email.");
+    var note = document.createElement("span");
+    status.appendChild(note);
+    var failed = function () { note.textContent = " Copying is blocked here, so please copy it from the box above."; };
+    b.addEventListener("click", function () {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) { failed(); return; }
+      navigator.clipboard.writeText(text).then(function () { note.textContent = " Copied."; }, failed);
+    });
   }
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
-    if (String(f.website.value || "").trim()) { finish(false); return; } // bot trap: look sent, save nothing
+    if (sending) return;
     var data = {
       guide: guide, guideTitle: title, section: select.value, level: currentLevel().id, quote: quote,
       suggestion: f.suggestion.value, source: f.source.value, email: f.email.value.trim(), from: from,
@@ -295,36 +354,23 @@
     if (!check.ok) { setStatus(check.message, "error"); f[check.field].focus(); return; }
     if (Date.now() - openedAt < LIMITS.minOpenMs) {
       setStatus("That was quick! Check your suggestion, then send it again.", "error");
-      openedAt = 0;
       return;
     }
+    // Bot trap: save nothing. Autofill could fill it for a real reader, so they get the email offer, not a thank-you.
+    if (String(f.website.value || "").trim()) { offerEmail(data); return; }
     var rate = rateCheck(readTimes(), Date.now());
     if (!rate.ok) { setStatus(rate.message, "error"); return; }
-    sendBtn.disabled = true;
+    setSending(true);
     setStatus("Sending\u2026", "");
     try {
       await save(payload(data, new Date()));
       writeTimes(rate.times.concat([Date.now()]));
-      track("edit_suggestion", { section: data.section, level: data.level });
+      setSending(false);
       finish(!!data.email);
+      track("edit_suggestion", { section: data.section, level: data.level });
     } catch (err) {
-      setStatus("", "error");
-      status.appendChild(document.createTextNode("We couldn\u2019t send it just now. "));
-      if (contact) {
-        var a = document.createElement("a");
-        var lvl = currentLevel();
-        a.href = mailto(contact, {
-          guideTitle: title, url: canon.href, section: data.section, sectionLabel: labels[data.section],
-          level: data.level, levelLabel: lvl.label, quote: quote, suggestion: data.suggestion, source: data.source,
-        });
-        a.textContent = "Email it to us instead";
-        status.appendChild(a);
-        status.appendChild(document.createTextNode(", or try again in a moment."));
-      } else {
-        status.appendChild(document.createTextNode("Please try again in a moment."));
-      }
-    } finally {
-      sendBtn.disabled = false;
+      setSending(false);
+      offerEmail(data);
     }
   });
 })();

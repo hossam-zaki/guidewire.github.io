@@ -2174,7 +2174,7 @@ def build_privacy() -> str:
   </section>
   <section>
     <h2>Suggested edits</h2>
-    <p>If you suggest an edit to a guide, we store the guide, the section and reading level you picked, any text you selected, your suggestion and source, your email if you gave one, and when you sent it, in the same database. The guidewIRe editors use it to review the guide and, if you left an email, to reply to you. This browser also remembers when you last sent one, so it can pace repeat sends; that stays on your device.</p>
+    <p>If you suggest an edit to a guide, we store the guide, the section and reading level you picked, any text you selected, your suggestion and source, your email if you gave one, and when you sent it, in the same database. The guidewIRe editors use it to review the guide and, if you left an email, to reply to you. This browser also remembers when you sent suggestions in the last hour, so it can pace repeat sends; that stays on your device. Google Analytics counts when the form is opened and sent, with the section and reading level, but never what you write.</p>
   </section>
   <section>
     <h2>Contributor applications</h2>
