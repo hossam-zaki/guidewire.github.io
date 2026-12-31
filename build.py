@@ -1368,9 +1368,6 @@ QUIZ_DONT_ASK = {
     "angioseal", "flow_stasis", "perclose", "starclose",                                    # closure
     # Its photo is the SOS Omni's, which is asked; one picture can't have two right names.
     "sos",
-    # Its Supply Room text gives it a detachable tip; Medtronic lists that for Apollo, not Echelon.
-    # Take it off this list once the text is corrected.
-    "echelon",
     # Its Supply Room text says "Moveable core design", which Medtronic's Wholey page doesn't mention.
     # Take it off this list once someone has checked it.
     "wholey",
