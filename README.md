@@ -69,6 +69,19 @@ section) and also needs "Anyone with the link".
   hides and shows the guide's own text. Check it with `node tests/rehearse.test.js` and
   `python3 tests/test_rehearse.py`; `tests/rehearse_dom.test.js` clicks through a whole pass on a
   built page (needs `npm install --no-save jsdom`, and skips without it).
+- `static/edit.js`: "Suggest an edit" on every guide, a button in the byline (beside
+  "Cite this guide") and a link at the end of the guide. A reader picks the section (from
+  the guide's table of contents), says what should change, and can add a source and an
+  email for a reply; text they selected in the guide just before is quoted and picks the
+  section. Each suggestion is saved to the Firestore collection `edit_suggestions`, which
+  is create-only for the public (rule in `static/config.js`), so read them in the Firebase
+  console; nothing on the page changes. Spam guards: a hidden honeypot field (nothing is saved, and the form offers the email instead), at least 3
+  seconds between opening and sending, at most 3 links, and one send per 30 seconds and five
+  an hour per browser (`gw-edit-sent` in localStorage). If saving fails (including before
+  the rule is published) the form offers the same text as an email to `CONTACT_EMAIL`.
+  Check it with `node tests/edit.test.js` and `python3 -m unittest tests.test_edit`;
+  `tests/edit_dom.test.js` runs the form on a built page with a fake Firestore (needs
+  `npm install --no-save jsdom`, and skips without it).
 - Supply Room pages at `/supply-room/` are built from the Firestore
   `supply_room` collection (98 items), with category icons in `assets/supply/`.
   Device photos (`assets/supply-photos/`, copied from the app by
@@ -207,6 +220,8 @@ What gets recorded:
 - `sign_up` when an email sign-up saves, with `method` set to the form it came
   from (`hero`, `footer`, `library`, or `article:<slug>`);
 - `contributor_application` when the /contribute/ form saves, with its `role`;
+- `edit_suggestion_open` when a guide's Suggest an edit form opens, with `from` (`byline` or
+  `end`), and `edit_suggestion` when one saves, with its `section` and `level` (never the text);
 - `calculator_open` with the `calculator` picked (never the inputs or the score);
 - `stepwise_open` with the IR Stepwise `procedure` opened (`uae`, `pae`, ...);
 - `level_select` with the reading `level` picked on a guide (`hy`, `student`,
