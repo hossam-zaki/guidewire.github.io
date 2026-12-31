@@ -39,6 +39,13 @@ eq("SpO2 <90% rules out no compromise",
   label([...sym, ["spo2Under90", true], ["scoreConfirmed", true], ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]]), "C1R");
 eq("PESI waits for age", run([...sym, ["scoreType", "pesi"]]).scoreReady, false);
 eq("PESI 90 is elevated", run([...sym, ["scoreType", "pesi"], ["age", 80], ["male", true]]).score.text, "90 · class III");
+for (const next of [null, 121]) {
+  const d = run([...sym, ["scoreType", "pesi"], ["age", 85], ["age", next]]);
+  eq("age 85 then " + next + " no longer counts as over 80", [d.inputs.ageOver80, d.scoreReady], [false, false]);
+}
+const bova = [...sym, ["scoreType", "bova"], ["scoreConfirmed", true], ["subsegmental", false]];
+eq("SBP exactly 100 alone in Bova stays B2", label([...bova, ["sbpExactly100", true]]), "B2");
+eq("SBP 90–99 in Bova also counts in sPESI", run([...bova, ["sbp100", true]]).othersElevated.map((s) => s.name), ["sPESI"]);
 eq("Bova RV fills the RV step", run([...sym, ["scoreType", "bova"], ["bovaRv", true]]).inputs.rv, "yes");
 eq("Hestia elevates under sPESI", run([...sym, ["hestia2", true]]).othersElevated.map((s) => s.name), ["Hestia"]);
 
@@ -59,6 +66,38 @@ eq("pregnancy is a Hestia item", run([...sym, ["pregnant", true]]).inputs.hestia
 const noAc = run([["presentation", "symptomatic"], ["hemo", "d1"], ["respiratory", 0], ["anticoagContraindicated", true]]).result.baseline.map((r) => r.text);
 eq("cannot anticoagulate adds filter guidance", noAc.filter((t) => /filter/i.test(t)).length, 3);
 eq("B1 gets the duplex line", run([...sym, ["scoreConfirmed", true], ["subsegmental", true]]).result.baseline.some((r) => r.text.startsWith("Leg duplex")), true);
+
+// Hestia items that affect other steps (guideline Table 6, Figure 2)
+const b2 = [...sym, ["scoreConfirmed", true], ["subsegmental", false]];
+const rec = [...b2, ["recurrentOnAnticoag", true]];
+eq("recurrent PE on anticoagulation is a Hestia item", [run(rec).peOnAnticoag, run(rec).othersElevated.map((s) => s.name)], [true, ["Hestia"]]);
+eq("so a B2 becomes C1", label([...rec, ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]]), "C1");
+eq("and turning it off goes back to B2", label([...rec, ["recurrentOnAnticoag", false]]), "B2");
+eq("oxygen for over 24 h meets R", label([...sym, ["hestia3", true], ["scoreConfirmed", true], ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]]), "C1R");
+for (const f of ["hestia3", "spo2Under90", "rr30"]) {
+  const c = [...sym, ["cancer", true], ["scoreConfirmed", true], ["rv", "yes"], ["biomarker", "yes"], ["respiratory", 0], [f, true]];
+  eq(f + " on, then off", [label(c), label([...c, [f, false]])], ["C3R", "C3"]);
+}
+const hit = run([...sym, ["hestia10", true], ["scoreConfirmed", true], ["rv", "yes"], ["biomarker", "yes"], ["respiratory", 0]]).result;
+eq("history of HIT leaves out heparin", [...hit.baseline, ...hit.lab].map((r) => r.text).filter((t) => /LMWH|UFH/.test(t)).length, 1);
+eq("history of HIT is flagged", hit.flags.map((f) => f.title), ["History of HIT"]);
+
+const e2 = [["presentation", "symptomatic"], ["hemo", "e2"], ["respiratory", 0]];
+const drugs = (steps) => { const r = run(steps).result; return [...r.baseline, ...r.lab].map((x) => x.text).filter((x) => /LMWH|UFH|DOAC over/.test(x)).length; };
+eq("no drug advice when anticoagulation is contraindicated", [drugs(e2) > 0, drugs([...e2, ["anticoagContraindicated", true]])], [true, 0]);
+eq("HIT can be entered in E2", drugs([...e2, ["hitHistory", true]]), 1);
+const moved = run([...b2, ["hitHistory", true]]);
+eq("other findings stay when one hides the result", [moved.result, moved.otherShown], [null, true]);
+
+const c1 = [...elev, ["rv", "no"], ["biomarker", "no"], ["respiratory", 0]];
+eq("contraindicated: not anticoagulation alone", run([...c1, ["anticoagContraindicated", true]]).result.advanced.verdict, "Cannot anticoagulate: an IVC filter can be useful");
+eq("Hestia instability is flagged", run([...c1, ["hestia0", true]]).result.flags.map((f) => f.title), ["Recheck the hemodynamics"]);
+
+const setting = (steps) => run(steps).result.setting.text;
+const pert = "Review with the PERT before outpatient care";
+eq("B with RR 30 or more is flagged", [setting([["age", 40], ...b2]), setting([["age", 40], ["rr30", true], ...b2]), run([["age", 40], ["rr30", true], ...b2]).result.flags.map((f) => f.title)], ["Outpatient treatment for selected patients", pert, ["Respiratory findings"]]);
+eq("no outpatient care when anticoagulation is contraindicated", setting([...b2, ["anticoagContraindicated", true]]), pert);
+eq("note keeps the bleeding condition", [run(e2), run(c1)].map((s) => s.result.summary.includes("if bleeding risk is acceptable")), [true, false]);
 
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);

@@ -284,21 +284,31 @@ def render_item(text: str) -> str:
     return f"<li{callout_attr(head[0]) if head else ''}>{out}</li>"
 
 
-def render_list(items: list, cls: str = "", ordered: bool = False) -> str:
+def render_list(items: list, cls: str = "", ordered: bool = False, check: str = "") -> str:
+    """A guide's list. With check (the case prep sheet), each item but a label or callout gets a tick box
+    whose data-check is check plus a hash of the item's heading and text, for static/prep.js: if the guide is edited
+    during the day, a saved tick can't move to a different item."""
     if not items:
         return '<p class="muted">Not specified.</p>'
     tag = "ol" if ordered else "ul"
     c = f' class="{cls}"' if cls else ""
-    out, grouped = [], False
+    out, grouped, ids, heading = [], False, [], ""
     for i in items:
         t = str(i).strip()
         if "\n" not in t and t.endswith(":"):
             # e.g. 'Delayed complications:' or 'Location-specific considerations:': a label, not a step,
             # with the items after it indented beneath it
             out.append(f'<li class="list-label">{inline(t)}</li>')
-            grouped = True
+            grouped, heading = True, t
         else:
             li = render_item(t)
+            if check and t and not callout_attr(t.splitlines()[0]):  # a Pearl: or Warning: is advice, not a to-do
+                key = hashlib.sha1(f"{heading}\n{t}".encode("utf-8")).hexdigest()[:8]
+                ids.append(key)
+                key += f"-{ids.count(key)}" if ids.count(key) > 1 else ""  # the same line twice in one list
+                box = (f'<input type="checkbox" class="pc-box" autocomplete="off" data-check="{e(check)}-{key}" '
+                       f'aria-label="{e(plain(t, 2000))}">')
+                li = re.sub(r"^<li([^>]*)>", lambda m: f"<li{m.group(1)}>{box}", li, count=1)
             out.append(li.replace("<li", '<li data-grouped', 1) if grouped else li)
     return f"<{tag}{c}>" + "".join(out) + f"</{tag}>"
 
@@ -1103,6 +1113,7 @@ def build_article(a: dict, figure_files: dict) -> str:
       <div><div class="tag">{e(a['category'])}</div><h1 style="font-size:clamp(32px,4.4vw,48px)">{e(a['name'])}</h1></div>
     </div>
     <p class="byline">By {byline(authors)}</p>
+    {prep_callout(a['slug'])}
     {stepwise_callout(a['slug'])}
     {peri_callout(a['name'])}
     {save_button(a, color, "head")}
@@ -1640,6 +1651,160 @@ def build_periprocedural() -> str:
 """ + FOOT)
 
 
+# ---------------------------------------------------------------- case prep sheet (/articles/<slug>/prep/)
+
+PREP_ICON = ('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" '
+             'stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/>'
+             '<path d="M9 4V3h6v1"/><path d="m8.5 12 2 2 4-4"/><path d="M8.5 17.5h7"/></svg>')
+
+ABX_ROUTINE = {"yes": "Recommended", "no": "Not routinely", "conditional": "In some patients",
+               "no-consensus": "No consensus", "not-addressed": "Not addressed"}  # as static/periprocedural.js
+
+
+def prep_callout(slug: str) -> str:
+    """Link from a guide to its case prep sheet. Uses the IR Stepwise link's look, which print hides."""
+    return f"""<a class="stepwise-cta prep-cta" href="/articles/{e(slug)}/prep/">
+      <span class="sw-badge" aria-hidden="true">{PREP_ICON}</span>
+      <span><strong>Prep for the case</strong>
+      <span class="muted">A printable checklist: workup, guideline labs and antibiotics, equipment, steps and aftercare. Print it or tick it off on your phone.</span></span>
+      <span class="sw-arrow" aria-hidden="true">→</span>
+    </a>"""
+
+
+def liver_rows(risk: str) -> list[tuple[str, str]]:
+    """The chronic liver disease thresholds for a bleeding risk, as the Guidelines page words them
+    (both risks when SIR doesn't name the procedure). They differ from the general ones, so a printed
+    sheet has to show them too."""
+    lv = PERI["liver"]
+    if not lv.get("verified"):
+        return []
+    def text(k):
+        return f"INR: {lv[k]['inr']} Platelets: {lv[k]['platelets']} Fibrinogen: {lv[k]['fibrinogen']}"
+    if risk in ("low", "high"):
+        out = text(risk)
+    else:
+        out = f"Low risk: {text('low')} High risk: {text('high')}"
+    return [(lv["label"], f"{out} {lv['note']} ({PERI['sources'][lv['src']['doc']]['short']} {lv['src']['loc']})")]
+
+
+def peri_summary(name: str) -> str:
+    """Bleeding risk, lab thresholds and antibiotic prophylaxis (SIR) for the procedures a guide links to.
+    Only values marked verified are shown; blood thinner holds and CIRSE stay on the Guidelines page."""
+    ids = PERI["guides"].get(name) or []
+    procs = {p["id"]: p for p in PERI["procedures"]}
+    src = PERI["sources"]
+    blocks = []
+    for i in ids:
+        p = procs.get(i)
+        if not p or not p["bleeding"].get("verified"):
+            continue
+        b = p["bleeding"]
+        r = PERI["risk"].get(b["risk"]) or PERI["risk"]["unclassified"]
+        rows = [("Bleeding risk", r["label"])]
+        # The thresholds carry their own flag. "Not named" has no numbers and says to use one of the others.
+        if r.get("verified") or not (r.get("inr") or r.get("platelets")):
+            rows += [("Labs", r.get("screening", "")), ("INR", r.get("inr", "")), ("Platelets", r.get("platelets", ""))]
+        if b["risk"] not in ("low", "high"):  # SIR doesn't name it: both sets, as on the Guidelines page
+            for k in ("low", "high"):
+                t = PERI["risk"][k]
+                if t.get("verified"):
+                    rows.append((f"If {k} risk", f"INR: {t['inr'][0].lower() + t['inr'][1:]} "
+                                                 f"Platelets: {t['platelets'][0].lower() + t['platelets'][1:]}"))
+        rows += liver_rows(b["risk"])
+        if b.get("note"):
+            rows.append(("Note", b["note"]))
+        a = p.get("antibiotics") or {}
+        cites = [f'{src[b["src"]["doc"]]["short"]} {b["src"]["loc"]}']
+        if a.get("verified"):
+            summary = a.get("summary", "")
+            word = ABX_ROUTINE.get(a.get("routine"), "")
+            text = word + "." if summary.rstrip(".").lower() in ("yes", "no") else summary
+            if a.get("first"):
+                text += f" First choice: {a['first']}."
+            # As on the Guidelines page: the listed regimens, then the allergy line and the note, word for word.
+            after = " ".join(x for x in (a.get("allergy"), a.get("note")) if x)
+            if a.get("other"):
+                rows += [("Antibiotics", text.strip()), ("Other options" if a.get("first") else "Options", "; ".join(a["other"])),
+                         ("Allergy and notes", after)]
+            else:
+                rows.append(("Antibiotics", f"{text} {after}".strip()))
+            cites.append(f'{src[a["src"]["doc"]]["short"]} {a["src"]["loc"]}')
+        dl = "".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in rows if v)
+        blocks.append(f"""<div class="pc-peri-proc">
+        <p class="pc-peri-name">{e(p["name"])}</p>
+        <dl class="pc-dl">{dl}</dl>
+        <p class="pc-src">{e("; ".join(cites))}. <a href="/guidelines/?p={e(p["id"])}">Blood thinner holds and CIRSE 2021</a></p>
+      </div>""")
+    if not blocks:
+        return ('<p class="muted">This guide isn\'t matched to the SIR and CIRSE tables yet. '
+                '<a href="/guidelines/">Look up the procedure on the Guidelines page</a> for its bleeding risk, '
+                'blood thinner holds and antibiotics.</p>')
+    return "".join(blocks)
+
+
+def build_prep(a: dict) -> str:
+    """One page to prepare for a case from a guide: tick-box workup and equipment, guideline labs and
+    antibiotics, the steps, aftercare and what to watch for. Opens at High Yield (static/prep.js
+    remembers another choice), prints on white, and is kept out of search engines and the sitemap."""
+    slug, color = a["slug"], cat_color(a["category"])
+
+    def by_level(fn) -> str:
+        return "".join(f'<div data-level="{k}"{"" if k == "hy" else " hidden"}>{fn(k, a.get(k) or {})}</div>'
+                       for k, _, _ in LEVELS)
+
+    level_btns = "".join(
+        f'<button type="button" role="tab" data-level-btn="{k}" aria-selected="{"true" if k == "hy" else "false"}">{label}</button>'
+        for k, label, _ in LEVELS)
+    equipment = (link_devices(render_list([str(x) for x in a["equipment"]], "pc-check pc-equip", check="equipment"))
+                 if a.get("equipment") else '<p class="muted">Not specified.</p>')
+    level_names = "".join(f'<span data-level="{k}"{"" if k == "hy" else " hidden"}>{label}</span>' for k, label, _ in LEVELS)
+    who = ", ".join(authors_of(a["author"]))
+    page = head(f"Case prep: {a['name']} · {SITE_NAME}",
+                f"A case prep checklist for {a['name']}: workup, labs, antibiotics, equipment and steps.",
+                f"/articles/{slug}/prep/")
+    style = f'<link rel="stylesheet" href="{asset("style.css")}">'
+    page = page.replace(style, f'{style}\n<link rel="stylesheet" href="{asset("prep.css")}">\n<meta name="robots" content="noindex">', 1)
+    grid = f"""
+    <section class="pc-half"><h2 class="ind">Indications</h2>{by_level(lambda k, L: render_list(L.get("indications", [])))}</section>
+    <section class="pc-half"><h2 class="contra">Contraindications</h2>{by_level(lambda k, L: render_list(L.get("contraindications", [])))}</section>
+    <section><h2>Before the case</h2>{by_level(lambda k, L: render_list(L.get("prepNotes", []), "pc-check", check=f"workup-{k}"))}</section>
+    <section class="pc-peri"><h2>Guidelines: labs and antibiotics</h2>{peri_summary(a["name"])}</section>
+    <section><h2>Equipment</h2>{equipment}</section>
+    <section><h2>Steps</h2>{by_level(lambda k, L: render_list(L.get("steps", []), "steps", ordered=True))}</section>
+    <section class="pc-half"><h2>After the case</h2>{by_level(lambda k, L: render_list(L.get("postProceduralCare", [])))}</section>
+    <section class="pc-half"><h2>Watch for</h2>{by_level(lambda k, L: render_list(L.get("complications", [])))}</section>
+"""
+    # [n] and "Reference n" link to the full guide's reference list; problems are reported from the guide itself.
+    seen = len(BAD_CITATIONS)
+    grid = link_citations(grid, a.get("references", []), slug).replace('href="#ref-', f'href="/articles/{slug}/#ref-')
+    del BAD_CITATIONS[seen:]
+    return (page + f"""
+<div class="pc" data-prep="{e(slug)}" data-level-root>
+<div class="wrap">
+  <div class="pc-bar">
+    <a class="pc-back" href="/articles/{e(slug)}/">← Full guide</a>
+    <div class="segmented" role="tablist" aria-label="Reading level">{level_btns}</div>
+    <div class="pc-actions">
+      <button type="button" class="chip pc-print" data-pc-print>Print or save as PDF</button>
+      <button type="button" class="chip" data-pc-clear hidden>Clear ticks</button>
+    </div>
+  </div>
+  <header class="pc-head" style="--c:{color}">
+    <p class="eyebrow">Case prep sheet</p>
+    <h1>{e(a['name'])}</h1>
+    <p class="muted">{e(a['category'])}{(" · From the guidewIRe guide by " + e(who)) if who else ""}</p>
+    <p class="muted pc-level">Reading level: {level_names}</p>
+    <p class="muted pc-keep" data-pc-keep>Ticks stay on this device until the end of the day.</p>
+  </header>
+  <div class="pc-grid prose">{grid}    <section class="pc-notes"><h2>Notes</h2><div class="pc-lines" aria-hidden="true"></div></section>
+  </div>
+  <p class="disclaimer pc-foot">From guidewIRe: {e(SITE_URL.split("//", 1)[1] + BASE)}/articles/{e(slug)}/. For education only. Not a substitute for clinical judgment, the attending's plan or your institution's protocols. Guideline values are general recommendations for adults; check the source tables before acting.</p>
+</div>
+</div>
+<script src="{asset('prep.js')}" defer></script>
+""" + FOOT)
+
+
 # ---------------------------------------------------------------- guidewIRe Reads (/reading/)
 
 def paper_link(p: dict) -> str:
@@ -2094,7 +2259,8 @@ def write_search_index(articles: list[dict], supply: list[dict], new_papers: lis
 
 
 def write_sitemap() -> None:
-    urls = sorted({p.replace("//", "/") for p in PAGES}, key=lambda u: (u.count("/"), u))
+    # Case prep sheets are a view of their guide (noindex), so they stay out of the sitemap.
+    urls = sorted({p.replace("//", "/") for p in PAGES if not p.endswith("/prep/")}, key=lambda u: (u.count("/"), u))
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{SITE_URL}{BASE}{u}</loc><lastmod>{date.today().isoformat()}</lastmod></url>\n" for u in urls)
@@ -2235,6 +2401,8 @@ def main() -> None:
                     shutil.copy2(img, dest / img.name)
                     figure_files[f"{m.group(1)}-poster" if m.group(2) else int(m.group(1))] = img.name
         write(dest / "index.html", build_article(a, figure_files))
+        (dest / "prep").mkdir()
+        write(dest / "prep" / "index.html", build_prep(a))
 
     # Retired guides: old links land on the guide that replaced them (not listed in the sitemap).
     for old, new in RETIRED.items():

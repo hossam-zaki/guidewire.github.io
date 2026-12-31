@@ -17,6 +17,7 @@
   var inputs = {};
   var st = null;
   var hadResult = false;
+  var ageText = null; // age box text, kept as typed when it isn't just the age
 
   var SEV = { A: "#8c8a85", B: "#8c8a85", C: "#7fafcb", D: "#be9a5e", E: "#a75d55" };
   var KEYS = ["A", "B1", "B2", "C1", "C2", "C3", "D1", "D2", "E1", "E2"];
@@ -25,6 +26,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function apply(field, value) {
+    if (!field || field === "ageOver80") ageText = null;
     st = JSON.parse(window.GWPeCategory(JSON.stringify(inputs), field || "", JSON.stringify(value === undefined ? null : value)));
     inputs = st.inputs;
     render();
@@ -33,7 +35,7 @@
   // ---------- form ----------
 
   function section(title, body, foot) {
-    return '<fieldset class="pe-sec"><legend>' + esc(title) + "</legend>" + body +
+    return '<fieldset class="pe-sec" tabindex="-1"><legend>' + esc(title) + "</legend>" + body +
       (foot ? '<p class="pe-foot">' + foot + "</p>" : "") + "</fieldset>";
   }
 
@@ -63,7 +65,7 @@
   }
 
   function hestia(n, title) {
-    var id = "pe-hestia" + n, on = (inputs.hestia || [])[n];
+    var id = "pe-hestia" + n, on = n === 4 ? st.peOnAnticoag : (inputs.hestia || [])[n];
     return '<label class="pe-row" for="' + id + '"><span>' + esc(title) + "</span>" +
       '<input class="pe-sw" type="checkbox" id="' + id + '" data-f="hestia' + n + '"' + (on ? " checked" : "") + "></label>";
   }
@@ -77,8 +79,8 @@
     switch (inputs.scoreType) {
       case "pesi":
         return '<label class="pe-row" for="pe-age"><span>Age<small>Years; adds 1 point per year</small></span>' +
-          '<input class="calc-input pe-age" id="pe-age" type="number" inputmode="numeric" min="18" max="120" placeholder="—" data-f="age" value="' +
-          (inputs.age == null ? "" : inputs.age) + '"></label>' +
+          '<input class="calc-input pe-age" id="pe-age" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="—" data-f="age" value="' +
+          esc(ageText != null ? ageText : inputs.age) + '"' + (ageText != null && inputs.age == null && ageText.trim() ? ' aria-invalid="true"' : "") + '></label>' +
           toggle("male", "Male", "+10") + toggle("cancer", "Cancer", "+30") + toggle("heartFailure", "Heart failure", "+10") +
           toggle("chronicLung", "Chronic lung disease", "+10") + toggle("hr110", "Heart rate ≥110", "+20") +
           toggle("sbp100", "Systolic BP <100", "+30") + toggle("rr30", "Respiratory rate ≥30", "+20") +
@@ -87,7 +89,8 @@
       case "hestia":
         return HESTIA.map(function (t, n) { return hestia(n, t); }).join("");
       case "bova":
-        return toggle("sbp100", "Systolic BP 90–100", "+2") + toggle("bovaTroponin", "Troponin elevated", "+2") +
+        return toggle("sbp100", "Systolic BP 90–99", "+2") + toggle("sbpExactly100", "Systolic BP exactly 100", "+2") +
+          toggle("bovaTroponin", "Troponin elevated", "+2") +
           toggle("bovaRv", "RV dysfunction", "+2") + toggle("hr110", "Heart rate ≥110", "+1");
       default:
         return toggle("ageOver80", "Age over 80") + toggle("cancer", "Cancer") +
@@ -143,10 +146,10 @@
     }
 
     if (st.respShown) {
-      var imp = st.respiratoryImplied, r = inputs.respiratory;
+      var imp = st.respiratoryImplied, r = st.respiratoryLevel;
       html += section("Respiratory",
         '<div class="pe-choices">' +
-        choice("respiratory", 0, r, "No compromise", { disabled: imp, detail: imp ? "Not available: SpO₂ <90% or RR ≥30 was entered" : "" }) +
+        choice("respiratory", 0, r, "No compromise", { disabled: imp, detail: imp ? "Not available: SpO₂ <90%, RR ≥30 or an oxygen need was entered" : "" }) +
         choice("respiratory", 1, r, "Hypoxemia, tachypnea or oxygen need", { tags: ["SpO₂ <90%", "RR ≥30", "Any supplemental O₂"] }) +
         choice("respiratory", 2, r, "High oxygen need", { tags: [">6 L/min nasal cannula", "Nonrebreather"] }) +
         choice("respiratory", 3, r, "Respiratory failure", { tags: ["Hypoxemic or ventilatory", "Needs NIV or invasive ventilation"] }) +
@@ -154,16 +157,18 @@
         "Each level is the “R” threshold for C, D and E, in that order.");
     }
 
-    if (st.result) {
+    if (st.otherShown) {
       html += section("Other findings",
         '<div class="pe-rows">' +
         toggle("clotInTransit", "Clot in transit", "Free-floating clot in the right atrium or ventricle") +
         '<label class="pe-row" for="pe-pregnant"><span>Pregnant<small>Also a Hestia item</small></span>' +
         '<input class="pe-sw" type="checkbox" id="pe-pregnant" data-f="pregnant"' + ((inputs.hestia || [])[9] ? " checked" : "") + "></label>" +
+        '<label class="pe-row" for="pe-hitHistory"><span>History of heparin-induced thrombocytopenia<small>Also a Hestia item</small></span>' +
+        '<input class="pe-sw" type="checkbox" id="pe-hitHistory" data-f="hitHistory"' + ((inputs.hestia || [])[10] ? " checked" : "") + "></label>" +
         toggle("anticoagContraindicated", "Anticoagulation contraindicated") +
         toggle("recurrentOnAnticoag", "Recurrent PE despite therapeutic anticoagulation") +
         "</div>",
-        "Optional. Each adds or swaps recommendations: clot in transit (C3–E2), IVC filters, and anticoagulant choice in pregnancy. Pregnancy counts as a positive Hestia item, so it can move a B to C.");
+        "Optional. Each adds or swaps recommendations: clot in transit (C3–E2), IVC filters, and anticoagulant choice in pregnancy or after HIT. Pregnancy, recurrent PE and a history of HIT each count as a positive Hestia item, so they can move a B to C.");
     }
 
     form.innerHTML = html;
@@ -201,8 +206,8 @@
         '<div class="pe-ladder">' + ladder + '</div><div class="pe-scale"><span>Lower risk</span><span>Higher risk</span></div>' +
       "</div>" + notes +
       '<div class="pe-card"><h3>Advanced therapy</h3>' +
-        '<div class="pe-verdict"><b>' + esc(a.verdict) + '</b><span class="pe-meter" style="--sev:' + color + '">' + meter + "<small>" +
-          (a.level ? ["Weak", "Moderate", "Strong"][a.level - 1] : "Not recommended") + "</small></span></div>" +
+        '<div class="pe-verdict"><b>' + esc(a.verdict) + '</b>' + (a.level ? '<span class="pe-meter" style="--sev:' + color + '">' + meter + "<small>" +
+          ["Weak", "Moderate", "Strong"][a.level - 1] + "</small></span>" : "") + "</div>" +
         '<ul class="pe-recs">' + a.rows.map(function (x) {
           return rec(x, x.text === "Systemic thrombolysis" && !x.against ? "If bleeding risk is acceptable" : "");
         }).join("") + "</ul>" +
@@ -221,20 +226,38 @@
       '<p class="pe-status" data-pe-status aria-live="polite"></p>';
   }
 
+  // Every answer redraws the form, so the age box gets its cursor back. That
+  // needs type="text": number inputs don't report where the cursor is.
   function render() {
-    var active = document.activeElement, focusId = active && active.id, caret = null;
+    var active = document.activeElement, focusId = active && active.id, caret = null, button = null;
+    if (active && !focusId && form.contains(active) && active.dataset.f) button = [active.dataset.f, active.dataset.v];
     if (focusId === "pe-age") { try { caret = active.selectionStart; } catch (e) { caret = null; } }
     renderForm();
     renderResult();
     if (focusId) {
       var el = document.getElementById(focusId);
-      if (el) { el.focus({ preventScroll: true }); if (caret != null) { try { el.setSelectionRange(caret, caret); } catch (e) { /* number inputs */ } } }
+      if (el) { el.focus({ preventScroll: true }); if (caret != null) { try { el.setSelectionRange(caret, caret); } catch (e) { /* not a text box */ } } }
     }
+    if (button) focusButton(button[0], button[1]);
     var has = !!st.result;
     if (has && !hadResult && root.offsetParent && window.matchMedia("(max-width: 900px)").matches) {
       out.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
     hadResult = has;
+  }
+
+  // Keyboard focus goes back to the button that was pressed. Continue is gone
+  // by then, so focus moves to the next step as a whole. Moving it to an answer
+  // would let a held Enter key choose that answer.
+  function focusButton(field, value) {
+    var el = [].slice.call(form.querySelectorAll("button[data-f]")).filter(function (b) {
+      return b.dataset.f === field && b.dataset.v === value;
+    })[0];
+    if (!el && field === "scoreConfirmed") {
+      var next = form.querySelector('[data-f="rv"], [data-f="subsegmental"]');
+      el = next && next.closest("fieldset");
+    }
+    if (el) el.focus({ preventScroll: true });
   }
 
   // ---------- events ----------
@@ -257,7 +280,12 @@
   });
   root.addEventListener("input", function (e) {
     var t = e.target;
-    if (t.dataset.f === "age") apply("age", t.value.trim() === "" ? null : parseInt(t.value, 10));
+    if (t.dataset.f !== "age") return;
+    // Text like "8.5" or "-85" stays in the box and asks for an age. Dropping
+    // the other characters, or cutting it short, would score a different age.
+    var typed = t.value, whole = /^\s*\d{0,9}\s*$/.test(typed), digits = typed.trim();
+    ageText = whole && typed === digits ? null : typed;
+    apply("age", whole && digits !== "" ? parseInt(digits, 10) : null);
   });
 
   apply("");

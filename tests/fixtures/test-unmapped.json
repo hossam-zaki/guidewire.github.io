@@ -1,0 +1,109 @@
+{
+ "name": "Test Unmapped Procedure",
+ "category": "Venous",
+ "iconName": "",
+ "author": {
+  "author1": "Test Author, MD"
+ },
+ "hy": {
+  "description": "Placeholder HY description for the prep sheet tests.",
+  "indications": [
+   "HY indication one",
+   "Symptomatic fibroids: bleeding or bulk symptoms"
+  ],
+  "contraindications": [
+   "HY contraindication one",
+   "Pregnancy"
+  ],
+  "prepNotes": [],
+  "steps": [
+   "Right common femoral access",
+   "Select the uterine artery (Figure 1)",
+   "Embolize to stasis\nWarning: avoid reflux",
+   "Repeat on the other side"
+  ],
+  "postProceduralCare": [
+   "Pain control: PCA for the first night",
+   "Bed rest 2-4 hours"
+  ],
+  "complications": [
+   "Delayed complications:",
+   "Post-embolization syndrome",
+   "Fibroid expulsion"
+  ]
+ },
+ "student": {
+  "description": "Placeholder Student description for the prep sheet tests.",
+  "indications": [
+   "Student indication one",
+   "Symptomatic fibroids: bleeding or bulk symptoms"
+  ],
+  "contraindications": [
+   "Student contraindication one",
+   "Pregnancy"
+  ],
+  "prepNotes": [
+   "Labs: CBC, BMP, coagulation panel [1]",
+   "Imaging: review pelvic MRI\n- Fibroid size and location\n- Enhancement pattern",
+   "Medications:",
+   "Hold anticoagulation per protocol",
+   "Pearl: confirm the patient's goals before consent"
+  ],
+  "steps": [
+   "Right common femoral access",
+   "Select the uterine artery (Figure 1)",
+   "Embolize to stasis\nWarning: avoid reflux",
+   "Repeat on the other side"
+  ],
+  "postProceduralCare": [
+   "Pain control: PCA for the first night",
+   "Bed rest 2-4 hours"
+  ],
+  "complications": [
+   "Delayed complications:",
+   "Post-embolization syndrome",
+   "Fibroid expulsion"
+  ]
+ },
+ "clinician": {
+  "description": "Placeholder Clinician description for the prep sheet tests.",
+  "indications": [
+   "Clinician indication one",
+   "Symptomatic fibroids: bleeding or bulk symptoms"
+  ],
+  "contraindications": [
+   "Clinician contraindication one",
+   "Pregnancy"
+  ],
+  "prepNotes": [
+   "Labs: CBC, BMP, coagulation panel [1]",
+   "Imaging: review pelvic MRI\n- Fibroid size and location\n- Enhancement pattern",
+   "Medications:",
+   "Hold anticoagulation per protocol",
+   "Pearl: confirm the patient's goals before consent"
+  ],
+  "steps": [
+   "Right common femoral access",
+   "Select the uterine artery (Figure 1)",
+   "Embolize to stasis\nWarning: avoid reflux",
+   "Repeat on the other side"
+  ],
+  "postProceduralCare": [
+   "Pain control: PCA for the first night",
+   "Bed rest 2-4 hours"
+  ],
+  "complications": [
+   "Delayed complications:",
+   "Post-embolization syndrome",
+   "Fibroid expulsion"
+  ]
+ },
+ "equipment": [],
+ "references": [
+  {
+   "pub": "Placeholder reference. J Test 2026;1:1."
+  }
+ ],
+ "figures": [],
+ "videos": []
+}
