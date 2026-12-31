@@ -254,17 +254,29 @@
   }
 
   document.querySelectorAll("[data-level-root]").forEach(function (root) {
-    const saved = root.hasAttribute("data-level-remember")
-      ? localStorage.getItem("gw-level")
-      : null;
+    let saved = null;
+    if (root.hasAttribute("data-level-remember")) {
+      // A browser that blocks site storage throws here, which would stop the rest of this file.
+      try { saved = localStorage.getItem("gw-level"); } catch (err) { /* not remembered */ }
+    }
     if (saved && root.querySelector('[data-level-btn="' + saved + '"]')) {
       applyLevel(root, saved);
     }
-    root.querySelectorAll("[data-level-btn]").forEach(function (btn) {
+    const tabs = Array.from(root.querySelectorAll("[data-level-btn]"));
+    tabs.forEach(function (btn, i) {
+      // Only the selected level is in the Tab order, so the arrow keys, Home and End reach the others.
+      btn.addEventListener("keydown", function (ev) {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key];
+        if (to === undefined || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        ev.preventDefault();
+        const next = tabs[(to + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
+      });
       btn.addEventListener("click", function () {
         applyLevel(root, btn.dataset.levelBtn);
         if (root.hasAttribute("data-level-remember")) {
-          localStorage.setItem("gw-level", btn.dataset.levelBtn);
+          try { localStorage.setItem("gw-level", btn.dataset.levelBtn); } catch (err) { /* not remembered */ }
           track("level_select", { level: btn.dataset.levelBtn });
         }
       });
