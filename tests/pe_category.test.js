@@ -111,5 +111,10 @@ const aFlag = run([...sym, ...inc]).result;
 eq("a score answered before switching to incidental is flagged", [aFlag.label, aFlag.setting.text, aFlag.flags.map((f) => f.title)], ["A", pert, ["Check before outpatient care"]]);
 eq("the note says anticoagulation isn't possible", run([...b2, ["anticoagContraindicated", true]]).result.summary.includes("Cannot anticoagulate"), true);
 
+eq("opening another score needs Continue again", run([...b2, ["scoreType", "hestia"]]).result, null);
+const liver = run([...sym, ["hestia8", true], ["presentation", "incidental"]]).result;
+eq("severe liver impairment leaves out the DOAC line", [liver.baseline.some((r) => r.text.includes("DOAC")), liver.flags.some((f) => f.title === "Severe liver impairment")], [false, true]);
+eq("note keeps the condition on embolectomy in E2", run(e2).result.summary.includes("without mechanical support"), true);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);
