@@ -169,14 +169,14 @@
     + "<blockquote data-edit-quote-text></blockquote></div>"
     + '<label>What should change?<textarea class="calc-input" name="suggestion" rows="5" maxlength="' + LIMITS.suggestion
     + '" required placeholder="What\u2019s wrong or missing, and how would you change it?"></textarea></label>'
-    + '<label>Source <span class="muted">(optional)</span><input class="calc-input" name="source" maxlength="' + LIMITS.source
+    + '<label><span>Source <span class="muted">(optional)</span></span><input class="calc-input" name="source" maxlength="' + LIMITS.source
     + '" placeholder="DOI, PubMed ID, guideline or link"></label>'
-    + '<label>Email <span class="muted">(optional, if you\u2019d like a reply)</span><input class="calc-input" name="email" '
+    + '<label><span>Email <span class="muted">(optional, if you\u2019d like a reply)</span></span><input class="calc-input" name="email" '
     + 'type="email" autocomplete="email" maxlength="' + LIMITS.email + '"></label>'
     + '<input class="apply-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    + '<p class="signup-status" id="edit-status" role="status" aria-live="polite" data-edit-status></p>'
     + '<div class="edit-actions"><button class="btn" type="submit">Send suggestion</button>'
     + '<button type="button" class="btn btn-ghost" data-edit-close>Cancel</button></div>'
-    + '<p class="signup-status" role="status" aria-live="polite" data-edit-status></p>'
     + "</form>"
     + '<div class="edit-done" data-edit-done hidden><h2 tabindex="-1" data-edit-done-title>Thanks, it\u2019s with the editors</h2>'
     + '<p class="muted" data-edit-done-text></p>'
@@ -209,6 +209,7 @@
   var picked = null, quote = "";
   function sectionOf(node) {
     var el = node && (node.nodeType === 1 ? node : node.parentNode);
+    if (el && el.closest && el.closest(".rehearse, .rh-cover, .rh-grade")) return ""; // a tool's own words, not the guide's
     var sec = el && el.closest ? el.closest("article.prose section[id]") : null;
     return sec && labels[sec.id] ? sec.id : "";
   }
@@ -221,7 +222,24 @@
     if (text && section) picked = { text: cut(text, LIMITS.quote), section: section, at: Date.now() };
   });
 
-  function setStatus(text, kind) { status.textContent = text; status.dataset.kind = kind || ""; }
+  // Messages show beside what they're about: right under the field, or above the buttons when there's no
+  // field. The form is taller than a phone's screen, so each one is also scrolled into view.
+  var actions = form.querySelector(".edit-actions"), flagged = null;
+  function setStatus(text, kind, field) {
+    if (flagged) { flagged.removeAttribute("aria-invalid"); flagged.removeAttribute("aria-describedby"); flagged = null; }
+    var before = field ? field.closest("label").nextSibling : actions;
+    if (before !== status && status.nextSibling !== before) form.insertBefore(status, before);
+    status.textContent = text;
+    status.dataset.kind = kind || "";
+    if (field) {
+      flagged = field;
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", status.id);
+      field.focus();
+    }
+    if (text) showStatus();
+  }
+  function showStatus() { if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" }); }
   function showQuote(text) {
     quote = text || "";
     quoteText.textContent = quote ? "\u201c" + quote + "\u201d" : "";
@@ -349,6 +367,7 @@
     b.textContent = "copy the full text";
     status.appendChild(b);
     say(", or try again in a moment.");
+    showStatus();
     var note = document.createElement("span");
     status.appendChild(note);
     var failed = function () { note.textContent = " Copying is blocked here, so please copy it from the box above."; };
@@ -363,7 +382,7 @@
     if (sending) return;
     var data = formData();
     var check = validate(data);
-    if (!check.ok) { setStatus(check.message, "error"); f[check.field].focus(); return; }
+    if (!check.ok) { setStatus(check.message, "error", f[check.field]); return; }
     if (Date.now() - openedAt < LIMITS.minOpenMs) {
       setStatus("That was quick! Check your suggestion, then send it again.", "error");
       return;
@@ -382,6 +401,8 @@
       track("edit_suggestion", { section: data.section, level: data.level });
     } catch (err) {
       setSending(false);
+      // The button lost focus while it was locked; give it back, for keyboard and screen reader users.
+      if (dialog.open || dialog.hasAttribute("open")) form.querySelector("button[type=submit]").focus({ preventScroll: true });
       offerEmail();
     }
   });

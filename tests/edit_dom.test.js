@@ -57,7 +57,8 @@ const isOpen = (dlg) => dlg.open || dlg.hasAttribute("open");
 
 (async () => {
   let w = page("articles/test-drainage/index.html", 200);
-  let d = w.document;
+  let d = w.document, scrolled = 0;
+  w.Element.prototype.scrollIntoView = function () { scrolled++; };
   const btn = d.querySelector(".edit-btn"), endLink = d.querySelector('a[data-edit-open="end"]');
   const dlg = d.querySelector(".edit-dialog"), form = dlg.querySelector("form"), f = form.elements;
   const status = dlg.querySelector("[data-edit-status]");
@@ -80,11 +81,15 @@ const isOpen = (dlg) => dlg.open || dlg.hasAttribute("open");
   w.clock += 10000;
   form.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
   eq("needs a section", status.textContent, "Choose the section your suggestion is about.");
+  eq("shown right under the field", [f.section.closest("label").nextElementSibling === status, d.activeElement === f.section,
+    f.section.getAttribute("aria-describedby")], [true, true, "edit-status"]);
   f.section.value = "technique";
   f.suggestion.value = "Step two should say which sheath size to use.";
   f.email.value = "not-an-email";
   form.dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
   eq("bad email", [status.textContent, w.sent.length], ["Enter a valid email address, or leave it empty.", 0]);
+  eq("moves to the next field with a problem", [f.email.closest("label").nextElementSibling === status, f.section.hasAttribute("aria-invalid"),
+    f.email.getAttribute("aria-invalid"), scrolled > 1], [true, false, "true", true]);
   f.email.value = "Reader@Example.org";
   f.source.value = "PMID 123";
 

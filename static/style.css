@@ -488,7 +488,8 @@ body:has(.level-bar)::before {
 .edit-intro [data-edit-guide] { color: var(--text); font-weight: 500; }
 .edit-form label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; }
 .edit-form label .muted { font-weight: 400; color: var(--text-2); }
-.edit-form textarea.calc-input { height: auto; padding: 12px 14px; resize: vertical; line-height: 1.5; }
+.edit-form .signup-status { scroll-margin: 16px; }
+.edit-form textarea.calc-input { font-family: inherit; height: auto; padding: 12px 14px; resize: vertical; line-height: 1.5; }
 .edit-quote { padding: 12px 14px; border-radius: var(--r); background: var(--surface); border-left: 3px solid var(--teal); }
 .edit-quote[hidden] { display: none; }
 .edit-quote-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--text-2); }
