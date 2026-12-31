@@ -1522,7 +1522,7 @@ if(c4)if(c1){if(!c6.fy){s=c6.cx
 k=s.length
 if(9>=k)return A.c(s,9)
 if(!s[9])if(!c6.go)if(!c6.id){if(10>=k)return A.c(s,10)
-c5=s[10]}}}else c5=!1
+c5=s[10]||s[8]}}}else c5=!1
 q=c4?b6:A.eb(c6,p,o,b8,b7)
 j=A.d5(c6)
 c4=c6.ak()
@@ -1582,10 +1582,10 @@ B.a.a_(s,q+1,B.a0)}else B.a.a_(s,2,B.a0)}if(10>=r)return A.c(p,10)
 if(p[10]){B.a.aj(s,new A.bR())
 B.a.a_(s,1,B.a2)}if(p[8])B.a.b5(s,B.t)
 if(a.go){B.a.aj(s,new A.bS())
-B.a.ai(s,1,A.f([B.bh,B.b7,B.bl,B.b6],t.W))}if(a.id){q=B.a.ah(s,B.d)
-p=A.f([B.bk],t.W)
-if(!a.go)p.push(B.bg)
-if(c!=="A")p.push(B.bb)
+B.a.ai(s,1,A.f([B.bg,B.b6,B.bk,B.b5],t.W))}if(a.id){q=B.a.ah(s,B.d)
+p=A.f([B.bj],t.W)
+if(!a.go)p.push(B.bf)
+if(c!=="A")p.push(B.ba)
 B.a.ai(s,q,p)}return s},
 ea(a,b){var s=b.a
 if(s==="Systemic thrombolysis"&&!B.b.G(b.b,"3"))return", if bleeding risk is acceptable"
@@ -1624,7 +1624,7 @@ a=s==="B"
 if(a)a0=d2.db||d2.cy||d2.dx===B.c||d2.dy===B.c
 else a0=!1
 if(k)B.a.m(d,new A.v("Results pending","The category could be "+d3+" to C"+d4+" once results return. The advanced therapy below reflects "+d3+"; recheck when results are in."))
-if(a0)B.a.m(d,B.b_)
+if(a0)B.a.m(d,B.aZ)
 a1=d2.fx
 if(a1==null)a1=0
 k=r===0
@@ -1667,47 +1667,46 @@ a7=a4}if(a7.length!==0)B.a.m(d,new A.v("Check before outpatient care","An incide
 if(d2.a===B.y&&d2.b!==B.h)B.a.m(b,'Hemodynamic compromise overrides "incidental".')
 if(p&&q>r)B.a.m(d,new A.v("Reassess the category","Respiratory support meets the "+(q===3?"E":"D")+'-level "R" threshold, above this category\'s. The guideline lets prominent respiratory compromise define its own subcategory; reassess with the PERT.'))
 if(d2.go)B.a.m(d,B.aY)
-if(k){k=d2.cx
-if(8>=k.length)return A.c(k,8)
-k=k[8]&&!d2.go}else k=!1
-if(k)B.a.m(d,B.aZ)
-k=d2.cx
-if(10>=k.length)return A.c(k,10)
-if(k[10]){a4=d2.go?"if anticoagulation becomes possible, ":""
-a6=k[9]?" Its options include DOACs and warfarin, which the PE guideline says to avoid in pregnancy.":""
-B.a.m(d,new A.v("History of HIT","Heparin recommendations are left out. The PE guideline gives no anticoagulant advice for a history of HIT; "+a4+"for remote HIT, ASH 2018 recommends a non-heparin anticoagulant rather than UFH or LMWH."+a6))}if(o)B.a.m(b,"Respiratory modifier: for moderate to severe hypoxia, heated high-flow nasal cannula may be beneficial over standard nasal cannula (2a).")
-b6=d2.fy&&B.bn.Z(0,d3)
-if(d2.fy&&!b6)B.a.m(d,B.b0)
-a4=$.dH()
-b7=a4.k(0,d3)
-if(b7==null){a4=a4.k(0,s)
-a4.toString
-b7=a4}b8=d2.go&&b7===$.co()
+a4=d2.cx
+a6=a4.length
+if(8>=a6)return A.c(a4,8)
+if(a4[8]&&!d2.go)B.a.m(d,new A.v("Severe liver impairment",(k?"The DOAC recommendation is left out. ":"")+"The guideline says DOACs may cause harm in severe (Child-Pugh C) liver impairment and should be avoided."))
+if(10>=a6)return A.c(a4,10)
+if(a4[10]){k=d2.go?"if anticoagulation becomes possible, ":""
+a6=a4[9]?" Its options include DOACs and warfarin, which the PE guideline says to avoid in pregnancy.":""
+B.a.m(d,new A.v("History of HIT","Heparin recommendations are left out. The PE guideline gives no anticoagulant advice for a history of HIT; "+k+"for remote HIT, ASH 2018 recommends a non-heparin anticoagulant rather than UFH or LMWH."+a6))}if(o)B.a.m(b,"Respiratory modifier: for moderate to severe hypoxia, heated high-flow nasal cannula may be beneficial over standard nasal cannula (2a).")
+b6=d2.fy&&B.bm.Z(0,d3)
+if(d2.fy&&!b6)B.a.m(d,B.b_)
+k=$.dH()
+b7=k.k(0,d3)
+if(b7==null){k=k.k(0,s)
+k.toString
+b7=k}b8=d2.go&&b7===$.co()
 if(b8)b7=new A.aw(u.d,0,$.co().c,"The recommendations against advanced therapy compare it with anticoagulation, which this patient cannot have. Review with the PERT.")
-if(b6){a4=b7.b
-a6=a4>=2
+if(b6){k=b7.b
+a6=k>=2
 a8=a6?b7.a:"Reasonable (clot in transit)"
-a4=a6?a4:2
-a6=A.f([B.bm],t.W)
+k=a6?k:2
+a6=A.f([B.bl],t.W)
 B.a.M(a6,b7.c)
-b9=new A.aw(a8,a4,a6,"Free-floating right heart clot in transit: advanced therapy over anticoagulation alone is reasonable (2a). "+B.b.a3(b7.d," With free-floating right heart clot in transit, advanced therapy over anticoagulation alone is reasonable (2a).",""))}else b9=b7
-if(a3&&!a)c0=B.b8
-else c0=a0||a2||a5||a7.length!==0||d2.fy||d2.go?B.b1:B.be
-a4=b9.c
-c1=B.a.X(a4,new A.bT())
-c2=B.a.X(a4,new A.bU())
-c3=!k[10]&&!d2.go
+b9=new A.aw(a8,k,a6,"Free-floating right heart clot in transit: advanced therapy over anticoagulation alone is reasonable (2a). "+B.b.a3(b7.d," With free-floating right heart clot in transit, advanced therapy over anticoagulation alone is reasonable (2a).",""))}else b9=b7
+if(a3&&!a)c0=B.b7
+else c0=a0||a2||a5||a7.length!==0||d2.fy||d2.go?B.b0:B.bd
+k=b9.c
+c1=B.a.X(k,new A.bT())
+c2=B.a.X(k,new A.bU())
+c3=!a4[10]&&!d2.go
 a6=t.W
 if(b9.gaL()){a8=A.f([],a6)
-if(c2||c1)a8.push(B.b5)
-if(c2)a8.push(B.bj)
+if(c2||c1)a8.push(B.b4)
+if(c2)a8.push(B.bi)
 if(c1){a6=A.f([],a6)
-if(c3)a6.push(B.bf)
-a6.push(B.b4)
-a6.push(B.bd)
-B.a.M(a8,a6)}if(c3)a8.push(B.bi)
-if(s==="D"||s==="E")a8.push(B.ba)
-a8.push(B.b3)
+if(c3)a6.push(B.be)
+a6.push(B.b3)
+a6.push(B.bc)
+B.a.M(a8,a6)}if(c3)a8.push(B.bh)
+if(s==="D"||s==="E")a8.push(B.b9)
+a8.push(B.b2)
 c4=a8}else c4=A.f([],a6)
 c5=d5.b
 c=A.f([d6.e],c)
@@ -1733,24 +1732,25 @@ d0.a=c}if(p){if(!(q>=0&&q<4))return A.c(B.x,q)
 p=c+("; respiratory "+B.x[q])
 d0.a=p}else p=c
 if(d2.fy){p+="; clot in transit"
-d0.a=p}if(k[9]){p+="; pregnant"
-d0.a=p}if(k[10]){p+="; history of HIT"
-d0.a=p}if(d2.go)p=d0.a=p+"; anticoagulation contraindicated"
+d0.a=p}if(a4[9]){p+="; pregnant"
+d0.a=p}if(a4[10]){p+="; history of HIT"
+d0.a=p}if(d2.go){p+="; anticoagulation contraindicated"
+d0.a=p}if(a4[8])p=d0.a=p+"; severe liver impairment"
 if(d2.id)d0.a=p+"; recurrent PE on anticoagulation"
 d1=new A.q(d,t.h.a(new A.bX()),t.c).v(0," ")
 p=i[0]
-k=B.b.a3(e,A.cA("\\.$"),"")
-c=b8?b9.a+". ":""
-a6=A.m(a4)
-a6=new A.q(a4,a6.h("a(1)").a(new A.bY(d3)),a6.h("q<1,a>")).v(0,"; ")
-a4=b8?b9.d+" ":""
+c=B.b.a3(e,A.cA("\\.$"),"")
+a4=b8?b9.a+". ":""
+a6=A.m(k)
+a6=new A.q(k,a6.h("a(1)").a(new A.bY(d3)),a6.h("q<1,a>")).v(0,"; ")
+k=b8?b9.d+" ":""
 a8=d0.i(0)
 a9=d1.length===0?"":" Flags: "+d1
 i=i[0]
 b0=B.Q.k(0,d3)
 if(b0==null){b0=B.Q.k(0,s)
 b0.toString}a=!a3||a?"Anticoagulation, risk check and follow-up":"Standard hospital care"
-return new A.c9(d3,d4,g,o,i,e,b9,c0,c4,d,b,b0,a,A.e9(d2,d3,s),"AHA/ACC acute PE clinical category: "+g+" ("+p+"; "+k+"). Advanced therapy: "+c+a6+". "+a4+"Inputs: "+a8+". Per 2026 AHA/ACC acute PE guideline (Circulation 2026;153:e977-e1051)."+a9)},
+return new A.c9(d3,d4,g,o,i,e,b9,c0,c4,d,b,b0,a,A.e9(d2,d3,s),"AHA/ACC acute PE clinical category: "+g+" ("+p+"; "+c+"). Advanced therapy: "+a4+a6+". "+k+"Inputs: "+a8+". Per 2026 AHA/ACC acute PE guideline (Circulation 2026;153:e977-e1051)."+a9)},
 a3:function a3(a,b){this.a=a
 this.b=b},
 J:function J(a,b){this.a=a
@@ -3081,8 +3081,8 @@ B.u=new A.b("Do not quantify CT clot burden to stratify short-term risk","3: No 
 B.d=new A.b("Follow-up within 1 week of discharge","1","C-LD","")
 B.e=new A.b("Clinic visit within 3 months","1","C-EO","")
 B.P=s([B.f,B.t,B.Z,B.a3,B.u,B.d,B.e],t.W)
-B.bc=new A.b("Leg duplex if finding a DVT would change management","2b","B-NR","")
-B.aB=s([B.f,B.t,B.Z,B.a3,B.bc,B.u,B.d,B.e],t.W)
+B.bb=new A.b("Leg duplex if finding a DVT would change management","2b","B-NR","")
+B.aB=s([B.f,B.t,B.Z,B.a3,B.bb,B.u,B.d,B.e],t.W)
 B.H=new A.b("At least one cardiac biomarker","1","B-NR","")
 B.k=new A.b("Lactate","1","B-NR","")
 B.q=new A.b("RV imaging for risk stratification","1","A","")
@@ -3097,12 +3097,12 @@ B.G=new A.b("Transfer to a center offering advanced therapy may be considered","
 B.aC=s([B.f,B.i,B.H,B.k,B.q,B.r,B.F,B.u,B.j,B.l,B.n,B.G,B.d,B.e],t.W)
 B.Y=new A.b("If preload seems low, volume expansion may be considered","2b","C-LD","")
 B.ao=s([B.f,B.i,B.k,B.q,B.r,B.j,B.l,B.Y,B.n,B.G,B.d,B.e],t.W)
-B.b2=new A.b("Evaluate for normotensive shock","2a","B-NR","")
+B.b1=new A.b("Evaluate for normotensive shock","2a","B-NR","")
 B.I=new A.b("Vasopressors and/or inotropes for cardiogenic shock","1","C-LD","")
-B.ai=s([B.f,B.i,B.k,B.q,B.r,B.b2,B.j,B.l,B.I,B.Y,B.n,B.G,B.d,B.e],t.W)
-B.b9=new A.b("Evaluate RV size and function (CT or echo)","1","Fig 3","")
+B.ai=s([B.f,B.i,B.k,B.q,B.r,B.b1,B.j,B.l,B.I,B.Y,B.n,B.G,B.d,B.e],t.W)
+B.b8=new A.b("Evaluate RV size and function (CT or echo)","1","Fig 3","")
 B.a_=new A.b("Do not transfer to another center before stabilizing","3: Harm","C-EO","")
-B.az=s([B.f,B.i,B.k,B.b9,B.j,B.l,B.I,B.n,B.a_,B.d,B.e],t.W)
+B.az=s([B.f,B.i,B.k,B.b8,B.j,B.l,B.I,B.n,B.a_,B.d,B.e],t.W)
 B.ar=s([B.f,B.E,B.k,B.j,B.l,B.I,B.a1,B.n,B.a_,B.d,B.e],t.W)
 B.R=new A.E(B.aN,[B.P,B.P,B.aB,B.ac,B.ap,B.aC,B.ao,B.ai,B.az,B.ar],A.B("E<a,P<b>>"))
 B.aF=new A.ae([B.h,"normotensive, perfused",B.U,"transient hypotension without hypoperfusion",B.V,"hypoperfusion or end-organ dysfunction",B.W,"recurrent or persistent hypotension with cardiogenic shock",B.X,"refractory cardiogenic shock or prolonged arrest"],A.B("ae<J,a>"))
@@ -3112,32 +3112,31 @@ B.S=new A.ae([B.v,"sPESI",B.a4,"PESI",B.J,"Hestia",B.a5,"Bova"],A.B("ae<Q,a>"))
 B.aI={sys:0,cat:1,sur:2,ecmo:3}
 B.aH=new A.E(B.aI,["Systemic thrombolysis","Catheter-directed lysis or thrombectomy","Surgical embolectomy","VA-ECMO"],A.B("E<a,a>"))
 B.aY=new A.v("Anticoagulation contraindicated","Advice on which anticoagulant to use is left out, because it applies only to patients who can take one.")
-B.aZ=new A.v("Severe liver impairment","The DOAC recommendation is left out. The guideline says DOACs may cause harm in severe (Child-Pugh C) liver impairment and should be avoided.")
-B.b_=new A.v("Discordant findings","Low severity score, but RV dysfunction or an elevated biomarker is present. Figure 2 still places this in B; review with the PERT before outpatient care.")
-B.b0=new A.v("Clot in transit","The guideline's recommendation for advanced therapy with clot in transit covers categories C3 to E2. In this category, review with the PERT.")
-B.b1=new A.b("Review with the PERT before outpatient care","","","")
-B.b3=new A.b("No routine IVC filter while therapeutically anticoagulated","3: Harm","A","")
-B.b4=new A.b("CDL: under 5 mg alteplase per PA is not recommended over 5 to 10 mg","3: No Benefit","B-NR","")
-B.b5=new A.b("If giving thrombolysis (systemic or CDL), monitor in ICU or intermediate care","1","C-EO","")
-B.b6=new A.b("Structured follow-up for filter retrieval","2a","C-LD","")
-B.b7=new A.b("Retrievable filter over permanent","1","B-R","")
-B.b8=new A.b("Hospital care, with PERT assessment","1","B-NR","PERT: ")
-B.ba=new A.b("IVC filter alongside advanced therapy: benefit uncertain","2b","C-LD","")
-B.bb=new A.b("Recurrent PE despite therapeutic anticoagulation: IVC filter may be considered","2b","C-LD","")
-B.bd=new A.b("After MT, if stable: telemetry with nursing familiar with the device","2a","B-R","")
-B.be=new A.b("Outpatient treatment for selected patients","2a","B-R","")
+B.aZ=new A.v("Discordant findings","Low severity score, but RV dysfunction or an elevated biomarker is present. Figure 2 still places this in B; review with the PERT before outpatient care.")
+B.b_=new A.v("Clot in transit","The guideline's recommendation for advanced therapy with clot in transit covers categories C3 to E2. In this category, review with the PERT.")
+B.b0=new A.b("Review with the PERT before outpatient care","","","")
+B.b2=new A.b("No routine IVC filter while therapeutically anticoagulated","3: Harm","A","")
+B.b3=new A.b("CDL: under 5 mg alteplase per PA is not recommended over 5 to 10 mg","3: No Benefit","B-NR","")
+B.b4=new A.b("If giving thrombolysis (systemic or CDL), monitor in ICU or intermediate care","1","C-EO","")
+B.b5=new A.b("Structured follow-up for filter retrieval","2a","C-LD","")
+B.b6=new A.b("Retrievable filter over permanent","1","B-R","")
+B.b7=new A.b("Hospital care, with PERT assessment","1","B-NR","PERT: ")
+B.b9=new A.b("IVC filter alongside advanced therapy: benefit uncertain","2b","C-LD","")
+B.ba=new A.b("Recurrent PE despite therapeutic anticoagulation: IVC filter may be considered","2b","C-LD","")
+B.bc=new A.b("After MT, if stable: telemetry with nursing familiar with the device","2a","B-R","")
+B.bd=new A.b("Outpatient treatment for selected patients","2a","B-R","")
 B.a0=new A.b("Pregnancy: avoid DOACs and warfarin","3: Harm","C-LD","")
-B.bf=new A.b("During CDL, therapeutic (LMWH or UFH) or subtherapeutic (UFH) anticoagulation over none","1","C-LD","")
-B.bg=new A.b("If adherent, switch to another anticoagulant class","2a","C-EO","")
-B.bh=new A.b(u.d,"2a","B-R","")
-B.bi=new A.b("After an endovascular procedure or lysis, LMWH over UFH","1","B-NR","")
-B.bj=new A.b("Systemic lysis: a lower dose may be considered to reduce bleeding","2b","C-LD","")
-B.bk=new A.b("Recurrent PE on anticoagulation: look for clinical and drug causes","1","C-LD","")
-B.bl=new A.b("Retrieve once PE risk falls and anticoagulation is tolerated","1","C-LD","")
-B.bm=new A.b("Advanced therapy for free-floating clot in transit","2a","C-LD","")
+B.be=new A.b("During CDL, therapeutic (LMWH or UFH) or subtherapeutic (UFH) anticoagulation over none","1","C-LD","")
+B.bf=new A.b("If adherent, switch to another anticoagulant class","2a","C-EO","")
+B.bg=new A.b(u.d,"2a","B-R","")
+B.bh=new A.b("After an endovascular procedure or lysis, LMWH over UFH","1","B-NR","")
+B.bi=new A.b("Systemic lysis: a lower dose may be considered to reduce bleeding","2b","C-LD","")
+B.bj=new A.b("Recurrent PE on anticoagulation: look for clinical and drug causes","1","C-LD","")
+B.bk=new A.b("Retrieve once PE risk falls and anticoagulation is tolerated","1","C-LD","")
+B.bl=new A.b("Advanced therapy for free-floating clot in transit","2a","C-LD","")
 B.aJ={C3:0,D1:1,D2:2,E1:3,E2:4}
-B.bn=new A.aD(B.aJ,5,A.B("aD<a>"))
-B.bo=A.fu("l")})();(function staticFields(){$.I=A.f([],t.G)
+B.bm=new A.aD(B.aJ,5,A.B("aD<a>"))
+B.bn=A.fu("l")})();(function staticFields(){$.I=A.f([],t.G)
 $.d7=null
 $.cV=null
 $.cU=null
@@ -3158,7 +3157,7 @@ s($,"fF","dO",()=>A.X(A.de(null)))
 s($,"fE","dN",()=>A.X(function(){try{null.$method$}catch(r){return r.message}}()))
 s($,"fJ","dS",()=>A.X(A.de(void 0)))
 s($,"fI","dR",()=>A.X(function(){try{(void 0).$method$}catch(r){return r.message}}()))
-s($,"fK","cp",()=>A.cM(B.bo))
+s($,"fK","cp",()=>A.cM(B.bn))
 s($,"fy","co",()=>{var r="3: No Benefit"
 return A.aP("Anticoagulation alone",0,A.f([A.x("sys","3: Harm","B-R"),A.x("cat",r,"C-EO"),A.x("sur",r,"C-EO")],t.W),"Advanced therapies are not recommended over anticoagulation alone.")})
 s($,"fx","dI",()=>A.aP("May be considered",1,A.f([A.x("sys","2b","C-LD"),A.x("cat","2b","B-NR"),A.x("sur","2b","C-LD")],t.W),"Compared with systemic lysis, catheter or surgical options have unclear benefit but may lower bleeding risk (2b). Choosing CDL over MT, or the reverse, is of uncertain benefit (2b). With free-floating right heart clot in transit, advanced therapy over anticoagulation alone is reasonable (2a)."))

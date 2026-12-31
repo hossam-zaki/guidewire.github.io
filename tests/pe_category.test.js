@@ -116,5 +116,9 @@ const liver = run([...sym, ["hestia8", true], ["presentation", "incidental"]]).r
 eq("severe liver impairment leaves out the DOAC line", [liver.baseline.some((r) => r.text.includes("DOAC")), liver.flags.some((f) => f.title === "Severe liver impairment")], [false, true]);
 eq("note keeps the condition on embolectomy in E2", run(e2).result.summary.includes("without mechanical support"), true);
 
+const liverE2 = run([...e2, ["hestia8", true]]);
+eq("liver impairment is flagged outside A too", [liverE2.result.flags.map((f) => f.title), liverE2.result.summary.includes("severe liver impairment")], [["Severe liver impairment"], true]);
+eq("liver impairment keeps Other findings open when it moves B to C", run([...b2, ["hestia8", true]]).otherShown, true);
+
 console.log(fails ? fails + " failed" : "all passed");
 process.exit(fails ? 1 : 0);
