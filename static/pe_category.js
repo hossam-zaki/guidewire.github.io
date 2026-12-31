@@ -165,10 +165,12 @@
         '<input class="pe-sw" type="checkbox" id="pe-pregnant" data-f="pregnant"' + ((inputs.hestia || [])[9] ? " checked" : "") + "></label>" +
         '<label class="pe-row" for="pe-hitHistory"><span>History of heparin-induced thrombocytopenia<small>Also a Hestia item</small></span>' +
         '<input class="pe-sw" type="checkbox" id="pe-hitHistory" data-f="hitHistory"' + ((inputs.hestia || [])[10] ? " checked" : "") + "></label>" +
+        '<label class="pe-row" for="pe-liver"><span>Severe liver impairment<small>Also a Hestia item</small></span>' +
+        '<input class="pe-sw" type="checkbox" id="pe-liver" data-f="hestia8"' + ((inputs.hestia || [])[8] ? " checked" : "") + "></label>" +
         toggle("anticoagContraindicated", "Anticoagulation contraindicated") +
         toggle("recurrentOnAnticoag", "Recurrent PE despite therapeutic anticoagulation") +
         "</div>",
-        "Optional. Each adds or swaps recommendations: clot in transit (C3–E2), IVC filters, and anticoagulant choice in pregnancy or after HIT. Pregnancy, recurrent PE and a history of HIT each count as a positive Hestia item, so they can move a B to C.");
+        "Optional. Each adds or swaps recommendations: clot in transit (C3–E2), IVC filters, and anticoagulant choice in pregnancy, after HIT or in severe liver impairment. These three and recurrent PE each count as a positive Hestia item, so they can move a B to C.");
     }
 
     form.innerHTML = html;
@@ -256,6 +258,11 @@
     if (!el && field === "scoreConfirmed") {
       var next = form.querySelector('[data-f="rv"], [data-f="subsegmental"]');
       el = next && next.closest("fieldset");
+    }
+    // In A and B the respiratory step goes away once it says "No compromise".
+    if (!el && field === "respiratory") {
+      var other = document.getElementById("pe-clotInTransit");
+      el = other && other.closest("fieldset");
     }
     if (el) el.focus({ preventScroll: true });
   }
