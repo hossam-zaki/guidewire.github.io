@@ -97,7 +97,7 @@ GA_MEASUREMENT_ID = "G-D619NYV2P1"
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
 CONTACT_EMAIL = "team@guidewireapp.com"
-PRIVACY_UPDATED = "December 23, 2026"  # change when the privacy page's content changes
+PRIVACY_UPDATED = "December 31, 2026"  # change when the privacy page's content changes
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
@@ -154,6 +154,8 @@ CREDENTIALS = {"MD", "DO", "MBBS", "MBChB", "PhD", "MS", "MSc", "MPH", "MBA", "F
 
 CITE_ICON = ('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" '
              'stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>')
+EDIT_ICON = ('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" '
+             'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3l2.5 2.5L6 12.5H3.5V10z"/></svg>')
 
 
 def split_name(full: str) -> tuple[str, list[str]]:
@@ -170,7 +172,8 @@ def byline(authors: list[str]) -> str:
 
     Ends with the "Cite this guide" button (static/cite.js). It carries the names without credentials
     and takes the guide's title and address from the page it's on (its h1 and canonical link), so it
-    rides in the byline and the guide template needs no new line."""
+    rides in the byline and the guide template needs no new line. "Suggest an edit" (static/edit.js)
+    sits beside it the same way and takes its sections from the page's table of contents."""
     parts = []
     for full in authors:
         name, creds = split_name(full)
@@ -179,7 +182,16 @@ def byline(authors: list[str]) -> str:
     data = json.dumps([split_name(x)[0] for x in authors], ensure_ascii=False)
     return ('<span class="sep" aria-hidden="true"> · </span>'.join(parts)
             + f' <button type="button" class="cite-btn" data-cite="{e(data)}" aria-expanded="false" hidden>'
-              f'{CITE_ICON}Cite this guide</button><script src="{asset("cite.js")}" defer></script>')
+              f'{CITE_ICON}Cite this guide</button><script src="{asset("cite.js")}" defer></script>'
+            + edit_button("byline"))
+
+
+def edit_button(where: str) -> str:
+    """The "Suggest an edit" button in a guide's byline (static/edit.js opens the form). Hidden until the
+    script runs. data-edit-contact is where the form offers to send the suggestion by email if saving fails."""
+    return (f' <button type="button" class="cite-btn edit-btn" data-edit-open="{e(where)}" '
+            f'data-edit-contact="{e(CONTACT_EMAIL)}" hidden>{EDIT_ICON}Suggest an edit</button>'
+            f'<script src="{asset("edit.js")}" defer></script>')
 
 
 def authors_of(a: dict) -> list[str]:
@@ -1033,7 +1045,7 @@ def build_article(a: dict, figure_files: dict) -> str:
   <p class="muted" style="margin:6px 0 0">guidewIRe puts every procedure, the Supply Room, calculators, and your case log on your phone.</p>
   {signup_form("article:" + a['slug'], form_id="signup")}
 </div>
-<p class="muted" style="margin-top:32px">Spot something to improve, or want to write the next guide? <a href="/contribute/?from=article:{e(a['slug'])}">Get involved →</a></p>
+<p class="muted" style="margin-top:32px">Spot something to improve? <a href="/contribute/?from=article:{e(a['slug'])}" data-edit-open="end">Suggest an edit</a>. Want to write the next guide? <a href="/contribute/?from=article:{e(a['slug'])}">Get involved →</a></p>
 <p class="disclaimer">For educational purposes only. Not a substitute for clinical judgment or institutional protocols.</p>
 """
     # Link [n] and "Reference n" in the body (not inside the reference list itself) to #ref-n.
@@ -2105,6 +2117,10 @@ def build_privacy() -> str:
   <section>
     <h2>guidewIRe Reads</h2>
     <p>If you subscribe to the weekly reading email on the <a href="/reading/">reading list</a>, we store your email address, what you chose to get (new papers, a seminal paper or both), when you signed up, and which issues we've sent you, so you get each seminal paper once and in order. We send it through Resend, an email delivery service, which receives your address and the email in order to deliver it. Every issue has an unsubscribe link; once you use it we stop sending and keep only a record that you unsubscribed, so we don't email you again.</p>
+  </section>
+  <section>
+    <h2>Suggested edits</h2>
+    <p>If you suggest an edit to a guide, we store the guide, the section and reading level you picked, any text you selected, your suggestion and source, your email if you gave one, and when you sent it, in the same database. The guidewIRe editors use it to review the guide and, if you left an email, to reply to you. This browser also remembers when you last sent one, so it can pace repeat sends; that stays on your device.</p>
   </section>
   <section>
     <h2>Contributor applications</h2>

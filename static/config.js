@@ -67,6 +67,29 @@
 //      allow read, update, delete: if false;
 //    }
 //
+// "Suggest an edit" on guide pages (static/edit.js) writes to edit_suggestions and needs one more rule
+// in the same block. It's create-only like the others: the editors read suggestions in the Firebase
+// console (or with the Admin SDK, which ignores these rules). Until this rule is published, sending
+// fails and the form offers to email the suggestion to the contact address instead.
+//
+//    // Suggested edits from the "Suggest an edit" form on guide pages: create-only.
+//    match /edit_suggestions/{id} {
+//      allow create: if request.resource.data.keys().hasOnly(['guide', 'guideTitle', 'section', 'level', 'quote', 'suggestion', 'source', 'email', 'from', 'createdAt'])
+//                    && request.resource.data.keys().hasAll(['guide', 'guideTitle', 'section', 'level', 'quote', 'suggestion', 'source', 'email', 'from', 'createdAt'])
+//                    && request.resource.data.guide is string && request.resource.data.guide.size() > 0 && request.resource.data.guide.size() <= 120
+//                    && request.resource.data.guideTitle is string && request.resource.data.guideTitle.size() > 0 && request.resource.data.guideTitle.size() <= 200
+//                    && request.resource.data.section in ['overview', 'workup', 'equipment', 'technique', 'post', 'figures', 'videos', 'references', 'other']
+//                    && request.resource.data.level in ['hy', 'student', 'clinician', '']
+//                    && request.resource.data.quote is string && request.resource.data.quote.size() <= 500
+//                    && request.resource.data.suggestion is string && request.resource.data.suggestion.size() >= 10 && request.resource.data.suggestion.size() <= 3000
+//                    && request.resource.data.source is string && request.resource.data.source.size() <= 500
+//                    && request.resource.data.email is string && request.resource.data.email.size() < 254
+//                    && (request.resource.data.email == '' || request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'))
+//                    && request.resource.data.from in ['byline', 'end', '']
+//                    && request.resource.data.createdAt is timestamp;
+//      allow read, update, delete: if false;
+//    }
+//
 // While apiKey is empty the form shows a "not connected yet" message instead
 // of pretending to save anything.
 window.GUIDEWIRE_SIGNUP = {
@@ -76,4 +99,5 @@ window.GUIDEWIRE_SIGNUP = {
   applications: "applications",
   readingSignups: "reading_signups",
   readingActions: "reading_actions",
+  editSuggestions: "edit_suggestions",
 };
