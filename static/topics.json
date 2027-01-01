@@ -1,0 +1,37 @@
+{
+  "_help": [
+    "The open topics board on /contribute/ (build.py build_topics_board, static/topics.js). Edit this list to change it; the site rebuilds on every push to main.",
+    "id: short name in lower case (letters, digits, hyphens). Claims are saved to the applications collection with source 'topic:<id>', so keep it once people may have claimed it.",
+    "title: the guide's name as readers will see it. category: one of the seven in categories.json.",
+    "stage: open (anyone can claim it), claimed, drafting or review. Published is automatic: once the guide named in 'guide' is on the site, the topic shows as published and links to it.",
+    "due: YYYY-MM-DD or empty. Open topics show it as 'Finish by', the rest as 'Due'.",
+    "writers: names shown publicly next to the topic. Add a name only once that writer has agreed.",
+    "guide: the Firestore document id the finished guide will have (e.g. 'splenic-embolization'), or empty.",
+    "stepwise: an IR Stepwise walkthrough id (uae, pae, ivc, sae, pe, gi, y90), or empty.",
+    "note: one line on what the guide would add."
+  ],
+  "topics": [
+    {
+      "id": "y90",
+      "title": "Y90 Radioembolization",
+      "category": "Abdominal/GI",
+      "stage": "open",
+      "due": "",
+      "writers": [],
+      "guide": "",
+      "stepwise": "y90",
+      "note": "IR Stepwise already walks through the case. The guide would be its written reference, at all three reading levels."
+    },
+    {
+      "id": "gi-bleed",
+      "title": "GI Bleed Embolization",
+      "category": "Abdominal/GI",
+      "stage": "open",
+      "due": "",
+      "writers": [],
+      "guide": "",
+      "stepwise": "gi",
+      "note": "IR Stepwise already walks through the case. The guide would be its written reference, at all three reading levels."
+    }
+  ]
+}

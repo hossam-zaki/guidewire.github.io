@@ -212,6 +212,12 @@
       const email = val("email").toLowerCase();
       if (!EMAIL_RE.test(email)) { setStatus("Enter a valid email address.", "error"); f.email.focus(); return; }
       const role = form.querySelector("input[name=role]:checked").value;
+      // A topic claimed on the open topics board (static/topics.js) goes with the application.
+      const topic = form.dataset.topic || "", topicTitle = form.dataset.topicTitle || "";
+      if (topic && role === "editor") {
+        setStatus("Claiming a topic means writing it. Choose \u201cWrite a guide\u201d or \u201cBoth\u201d, or remove the claim.", "error");
+        return;
+      }
       if (role !== "contributor" && val("training") !== "Attending") {
         setStatus("The editorial board is for IR attendings. Choose \u201cWrite a guide\u201d instead, or set your training level to Attending.", "error");
         f.training.focus(); return;
@@ -225,13 +231,14 @@
           role: role,
           name: val("name"), email: email, training: val("training"), institution: val("institution"),
           interests: val("interests"), link: link, message: val("message"),
-          source: (new URLSearchParams(location.search).get("from") || "contribute").slice(0, 120),
+          source: (topic ? "topic:" + topic : (new URLSearchParams(location.search).get("from") || "contribute")).slice(0, 120),
           createdAt: new Date().toISOString(),
         });
         form.reset();
         form.classList.add("is-done");
-        setStatus("Thanks! We've got your details and will be in touch.", "ok");
-        track("contributor_application", { role: role });
+        setStatus(topicTitle ? "Thanks! We've got your claim for " + topicTitle + ". An editor will confirm it with you by email."
+          : "Thanks! We've got your details and will be in touch.", "ok");
+        track("contributor_application", topic ? { role: role, topic: topic } : { role: role });
       } catch (err) {
         setStatus(err.message === "not-configured" ? "Applications aren't connected yet. Please check back soon."
           : "Something went wrong. Please try again.", "error");

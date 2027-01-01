@@ -1,0 +1,15 @@
+{
+  "_help": "Placeholder topics for tests/test_topics.py and tests/topics_dom.test.js. Names are made-up test data.",
+  "topics": [
+    {"id": "test-open", "title": "Placeholder Open Topic", "category": "Venous", "stage": "open", "due": "2027-03-01",
+     "writers": [], "guide": "", "stepwise": "y90", "note": "A made-up topic that anyone can claim."},
+    {"id": "test-open-two", "title": "Second Open Topic", "category": "GU", "stage": "open", "due": "",
+     "writers": [], "guide": "", "stepwise": "", "note": ""},
+    {"id": "test-drafting", "title": "Placeholder Drafting Topic", "category": "MSK", "stage": "drafting", "due": "2027-02-15",
+     "writers": ["Test Writer"], "guide": "test-not-built-yet", "stepwise": "", "note": "Shown as in progress."},
+    {"id": "test-review", "title": "Placeholder Review Topic", "category": "GU", "stage": "review", "due": "",
+     "writers": [], "guide": "", "stepwise": "", "note": ""},
+    {"id": "test-published", "title": "Old Title For The Drainage Guide", "category": "Abdominal/GI", "stage": "review", "due": "2026-12-01",
+     "writers": ["Test Author"], "guide": "test_drainage", "stepwise": "", "note": ""}
+  ]
+}

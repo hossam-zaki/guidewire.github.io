@@ -97,7 +97,7 @@ GA_MEASUREMENT_ID = "G-D619NYV2P1"
 # Shown on /privacy/ for deletion requests. While empty, the page asks people to
 # reply to any email they've had from guidewIRe instead.
 CONTACT_EMAIL = "team@guidewireapp.com"
-PRIVACY_UPDATED = "December 31, 2026"  # change when the privacy page's content changes
+PRIVACY_UPDATED = "January 1, 2027"  # change when the privacy page's content changes
 
 # Mirrors AppTheme.getProcedureCategoryColor in lib/theme/app_theme.dart.
 CATEGORY_COLORS = {
@@ -846,7 +846,7 @@ def build_index(articles: list[dict]) -> str:
       <h2>Written by trainees. Reviewed by IR faculty.</h2>
     </div>
     <ul class="authors">{contrib_html}</ul>
-    <a class="contribute-link" href="/contribute/?from=home-contributors">Want to write a guide? →</a>
+    <a class="contribute-link" href="/contribute/?from=home-contributors#topics">Want to write a guide? See the open topics →</a>
   </div>
 </section>
 
@@ -1092,7 +1092,7 @@ def build_article(a: dict, figure_files: dict) -> str:
   <p class="muted" style="margin:6px 0 0">guidewIRe puts every procedure, the Supply Room, calculators, and your case log on your phone.</p>
   {signup_form("article:" + a['slug'], form_id="signup")}
 </div>
-<p class="muted" style="margin-top:32px">Spot something to improve? <a href="/contribute/?from=article:{e(a['slug'])}" data-edit-open="end">Suggest an edit</a>. Want to write the next guide? <a href="/contribute/?from=article:{e(a['slug'])}">Get involved →</a></p>
+<p class="muted" style="margin-top:32px">Spot something to improve? <a href="/contribute/?from=article:{e(a['slug'])}" data-edit-open="end">Suggest an edit</a>. Want to write the next guide? <a href="/contribute/?from=article:{e(a['slug'])}#topics">See the open topics →</a></p>
 <p class="disclaimer">For educational purposes only. Not a substitute for clinical judgment or institutional protocols.</p>
 """
     # Link [n] and "Reference n" in the body (not inside the reference list itself) to #ref-n.
@@ -2102,9 +2102,151 @@ def load_reading(firestore_cred: str | None, use_firestore: bool) -> tuple[list[
 
 TRAINING_LEVELS = ["Medical student", "Resident", "Fellow", "Attending", "Other"]
 
+# Open topics board on /contribute/: guides the team wants written next (static/topics.json, edited by hand).
+TOPICS_FILE = STATIC / "topics.json"
+TOPIC_STAGES = [("claimed", "Claimed"), ("drafting", "Drafting"), ("review", "In review"), ("published", "Published")]
+TOPIC_FIELDS = {"id", "title", "category", "stage", "due", "writers", "guide", "stepwise", "note"}
 
-def build_contribute() -> str:
+
+def load_topics(path: Path | None = None) -> list[dict]:
+    """The board's topics, checked so a typo in topics.json stops the build instead of showing a broken board."""
+    path = path or TOPICS_FILE
+    if not path.exists():
+        return []
+    raw = json.loads(path.read_text(encoding="utf-8")).get("topics", [])
+    topics, seen = [], set()
+    for i, t in enumerate(raw):
+        where = f"{path.name} topic {i + 1}"
+        if not isinstance(t, dict):
+            raise SystemExit(f"{where}: each topic must be an object")
+        extra = set(t) - TOPIC_FIELDS
+        if extra:
+            raise SystemExit(f"{where}: unknown field(s) {', '.join(sorted(extra))}")
+        tid = str(t.get("id", ""))
+        # "topic:<id>" goes in the application's source, which the Firestore rule caps at 120 characters
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,59}", tid):
+            raise SystemExit(f"{where}: id '{tid}' must be lower-case letters, digits and hyphens (60 at most)")
+        if tid in seen:
+            raise SystemExit(f"{where}: id '{tid}' is used twice")
+        seen.add(tid)
+        title = str(t.get("title", "")).strip()
+        if not title or len(title) > 120:
+            raise SystemExit(f"{where} ({tid}): title is missing or longer than 120 characters")
+        category = t.get("category", "")
+        if category not in CATEGORIES["all"]:
+            raise SystemExit(f"{where} ({tid}): category '{category}' isn't one of {', '.join(CATEGORIES['all'])}")
+        stage = t.get("stage", "open")
+        if stage not in ("open", "claimed", "drafting", "review"):
+            raise SystemExit(f"{where} ({tid}): stage '{stage}' must be open, claimed, drafting or review "
+                             "(published is automatic once the guide is on the site)")
+        due = str(t.get("due", "") or "")
+        if due:
+            try:
+                date.fromisoformat(due)
+            except ValueError:
+                raise SystemExit(f"{where} ({tid}): due '{due}' must be a date like 2027-03-01, or empty")
+        writers = t.get("writers", [])
+        if not isinstance(writers, list) or not all(isinstance(w, str) and w.strip() for w in writers):
+            raise SystemExit(f"{where} ({tid}): writers must be a list of names")
+        stepwise = t.get("stepwise", "") or ""
+        if stepwise and stepwise not in STEPWISE_PROCS:
+            raise SystemExit(f"{where} ({tid}): stepwise '{stepwise}' isn't an IR Stepwise walkthrough ({', '.join(STEPWISE_PROCS)})")
+        topics.append({"id": tid, "title": title, "category": category, "stage": stage, "due": due,
+                       "writers": [w.strip() for w in writers], "guide": slugify(str(t.get("guide", "") or "")),
+                       "stepwise": stepwise, "note": str(t.get("note", "") or "").strip()})
+    return topics
+
+
+def topic_stage(t: dict, built: set) -> str:
+    """A topic whose guide is on the site is published, whatever topics.json still says."""
+    return "published" if t["guide"] and t["guide"] in built else t["stage"]
+
+
+def short_date(iso: str) -> str:
+    return date.fromisoformat(iso).strftime("%b %d, %Y").replace(" 0", " ")
+
+
+def topic_stage_meter(stage: str | None) -> str:
+    """Four steps, claimed to published, with the topic's own step marked (none marked for the legend)."""
+    keys = [k for k, _ in TOPIC_STAGES]
+    at = keys.index(stage) if stage else -1
+    steps = []
+    for i, (_, label) in enumerate(TOPIC_STAGES):
+        cls = "ts-step" + (" is-done" if i < at else "") + (" is-now" if i == at else "")
+        current = ' aria-current="step"' if i == at else ""
+        steps.append(f'<li class="{cls}"{current}>{e(label)}</li>')
+    name = f"Stage: {dict(TOPIC_STAGES)[stage]}" if stage else "How a guide moves"
+    return f'<ol class="topic-meter" aria-label="{e(name)}">{"".join(steps)}</ol>'
+
+
+def build_topics_board(topics: list[dict], articles: list[dict]) -> str:
+    """The open topics board at the top of /contribute/: topics to claim, guides under way, and ones now published."""
+    if not topics:
+        return ""
+    built = {a["slug"]: a for a in articles}
+    open_, going, done = [], [], []
+    for t in topics:
+        stage = topic_stage(t, built)
+        (open_ if stage == "open" else done if stage == "published" else going).append((t, stage))
+
+    def tag(t):
+        return f'<span class="tag">{e(t["category"])}</span>'
+
+    def walkthrough(t):
+        if not t["stepwise"]:
+            return ""
+        return f'<a href="/stepwise/?proc={e(t["stepwise"])}">IR Stepwise walkthrough</a>'
+
+    cards = []
+    for t, _ in open_:
+        meta = [m for m in (walkthrough(t), f'Finish by {e(short_date(t["due"]))}' if t["due"] else "") if m]
+        cards.append(f"""<li class="topic-card" id="topic-{e(t['id'])}" style="--c:{cat_color(t['category'])}">
+        {tag(t)}
+        <h4>{e(t['title'])}</h4>
+        {f'<p>{e(t["note"])}</p>' if t['note'] else ''}
+        {f'<p class="topic-meta">{" · ".join(meta)}</p>' if meta else ''}
+        <a class="btn topic-claim" href="/contribute/?topic={e(t['id'])}#apply" data-topic-claim="{e(t['id'])}" data-topic-title="{e(t['title'])}">Claim this topic</a>
+      </li>""")
+    open_html = (f'<ul class="topic-cards">{"".join(cards)}</ul>' if cards else
+                 '<p class="muted topic-empty">Every topic is taken right now. Suggest one in the form below.</p>')
+
+    rows = []
+    for t, stage in going:
+        who = f'<span class="topic-who">{e(", ".join(t["writers"]))}</span>' if t["writers"] else ""
+        due = f'<span class="topic-due">Due {e(short_date(t["due"]))}</span>' if t["due"] else ""
+        rows.append(f"""<li class="topic-row" id="topic-{e(t['id'])}" style="--c:{cat_color(t['category'])}">
+        <div class="topic-row-main">{tag(t)}<strong>{e(t['title'])}</strong>{who}</div>
+        {topic_stage_meter(stage)}
+        {due}
+      </li>""")
+    going_html = f"""
+    <h3 class="topic-group">In progress</h3>
+    <ul class="topic-rows">{"".join(rows)}</ul>""" if rows else ""
+
+    links = []
+    for t, _ in done:
+        by = f' <span class="muted">by {e(", ".join(t["writers"]))}</span>' if t["writers"] else ""
+        links.append(f'<li id="topic-{e(t["id"])}"><a href="/articles/{e(t["guide"])}/">{e(built[t["guide"]]["name"])}</a>{by}</li>')
+    links = "".join(links)
+    done_html = f"""
+    <h3 class="topic-group">Published</h3>
+    <ul class="topic-done">{links}</ul>""" if links else ""
+
+    return f"""
+  <section class="topics" id="topics" aria-labelledby="topics-h">
+    <div class="topics-head">
+      <h2 id="topics-h">Open topics</h2>
+      <p class="muted">Guides we'd like written next. Claim one and you'll draft it with a faculty reviewer. An editor confirms each claim with you by email, then the guide moves through these stages on this board:</p>
+      {topic_stage_meter(None)}
+    </div>
+    <h3 class="topic-group">Waiting for a writer</h3>
+    {open_html}{going_html}{done_html}
+  </section>"""
+
+
+def build_contribute(topics: list[dict] | None = None, articles: list[dict] | None = None) -> str:
     opts = "".join(f'<option value="{e(t)}">{e(t)}</option>' for t in TRAINING_LEVELS)
+    board = build_topics_board(topics or [], articles or [])
     return (head(f"Contribute · {SITE_NAME}",
                  "Write a guidewIRe procedure guide or join the editorial review board.",
                  "/contribute/")
@@ -2114,8 +2256,13 @@ def build_contribute() -> str:
     <p class="eyebrow">Contribute</p>
     <h1>Help build guidewIRe</h1>
     <p class="lede">Every guide is written by trainees and reviewed by IR faculty. Tell us how you'd like to help and we'll be in touch.</p>
-  </div>
-  <form class="apply" data-apply novalidate>
+  </div>{board}
+  <form class="apply" id="apply" data-apply novalidate>
+    {'<h2 class="apply-title">Apply to write or review</h2>' if board else ''}
+    <div class="apply-claim" data-apply-claim hidden>
+      <span>Claiming <strong data-claim-title></strong></span>
+      <button type="button" class="apply-claim-clear" data-claim-clear>Remove</button>
+    </div>
     <fieldset class="apply-roles">
       <legend>I'd like to</legend>
       <label class="apply-role"><input type="radio" name="role" value="contributor" checked><span><strong>Write a guide</strong>Draft or co-write a procedure guide with a faculty reviewer.</span></label>
@@ -2136,7 +2283,7 @@ def build_contribute() -> str:
     <p class="signup-status" role="status" aria-live="polite"></p>
   </form>
 </div>
-""" + FOOT)
+""" + (f'<script src="{asset("topics.js")}" defer></script>' if board else "") + FOOT)
 
 
 def build_privacy() -> str:
@@ -2175,7 +2322,7 @@ def build_privacy() -> str:
   </section>
   <section>
     <h2>Contributor applications</h2>
-    <p>If you apply to write or review guides, we store what you enter on that form (name, email, training level, institution, interests, an optional link and message) in the same database, and use it to reply to you about contributing.</p>
+    <p>If you apply to write or review guides, we store what you enter on that form (name, email, training level, institution, interests, an optional link and message) in the same database, and use it to reply to you about contributing. If you claim a topic from the open topics board, the topic is saved with your application. The board shows a writer's name only after that writer has agreed.</p>
   </section>{analytics}
   <section>
     <h2>Saved and recently read guides</h2>
@@ -2270,6 +2417,13 @@ def write_search_index(articles: list[dict], supply: list[dict], new_papers: lis
     if quiz_count(supply) >= 4:
         idx.append({"t": "Name that device", "k": "Supply Room", "u": f"/supply-room/{QUIZ_PATH}/",
                     "d": "Photo quiz: name the device and pick its description", "s": "quiz test yourself devices supply room"})
+    built = {a["slug"] for a in articles}
+    wanted = [t for t in load_topics() if topic_stage(t, built) != "published"]
+    if wanted:
+        n_open = sum(t["stage"] == "open" for t in wanted)
+        idx.append({"t": "Open topics", "k": "Page", "u": "/contribute/#topics",
+                    "d": f"Guides waiting for a writer: {n_open} open to claim" if n_open else "Guides being written now",
+                    "s": " ".join(["write a guide claim topic contribute", *(t["title"] for t in wanted)])})
     for u, t, d in (("/stepwise/", "IR Stepwise", "Interactive procedure walkthroughs"), ("/reading/", "Reading list", "Seminal IR papers and new research"),
                     ("/contribute/", "Contribute", "Write or review a guide")):
         idx.append({"t": t, "k": "Page", "u": u, "d": d, "s": ""})
@@ -2395,7 +2549,8 @@ def main() -> None:
         (OUT / "reading" / sub).mkdir(parents=True, exist_ok=True)
         write(OUT / "reading" / sub / "index.html", page)
     (OUT / "contribute").mkdir()
-    write(OUT / "contribute" / "index.html", build_contribute())
+    topics = load_topics()
+    write(OUT / "contribute" / "index.html", build_contribute(topics, articles))
     (OUT / "privacy").mkdir()
     write(OUT / "privacy" / "index.html", build_privacy())
     if (STEPWISE / "index.html").exists():
