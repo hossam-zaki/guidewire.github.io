@@ -69,6 +69,21 @@ section) and also needs "Anyone with the link".
   hides and shows the guide's own text. Check it with `node tests/rehearse.test.js` and
   `python3 tests/test_rehearse.py`; `tests/rehearse_dom.test.js` clicks through a whole pass on a
   built page (needs `npm install --no-save jsdom`, and skips without it).
+- `static/topics.json`, `static/topics.js`: the open topics board at the top of
+  `/contribute/` (`#topics`). It lists guides the team wants written next: ones open to
+  claim, ones under way (claimed, drafting, in review, with the writer's name and due date
+  if set) and ones now published. **To change it, edit `static/topics.json`** (its `_help`
+  lines explain each field) and push to `main`; the build stops with a plain message if a
+  field is wrong. A topic turns to published by itself once the guide named in its `guide`
+  field is on the site. "Claim this topic" fills in the application form below the board
+  ("Write a guide", and "Claim: <topic>" as the first line of the topics box), so a claim
+  arrives in the same `applications` collection as any application, with `source` set to
+  `topic:<id>`: no new collection or rule. Nobody is moved along automatically; once you
+  confirm a claim by email, change that topic's `stage` (and add the writer's name only with
+  their OK). `?topic=<id>` in a link opens the page with that topic claimed. Check it with
+  `python3 -m unittest tests.test_topics` and `node tests/topics.test.js`;
+  `tests/topics_dom.test.js` sends a claim through the real form on a built page (needs
+  `npm install --no-save jsdom`, and skips without it).
 - `static/edit.js`: "Suggest an edit" on every guide, a button in the byline (beside
   "Cite this guide") and a link at the end of the guide. A reader picks the section (from
   the guide's table of contents), says what should change, and can add a source and an
@@ -219,7 +234,9 @@ What gets recorded:
   own enhanced measurement, which also counts scrolls and outbound clicks);
 - `sign_up` when an email sign-up saves, with `method` set to the form it came
   from (`hero`, `footer`, `library`, or `article:<slug>`);
-- `contributor_application` when the /contribute/ form saves, with its `role`;
+- `contributor_application` when the /contribute/ form saves, with its `role` (and the
+  `topic` id when it claims one from the open topics board), and `topic_claim_start` when
+  someone presses Claim this topic, with the `topic` id;
 - `edit_suggestion_open` when a guide's Suggest an edit form opens, with `from` (`byline` or
   `end`), and `edit_suggestion` when one saves, with its `section` and `level` (never the text);
 - `calculator_open` with the `calculator` picked (never the inputs or the score);
@@ -230,7 +247,7 @@ What gets recorded:
 GA4 counts these events straight away, but shows their details in reports only
 once each is registered: Admin → Custom definitions → Create custom dimension,
 scope **Event**, with the event parameter `calculator`, `procedure`, `level`,
-`method` or `role`. It fills in from that day on, not for earlier visits.
+`method`, `role` or `topic`. It fills in from that day on, not for earlier visits.
 
 No emails or names are ever sent to Analytics. Visits from `localhost` aren't
 counted, so local builds don't skew the numbers. Where to look: **Reports →

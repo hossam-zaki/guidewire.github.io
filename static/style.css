@@ -694,6 +694,47 @@ a.cite:hover { text-decoration: underline; }
 .apply-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .apply button[type=submit] { justify-self: start; }
 .apply .signup-status { margin: 0; }
+/* Open topics board (build.py build_topics_board, static/topics.js) */
+.topics, .apply { scroll-margin-top: 96px; }
+.topics { max-width: 880px; margin: 0 0 56px; }
+.topics-head h2 { font-size: 28px; margin: 0 0 8px; }
+.topics-head p { margin: 0 0 14px; max-width: 680px; }
+.topic-group { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-2); margin: 28px 0 10px; }
+.topic-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 700px) { .topic-cards { grid-template-columns: minmax(0, 1fr); } }
+.topic-card { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border-radius: var(--r-card); padding: 20px; scroll-margin-top: 96px; }
+.topic-card .tag, .topic-row .tag { font-size: 12px; font-weight: 600; color: var(--c); }
+.topic-card h4 { margin: 0; font-size: 19px; line-height: 1.25; }
+.topic-card p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.topic-card .topic-meta a { color: var(--teal-bright); }
+.topic-claim { align-self: flex-start; margin-top: auto; height: 44px; padding: 0 18px; font-size: 15px; }
+.topic-claim.is-claimed { background: var(--teal); color: #fff; }
+.topic-empty { margin: 0; }
+.topic-rows, .topic-done { list-style: none; margin: 0; padding: 0; }
+.topic-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 20px; padding: 14px 0; border-top: 1px solid var(--divider); scroll-margin-top: 96px; }
+.topic-row-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.topic-row-main strong { font-weight: 600; }
+.topic-who, .topic-due { color: var(--text-2); font-size: 14px; }
+.topic-due { white-space: nowrap; }
+@media (max-width: 700px) {
+  .topic-row { grid-template-columns: minmax(0, 1fr); }
+}
+.topic-done li { padding: 10px 0; border-top: 1px solid var(--divider); scroll-margin-top: 96px; }
+.topic-done a { color: var(--text); font-weight: 500; }
+/* The four stages, claimed to published; the topic's own stage is filled in */
+.topic-meter { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ts-step { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+.ts-step.is-done { color: var(--text); }
+.ts-step.is-now { background: var(--teal); color: #fff; }
+.topics-head .topic-meter .ts-step { background: var(--surface); }
+.topics-head .topic-meter .ts-step + .ts-step::before { content: "→ "; color: var(--text-2); }
+.apply-title { font-size: 28px; margin: 0; }
+.apply-claim { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--r-card); background: color-mix(in srgb, var(--teal) 18%, var(--surface)); border: 1px solid var(--teal); }
+.apply-claim[hidden] { display: none; }
+.apply-claim:focus { outline: none; }
+.apply-claim-clear { border: 0; background: none; color: var(--text-2); font-size: 14px; cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+.apply-claim-clear:hover { color: var(--text); }
+@media print { .topic-claim, .apply-claim-clear { display: none; } }
 .contribute-link { display: inline-block; margin-top: 24px; color: var(--teal-bright); font-weight: 600; text-decoration: none; }
 .contribute-link:hover { text-decoration: underline; }
 
